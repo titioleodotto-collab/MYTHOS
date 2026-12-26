@@ -1,5 +1,19 @@
 extends Control
 
+const TEX_BACKGROUND := preload("res://assets/backgrounds/tempio_dimenticato.svg")
+const TEX_ENEMY := preload("res://assets/enemies/guardiano_tempio.svg")
+const GOD_ART := {
+	"Zeus": preload("res://assets/characters/zeus/zeus.svg"),
+	"Poseidone": preload("res://assets/characters/poseidone/poseidone.svg"),
+	"Atena": preload("res://assets/characters/atena/atena.svg"),
+	"Ade": preload("res://assets/characters/ade/ade.svg")
+}
+const CARD_KIND_ICONS := {
+	"attack": preload("res://assets/icons/sword.svg"),
+	"block": preload("res://assets/icons/shield.svg"),
+	"heal": preload("res://assets/icons/heal.svg")
+}
+
 const GODS := {
 	"Zeus": {
 		"subtitle": "Signore del fulmine",
@@ -79,6 +93,12 @@ func _make_button(text_value: String, callback: Callable, min_size := Vector2(21
 
 func _build_base(title_text: String) -> VBoxContainer:
 	_clear_screen()
+	var bg := TextureRect.new()
+	bg.texture = TEX_BACKGROUND
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 42)
@@ -110,8 +130,15 @@ func _show_god_selection() -> void:
 		panel.custom_minimum_size = Vector2(300, 240)
 		var content := VBoxContainer.new()
 		content.alignment = BoxContainer.ALIGNMENT_CENTER
-		content.add_theme_constant_override("separation", 15)
+		content.add_theme_constant_override("separation", 12)
 		panel.add_child(content)
+		var portrait := TextureRect.new()
+		portrait.texture = GOD_ART[god_name]
+		portrait.custom_minimum_size = Vector2(130, 130)
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(portrait)
 		var name_label := _make_label(god_name, 30, data.color)
 		content.add_child(name_label)
 		content.add_child(_make_label(data.subtitle, 17))
@@ -157,14 +184,28 @@ func _show_battle() -> void:
 	arena.add_theme_constant_override("separation", 90)
 	box.add_child(arena)
 	var player_panel := VBoxContainer.new()
-	player_panel.custom_minimum_size = Vector2(300, 130)
+	player_panel.custom_minimum_size = Vector2(300, 190)
 	player_panel.add_child(_make_label("EROE", 17, god_color))
+	var player_art := TextureRect.new()
+	player_art.texture = GOD_ART[selected_god]
+	player_art.custom_minimum_size = Vector2(110, 110)
+	player_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	player_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	player_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	player_panel.add_child(player_art)
 	player_panel.add_child(_make_label("❤  " + str(player_hp) + " / 70", 28))
 	player_panel.add_child(_make_label("Scudi: " + str(player_block), 17, Color("#82b9dc")))
 	arena.add_child(player_panel)
 	var enemy_panel := VBoxContainer.new()
-	enemy_panel.custom_minimum_size = Vector2(300, 130)
+	enemy_panel.custom_minimum_size = Vector2(300, 190)
 	enemy_panel.add_child(_make_label("BOSS", 17, Color("#df7771")))
+	var enemy_art := TextureRect.new()
+	enemy_art.texture = TEX_ENEMY
+	enemy_art.custom_minimum_size = Vector2(140, 140)
+	enemy_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	enemy_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	enemy_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	enemy_panel.add_child(enemy_art)
 	enemy_label = _make_label("GUARDIANO DEL TEMPIO\n" + str(enemy_hp) + " / 55 HP", 25)
 	enemy_panel.add_child(enemy_label)
 	enemy_panel.add_child(_make_label("Intenzione: " + ("Attacco 8" if turn_number % 2 == 1 else "Attacco 12"), 16, Color("#e5a18b")))
@@ -203,6 +244,13 @@ func _render_hand() -> void:
 		card_button.add_theme_font_size_override("font_size", 15)
 		card_button.disabled = battle_finished or energy < int(card.cost)
 		card_button.pressed.connect(_play_card.bind(index))
+		var kind_icon := TextureRect.new()
+		kind_icon.texture = CARD_KIND_ICONS.get(card.kind)
+		kind_icon.position = Vector2(8, 8)
+		kind_icon.size = Vector2(26, 26)
+		kind_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		kind_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_button.add_child(kind_icon)
 		hand_container.add_child(card_button)
 
 func _play_card(index: int) -> void:

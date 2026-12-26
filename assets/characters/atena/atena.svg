@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="70%">
+      <stop offset="0%" stop-color="#2c4a2e"/>
+      <stop offset="100%" stop-color="#0e1f10"/>
+    </radialGradient>
+    <linearGradient id="olive" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d8f0b0"/>
+      <stop offset="100%" stop-color="#7da95c"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="246" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="246" fill="none" stroke="#a7c58b" stroke-width="10"/>
+  <circle cx="256" cy="256" r="222" fill="none" stroke="#a7c58b" stroke-width="2" opacity="0.45"/>
+  <!-- elmo -->
+  <path d="M256 92 C 176 92 140 158 140 236 L140 268 L372 268 L372 236 C 372 158 336 92 256 92 Z"
+        fill="#8a9a5b" stroke="#e8e4c8" stroke-width="8"/>
+  <path d="M256 118 C 196 118 168 168 168 232 L168 252 L344 252 L344 232 C 344 168 316 118 256 118 Z"
+        fill="#5d6b3f"/>
+  <!-- cresta -->
+  <path d="M256 66 C 236 40 236 22 256 14 C 276 22 276 40 256 66 Z" fill="#d8f0b0"/>
+  <path d="M196 74 C 178 52 176 36 188 28 C 202 38 208 54 208 72 Z" fill="#b9d489"/>
+  <path d="M316 74 C 334 52 336 36 324 28 C 310 38 304 54 304 72 Z" fill="#b9d489"/>
+  <!-- volto -->
+  <ellipse cx="256" cy="330" rx="86" ry="96" fill="#e8dcc0"/>
+  <!-- occhi -->
+  <ellipse cx="224" cy="316" rx="20" ry="24" fill="#2c3a1e"/>
+  <ellipse cx="288" cy="316" rx="20" ry="24" fill="#2c3a1e"/>
+  <circle cx="230" cy="308" r="6" fill="#f4f0dd"/>
+  <circle cx="294" cy="308" r="6" fill="#f4f0dd"/>
+  <!-- naso e bocca -->
+  <path d="M256 330 l-8 34 h16 z" fill="#cbbd9d"/>
+  <path d="M236 386 q20 14 40 0" fill="none" stroke="#8a7a58" stroke-width="7" stroke-linecap="round"/>
+  <!-- ramo d'ulivo -->
+  <g stroke="url(#olive)" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M372 400 q40 -30 78 -22"/>
+    <path d="M392 384 q10 -18 30 -22"/>
+    <path d="M404 402 q14 -8 28 -6"/>
+  </g>
+  <g fill="#a9cc7d">
+    <ellipse cx="410" cy="382" rx="9" ry="5" transform="rotate(-30 410 382)"/>
+    <ellipse cx="438" cy="372" rx="9" ry="5" transform="rotate(-30 438 372)"/>
+    <ellipse cx="452" cy="392" rx="9" ry="5" transform="rotate(-30 452 392)"/>
+  </g>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8d94a8"/>
+      <stop offset="55%" stop-color="#5d6478"/>
+      <stop offset="100%" stop-color="#3c4152"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffb347" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#ff6a3d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- spalle -->
+  <path d="M96 512 C 110 400 160 360 256 360 C 352 360 402 400 416 512 Z" fill="url(#stone)" stroke="#2c3040" stroke-width="8"/>
+  <!-- torso -->
+  <path d="M150 380 L362 380 L388 512 L124 512 Z" fill="#4a5064" stroke="#2c3040" stroke-width="8"/>
+  <rect x="216" y="420" width="80" height="60" rx="8" fill="#333850" stroke="#262a3a" stroke-width="6"/>
+  <!-- collo -->
+  <rect x="222" y="330" width="68" height="60" rx="10" fill="#565d72" stroke="#2c3040" stroke-width="6"/>
+  <!-- testa -->
+  <rect x="146" y="140" width="220" height="200" rx="26" fill="url(#stone)" stroke="#2c3040" stroke-width="8"/>
+  <!-- cresta -->
+  <path d="M146 170 L256 96 L366 170 L366 140 L256 66 L146 140 Z" fill="#454b5e" stroke="#2c3040" stroke-width="6"/>
+  <!-- occhi incandescenti -->
+  <circle cx="212" cy="232" r="34" fill="url(#glow)"/>
+  <circle cx="300" cy="232" r="34" fill="url(#glow)"/>
+  <rect x="188" y="216" width="48" height="32" rx="14" fill="#ffb347"/>
+  <rect x="276" y="216" width="48" height="32" rx="14" fill="#ffb347"/>
+  <rect x="200" y="224" width="24" height="16" rx="8" fill="#fff1c9"/>
+  <rect x="288" y="224" width="24" height="16" rx="8" fill="#fff1c9"/>
+  <!-- fessura bocca -->
+  <rect x="196" y="292" width="120" height="16" rx="8" fill="#2c3040"/>
+  <!-- crepe e muschio -->
+  <g stroke="#333850" stroke-width="5" fill="none" opacity="0.8">
+    <path d="M170 180 l30 24"/>
+    <path d="M342 300 l-26 20"/>
+    <path d="M180 330 l24 -14"/>
+  </g>
+  <g fill="#5e7a4a" opacity="0.85">
+    <ellipse cx="176" cy="170" rx="18" ry="10"/>
+    <ellipse cx="330" cy="330" rx="22" ry="12"/>
+    <ellipse cx="120" cy="470" rx="26" ry="14"/>
+  </g>
+</svg>
