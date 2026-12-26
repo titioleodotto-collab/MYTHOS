@@ -13,6 +13,12 @@ const GODS := {
 		"hp":  70,
 		"passive": "La prima carta difensiva di ogni turno dà 3 scudi extra."
 	},
+	"Atena": {
+		"subtitle": "Dea della saggezza e della guerra strategica",
+		"color": Color("#a7c58b"),
+		"hp": 70,
+		"passive": "La prima carta d'attacco di ogni turno fornisce anche 3 scudi."
+	},
 	"Ade": {
 		"subtitle": "Re degli Inferi",
 		"color": Color("#a77bd5"),
@@ -216,6 +222,9 @@ func _play_card(index: int) -> void:
 			enemy_block = maxi(0, enemy_block - value)
 			enemy_hp -= damage
 			_add_log("%s: %d danni al Guardiano." % [card.name, damage])
+			if selected_god == "Atena" and not god_passive_used:
+				player_block += 3
+				god_passive_used = true
 		"block":
 			if selected_god == "Poseidone" and not god_passive_used:
 				value += 3
