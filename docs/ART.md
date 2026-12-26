@@ -9,6 +9,7 @@ Stile target: **fantasy mitologico colorato**, ispirato a *Slay the Spire*
 |---|---|---|
 | `assets/backgrounds/` | Sfondi delle scene (tempio, inferi, oceano...) | PNG 1920×1080 o SVG |
 | `assets/characters/` | Eroe/giocatore, PNG con sfondo trasparente | PNG, ~512×512 |
+| `assets/characters/<divinita>/` | Sprite della divinità scelta (zeus, poseidone, atena, ade) | PNG, ~512×512, alpha |
 | `assets/enemies/` | Nemici e boss, PNG con sfondo trasparente | PNG, ~512×512 |
 | `assets/cards/` | Illustrazioni delle carte (arte dentro la card) | PNG ~512×512 o SVG |
 | `assets/icons/` | Icone UI: energia, HP, tipi di carta, status | **SVG** (scalabile) o PNG 128×128 |
@@ -31,6 +32,8 @@ Stile target: **fantasy mitologico colorato**, ispirato a *Slay the Spire*
   le `.import` e la cartella `.godot/` **non vanno committate** (già in `.gitignore`).
 - Per le icone preferire **SVG**: restano nitide a ogni risoluzione e occupano poco.
 - Sprites con sfondo trasparente: esportare PNG con alpha, non JPG.
+- I PNG lasciati nelle cartelle `assets/` vengono importati automaticamente
+  da Godot alla prossima apertura del progetto (o con `godot --headless --import`).
 - Risoluzione di riferimento viewport: **1280×720** (vedi `project.godot`).
 
 ## Dati di gioco (non grafica)
