@@ -10,7 +10,7 @@
 
 ## Prototipo attuale
 La prima versione contiene:
-- selezione della divinità iniziale (Zeus, Poseidone o Ade);
+- selezione della divinità iniziale (Zeus, Poseidone, Atena o Ade);
 - combattimento a turni basato su carte;
 - energia per turno, attacco, difesa e recupero;
 - nemico iniziale: Guardiano del Tempio;
