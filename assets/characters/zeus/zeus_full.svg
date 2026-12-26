@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 768">
+  <defs>
+    <linearGradient id="chiton" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fbf6e8"/>
+      <stop offset="100%" stop-color="#d9cba8"/>
+    </linearGradient>
+    <linearGradient id="cloak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c94f3d"/>
+      <stop offset="100%" stop-color="#7e2418"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff3c4"/>
+      <stop offset="100%" stop-color="#e8a020"/>
+    </linearGradient>
+  </defs>
+  <!-- piedini -->
+  <ellipse cx="212" cy="736" rx="36" ry="13" fill="#7a4a22"/>
+  <ellipse cx="300" cy="736" rx="36" ry="13" fill="#7a4a22"/>
+  <!-- veste -->
+  <path d="M256 200 C 188 214 156 262 148 350 L 136 690 Q 136 726 172 726 L 340 726 Q 376 726 376 690 L 364 350 C 356 262 324 214 256 200 Z"
+        fill="url(#chiton)" stroke="#b3a37e" stroke-width="6"/>
+  <!-- mantello -->
+  <path d="M256 200 C 300 214 330 262 340 340 L 352 700 Q 356 730 330 730 L 258 730 Z"
+        fill="url(#cloak)" stroke="#5e1a10" stroke-width="6"/>
+  <path d="M256 200 C 300 214 330 262 340 340 L 352 700" fill="none" stroke="#e8b84d" stroke-width="10"/>
+  <!-- braccio sinistro -->
+  <path d="M168 250 C 140 300 132 380 140 450 L 158 462 C 152 390 160 320 182 280 Z"
+        fill="#e8c39a" stroke="#b98d5f" stroke-width="4"/>
+  <circle cx="150" cy="466" r="17" fill="#e8c39a" stroke="#b98d5f" stroke-width="4"/>
+  <!-- braccio destro alzato -->
+  <path d="M344 250 C 380 220 410 190 428 160 L 452 178 C 432 214 400 248 366 282 Z"
+        fill="#e8c39a" stroke="#b98d5f" stroke-width="4"/>
+  <circle cx="442" cy="152" r="18" fill="#e8c39a" stroke="#b98d5f" stroke-width="4"/>
+  <!-- scettro del fulmine -->
+  <line x1="446" y1="150" x2="446" y2="60" stroke="#8a6a1e" stroke-width="10" stroke-linecap="round"/>
+  <polygon points="446,18 410,66 432,66 420,102 470,52 448,52"
+           fill="url(#bolt)" stroke="#7a4d12" stroke-width="6" stroke-linejoin="round"/>
+  <!-- collo -->
+  <rect x="238" y="168" width="36" height="46" rx="12" fill="#e8c39a"/>
+  <!-- testa -->
+  <circle cx="256" cy="118" r="56" fill="#eec9a0" stroke="#c99a6b" stroke-width="5"/>
+  <!-- capelli -->
+  <path d="M200 118 C 200 62 312 62 312 118 C 312 96 296 78 256 78 C 216 78 200 96 200 118 Z" fill="#d8b45a"/>
+  <path d="M200 110 C 192 150 196 190 210 214 C 200 190 198 150 204 118 Z" fill="#d8b45a"/>
+  <path d="M312 110 C 320 150 316 190 302 214 C 312 190 314 150 308 118 Z" fill="#d8b45a"/>
+  <!-- barba -->
+  <path d="M206 140 C 206 196 236 224 256 224 C 276 224 306 196 306 140 C 296 176 278 192 256 192 C 234 192 216 176 206 140 Z"
+        fill="#c9a35a"/>
+  <!-- volto -->
+  <ellipse cx="236" cy="118" rx="9" ry="6" fill="#3a2a1a"/>
+  <ellipse cx="276" cy="118" rx="9" ry="6" fill="#3a2a1a"/>
+  <path d="M246 138 q10 8 20 0" fill="none" stroke="#8a5a30" stroke-width="5" stroke-linecap="round"/>
+  <!-- corona d'alloro -->
+  <g fill="#7da95c" stroke="#4a7034" stroke-width="3">
+    <ellipse cx="216" cy="66" rx="14" ry="7" transform="rotate(-24 216 66)"/>
+    <ellipse cx="256" cy="56" rx="14" ry="7"/>
+    <ellipse cx="296" cy="66" rx="14" ry="7" transform="rotate(24 296 66)"/>
+  </g>
+</svg>

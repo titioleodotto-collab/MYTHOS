@@ -8,6 +8,12 @@ const GOD_ART := {
 	"Atena": preload("res://assets/characters/atena/atena.svg"),
 	"Ade": preload("res://assets/characters/ade/ade.svg")
 }
+const GOD_ART_FULL := {
+	"Zeus": preload("res://assets/characters/zeus/zeus_full.svg"),
+	"Poseidone": preload("res://assets/characters/poseidone/poseidone_full.svg"),
+	"Atena": preload("res://assets/characters/atena/atena_full.svg"),
+	"Ade": preload("res://assets/characters/ade/ade_full.svg")
+}
 const CARD_KIND_ICONS := {
 	"attack": preload("res://assets/icons/sword.svg"),
 	"block": preload("res://assets/icons/shield.svg"),
@@ -187,8 +193,8 @@ func _show_battle() -> void:
 	player_panel.custom_minimum_size = Vector2(300, 190)
 	player_panel.add_child(_make_label("EROE", 17, god_color))
 	var player_art := TextureRect.new()
-	player_art.texture = GOD_ART[selected_god]
-	player_art.custom_minimum_size = Vector2(110, 110)
+	player_art.texture = GOD_ART_FULL[selected_god]
+	player_art.custom_minimum_size = Vector2(120, 180)
 	player_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	player_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	player_art.mouse_filter = Control.MOUSE_FILTER_IGNORE

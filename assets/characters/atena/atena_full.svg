@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 768">
+  <defs>
+    <linearGradient id="peplos" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f5f0dc"/>
+      <stop offset="100%" stop-color="#cfc4a0"/>
+    </linearGradient>
+    <linearGradient id="bronze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0d089"/>
+      <stop offset="100%" stop-color="#a8763a"/>
+    </linearGradient>
+  </defs>
+  <!-- lancia -->
+  <line x1="404" y1="120" x2="404" y2="720" stroke="#6a4a26" stroke-width="10" stroke-linecap="round"/>
+  <path d="M404 92 L420 128 L404 120 L388 128 Z" fill="url(#bronze)" stroke="#5a3c1a" stroke-width="4" stroke-linejoin="round"/>
+  <!-- piedini -->
+  <ellipse cx="214" cy="736" rx="34" ry="13" fill="#8a7a58"/>
+  <ellipse cx="298" cy="736" rx="34" ry="13" fill="#8a7a58"/>
+  <!-- veste -->
+  <path d="M256 200 C 192 212 162 258 154 340 L 146 690 Q 146 724 180 724 L 332 724 Q 366 724 366 690 L 358 340 C 350 258 320 212 256 200 Z"
+        fill="url(#peplos)" stroke="#a89870" stroke-width="6"/>
+  <!-- cintura -->
+  <rect x="160" y="430" width="192" height="20" rx="8" fill="#8a6a2e"/>
+  <rect x="240" y="424" width="32" height="32" rx="6" fill="#d4af37" stroke="#8a6a1e" stroke-width="4"/>
+  <!-- mantello -->
+  <path d="M256 200 C 306 214 336 262 346 342 L 360 696 Q 364 726 334 726 L 268 726 Z"
+        fill="#7d8b5c" stroke="#4a5a34" stroke-width="6"/>
+  <!-- braccio sinistro con scudo -->
+  <path d="M170 252 C 144 300 136 370 144 436 L 162 448 C 156 384 162 322 182 284 Z"
+        fill="#e8cfae" stroke="#b98d5f" stroke-width="4"/>
+  <circle cx="154" cy="452" r="17" fill="#e8cfae" stroke="#b98d5f" stroke-width="4"/>
+  <!-- scudo -->
+  <circle cx="120" cy="430" r="62" fill="#8a7a4a" stroke="#5a4a28" stroke-width="8"/>
+  <circle cx="120" cy="430" r="50" fill="#b8a86a"/>
+  <circle cx="120" cy="430" r="34" fill="#3a4a2e"/>
+  <circle cx="120" cy="430" r="16" fill="#d8e8b0"/>
+  <circle cx="116" cy="426" r="6" fill="#2c3a1e"/>
+  <circle cx="124" cy="426" r="6" fill="#2c3a1e"/>
+  <path d="M120 436 l-5 10 h10 z" fill="#d8a03c"/>
+  <!-- braccio destro -->
+  <path d="M342 252 C 368 290 384 330 390 370 L 370 382 C 362 348 348 316 330 288 Z"
+        fill="#e8cfae" stroke="#b98d5f" stroke-width="4"/>
+  <circle cx="380" cy="376" r="16" fill="#e8cfae" stroke="#b98d5f" stroke-width="4"/>
+  <!-- collo -->
+  <rect x="238" y="168" width="36" height="44" rx="12" fill="#e8cfae"/>
+  <!-- testa -->
+  <circle cx="256" cy="116" r="54" fill="#f0d4b0" stroke="#c99a6b" stroke-width="5"/>
+  <!-- elmo -->
+  <path d="M202 112 C 202 58 310 58 310 112 L 310 122 L 202 122 Z" fill="url(#bronze)" stroke="#5a3c1a" stroke-width="6"/>
+  <path d="M202 112 C 202 70 310 70 310 112 L 310 100 C 310 62 202 62 202 100 Z" fill="#e8c060" opacity="0.6"/>
+  <!-- cresta -->
+  <path d="M256 40 C 234 14 236 -4 256 -12 C 276 -4 278 14 256 40 Z" fill="#a33327"/>
+  <path d="M198 52 C 180 32 178 16 190 8 C 204 18 210 34 210 50 Z" fill="#c94f3d"/>
+  <path d="M314 52 C 332 32 334 16 322 8 C 308 18 302 34 302 50 Z" fill="#c94f3d"/>
+  <!-- volto -->
+  <ellipse cx="236" cy="118" rx="8" ry="5" fill="#2c3a1e"/>
+  <ellipse cx="276" cy="118" rx="8" ry="5" fill="#2c3a1e"/>
+  <path d="M246 136 q10 7 20 0" fill="none" stroke="#a8763a" stroke-width="5" stroke-linecap="round"/>
+  <!-- gorgiera -->
+  <path d="M206 160 q50 26 100 0 l-6 22 q-44 20 -88 0 z" fill="#8a7a4a"/>
+</svg>

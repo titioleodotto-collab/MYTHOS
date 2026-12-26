@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 768">
+  <defs>
+    <linearGradient id="chiton" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9fd8ee"/>
+      <stop offset="100%" stop-color="#3f87ab"/>
+    </linearGradient>
+    <linearGradient id="trident" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8f7ff"/>
+      <stop offset="100%" stop-color="#6fb6d8"/>
+    </linearGradient>
+  </defs>
+  <!-- tridente piantato -->
+  <g stroke="url(#trident)" stroke-width="12" stroke-linecap="round" fill="none">
+    <line x1="396" y1="330" x2="396" y2="700"/>
+    <line x1="352" y1="352" x2="352" y2="410"/>
+    <line x1="440" y1="352" x2="440" y2="410"/>
+    <line x1="352" y1="352" x2="396" y2="330"/>
+    <line x1="440" y1="352" x2="396" y2="330"/>
+  </g>
+  <path d="M352 352 l-12 -18 18 6 z M440 352 l12 -18 -18 6 z" fill="#e8f7ff"/>
+  <!-- piedini -->
+  <ellipse cx="214" cy="736" rx="36" ry="13" fill="#1f5a78"/>
+  <ellipse cx="298" cy="736" rx="36" ry="13" fill="#1f5a78"/>
+  <!-- veste -->
+  <path d="M256 200 C 190 214 158 262 150 350 L 140 690 Q 140 726 176 726 L 336 726 Q 372 726 372 690 L 362 350 C 354 262 322 214 256 200 Z"
+        fill="url(#chiton)" stroke="#1f5a78" stroke-width="6"/>
+  <!-- orlo ondulato -->
+  <path d="M150 640 q15 -18 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 L362 726 L150 726 Z" fill="#2b7ea6" opacity="0.65"/>
+  <!-- mantello -->
+  <path d="M256 200 C 302 214 332 262 342 340 L 356 700 Q 360 728 332 728 L 262 728 Z"
+        fill="#1d6f96" stroke="#0f4a66" stroke-width="6"/>
+  <!-- braccio sinistro -->
+  <path d="M166 252 C 138 300 130 380 138 450 L 156 462 C 150 390 158 320 180 282 Z"
+        fill="#e8b98a" stroke="#b98d5f" stroke-width="4"/>
+  <circle cx="148" cy="466" r="17" fill="#e8b98a" stroke="#b98d5f" stroke-width="4"/>
+  <!-- braccio destro sul tridente -->
+  <path d="M346 252 C 372 290 388 320 394 350 L 374 362 C 366 336 352 310 332 282 Z"
+        fill="#e8b98a" stroke="#b98d5f" stroke-width="4"/>
+  <circle cx="384" cy="356" r="16" fill="#e8b98a" stroke="#b98d5f" stroke-width="4"/>
+  <!-- collo -->
+  <rect x="238" y="168" width="36" height="46" rx="12" fill="#e8b98a"/>
+  <!-- testa -->
+  <circle cx="256" cy="118" r="56" fill="#eec9a0" stroke="#c99a6b" stroke-width="5"/>
+  <!-- capelli bagnati -->
+  <path d="M200 118 C 200 62 312 62 312 118 C 312 92 296 70 256 70 C 216 70 200 92 200 118 Z" fill="#2e6f8e"/>
+  <path d="M204 118 C 200 160 206 200 220 226 C 208 196 204 156 208 122 Z" fill="#2e6f8e"/>
+  <path d="M308 118 C 312 160 306 200 292 226 C 304 196 308 156 304 122 Z" fill="#2e6f8e"/>
+  <!-- barba -->
+  <path d="M208 142 C 208 196 238 222 256 222 C 274 222 304 196 304 142 C 294 174 276 190 256 190 C 236 190 218 174 208 142 Z"
+        fill="#9fd8ee" opacity="0.85"/>
+  <!-- volto -->
+  <ellipse cx="236" cy="118" rx="9" ry="6" fill="#14384a"/>
+  <ellipse cx="276" cy="118" rx="9" ry="6" fill="#14384a"/>
+  <path d="M246 140 q10 8 20 0" fill="none" stroke="#7a9aa8" stroke-width="5" stroke-linecap="round"/>
+  <!-- conchiglia -->
+  <path d="M196 84 q30 -26 60 0 q-30 18 -60 0 z" fill="#f2d8c8" stroke="#c99a6b" stroke-width="4"/>
+  <path d="M212 82 q16 -12 32 0" fill="none" stroke="#c99a6b" stroke-width="3"/>
+  <!-- gocce -->
+  <g fill="#bfe6f5">
+    <path d="M150 560 c0 -12 9 -18 9 -18 s9 6 9 18 c0 9 -7 16 -9 19 c-2 -3 -9 -10 -9 -19z"/>
+    <path d="M370 480 c0 -10 8 -16 8 -16 s8 6 8 16 c0 8 -6 14 -8 17 c-2 -3 -8 -9 -8 -17z"/>
+  </g>
+</svg>

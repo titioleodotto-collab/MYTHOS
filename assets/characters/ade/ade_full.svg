@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 768">
+  <defs>
+    <linearGradient id="robe" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3d2350"/>
+      <stop offset="100%" stop-color="#160b24"/>
+    </linearGradient>
+    <linearGradient id="hood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#553080"/>
+      <stop offset="100%" stop-color="#241238"/>
+    </linearGradient>
+  </defs>
+  <!-- bastone con teschio -->
+  <line x1="392" y1="260" x2="392" y2="716" stroke="#2c1a3e" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="392" cy="238" r="30" fill="#d8d2c8" stroke="#8f867a" stroke-width="5"/>
+  <ellipse cx="382" cy="234" rx="7" ry="9" fill="#140a20"/>
+  <ellipse cx="402" cy="234" rx="7" ry="9" fill="#140a20"/>
+  <path d="M392 246 l-6 10 h12 z" fill="#a89f92"/>
+  <!-- piedini -->
+  <ellipse cx="216" cy="736" rx="34" ry="13" fill="#120a1e"/>
+  <ellipse cx="296" cy="736" rx="34" ry="13" fill="#120a1e"/>
+  <!-- veste -->
+  <path d="M256 190 C 182 206 152 262 146 360 L 134 690 Q 134 728 172 728 L 340 728 Q 378 728 378 690 L 366 360 C 360 262 330 206 256 190 Z"
+        fill="url(#robe)" stroke="#0d0616" stroke-width="6"/>
+  <!-- orlo strappato -->
+  <path d="M146 640 l20 -18 l18 22 l18 -20 l18 24 l18 -22 l18 20 l18 -24 l18 22 l18 -20 l20 18 L366 728 L146 728 Z"
+        fill="#0d0616" opacity="0.85"/>
+  <!-- mantello -->
+  <path d="M256 190 C 308 206 338 262 348 356 L 362 696 Q 366 726 334 726 L 270 726 Z"
+        fill="url(#hood)" stroke="#120a1e" stroke-width="6"/>
+  <!-- braccio sinistro -->
+  <path d="M168 246 C 142 296 134 370 142 438 L 160 450 C 154 388 160 326 180 286 Z"
+        fill="#1d1030" stroke="#0d0616" stroke-width="4"/>
+  <circle cx="150" cy="454" r="16" fill="#cfc4b8" stroke="#8f867a" stroke-width="4"/>
+  <!-- braccio destro sul bastone -->
+  <path d="M344 246 C 366 286 380 320 388 356 L 368 366 C 360 336 348 308 330 284 Z"
+        fill="#1d1030" stroke="#0d0616" stroke-width="4"/>
+  <circle cx="378" cy="362" r="16" fill="#cfc4b8" stroke="#8f867a" stroke-width="4"/>
+  <!-- cappuccio/testa -->
+  <path d="M256 40 C 176 40 142 118 142 208 C 142 252 156 280 176 296 L 336 296 C 356 280 370 252 370 208 C 370 118 336 40 256 40 Z"
+        fill="url(#hood)" stroke="#0d0616" stroke-width="6"/>
+  <!-- volto in ombra -->
+  <ellipse cx="256" cy="206" rx="58" ry="66" fill="#0d0616"/>
+  <ellipse cx="234" cy="200" rx="10" ry="13" fill="#8a4de0" opacity="0.9"/>
+  <ellipse cx="278" cy="200" rx="10" ry="13" fill="#8a4de0" opacity="0.9"/>
+  <circle cx="234" cy="200" r="4" fill="#c9a8ff"/>
+  <circle cx="278" cy="200" r="4" fill="#c9a8ff"/>
+  <path d="M256 216 l-8 14 h16 z" fill="#5a3a80"/>
+  <!-- anime -->
+  <g fill="#a77bd5" opacity="0.8">
+    <circle cx="160" cy="140" r="6"/>
+    <circle cx="352" cy="120" r="5"/>
+    <circle cx="130" cy="240" r="5"/>
+    <circle cx="382" cy="250" r="6"/>
+    <circle cx="200" cy="80" r="4"/>
+  </g>
+</svg>
