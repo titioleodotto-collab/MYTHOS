@@ -1,56 +1,109 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 768">
   <defs>
     <linearGradient id="robe" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#3d2350"/>
-      <stop offset="100%" stop-color="#160b24"/>
+      <stop offset="0%" stop-color="#4a2c66"/>
+      <stop offset="55%" stop-color="#2a1638"/>
+      <stop offset="100%" stop-color="#120a1e"/>
     </linearGradient>
     <linearGradient id="hood" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#553080"/>
-      <stop offset="100%" stop-color="#241238"/>
+      <stop offset="0%" stop-color="#6b3fa0"/>
+      <stop offset="100%" stop-color="#1d1030"/>
     </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8e0d8"/>
+      <stop offset="100%" stop-color="#b8b0c8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a77bd5" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#a77bd5" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <!-- bastone con teschio -->
-  <line x1="392" y1="260" x2="392" y2="716" stroke="#2c1a3e" stroke-width="12" stroke-linecap="round"/>
-  <circle cx="392" cy="238" r="30" fill="#d8d2c8" stroke="#8f867a" stroke-width="5"/>
-  <ellipse cx="382" cy="234" rx="7" ry="9" fill="#140a20"/>
-  <ellipse cx="402" cy="234" rx="7" ry="9" fill="#140a20"/>
-  <path d="M392 246 l-6 10 h12 z" fill="#a89f92"/>
-  <!-- piedini -->
-  <ellipse cx="216" cy="736" rx="34" ry="13" fill="#120a1e"/>
-  <ellipse cx="296" cy="736" rx="34" ry="13" fill="#120a1e"/>
-  <!-- veste -->
-  <path d="M256 190 C 182 206 152 262 146 360 L 134 690 Q 134 728 172 728 L 340 728 Q 378 728 378 690 L 366 360 C 360 262 330 206 256 190 Z"
-        fill="url(#robe)" stroke="#0d0616" stroke-width="6"/>
-  <!-- orlo strappato -->
-  <path d="M146 640 l20 -18 l18 22 l18 -20 l18 24 l18 -22 l18 20 l18 -24 l18 22 l18 -20 l20 18 L366 728 L146 728 Z"
-        fill="#0d0616" opacity="0.85"/>
-  <!-- mantello -->
-  <path d="M256 190 C 308 206 338 262 348 356 L 362 696 Q 366 726 334 726 L 270 726 Z"
-        fill="url(#hood)" stroke="#120a1e" stroke-width="6"/>
-  <!-- braccio sinistro -->
-  <path d="M168 246 C 142 296 134 370 142 438 L 160 450 C 154 388 160 326 180 286 Z"
-        fill="#1d1030" stroke="#0d0616" stroke-width="4"/>
-  <circle cx="150" cy="454" r="16" fill="#cfc4b8" stroke="#8f867a" stroke-width="4"/>
-  <!-- braccio destro sul bastone -->
-  <path d="M344 246 C 366 286 380 320 388 356 L 368 366 C 360 336 348 308 330 284 Z"
-        fill="#1d1030" stroke="#0d0616" stroke-width="4"/>
-  <circle cx="378" cy="362" r="16" fill="#cfc4b8" stroke="#8f867a" stroke-width="4"/>
-  <!-- cappuccio/testa -->
-  <path d="M256 40 C 176 40 142 118 142 208 C 142 252 156 280 176 296 L 336 296 C 356 280 370 252 370 208 C 370 118 336 40 256 40 Z"
-        fill="url(#hood)" stroke="#0d0616" stroke-width="6"/>
-  <!-- volto in ombra -->
-  <ellipse cx="256" cy="206" rx="58" ry="66" fill="#0d0616"/>
-  <ellipse cx="234" cy="200" rx="10" ry="13" fill="#8a4de0" opacity="0.9"/>
-  <ellipse cx="278" cy="200" rx="10" ry="13" fill="#8a4de0" opacity="0.9"/>
-  <circle cx="234" cy="200" r="4" fill="#c9a8ff"/>
-  <circle cx="278" cy="200" r="4" fill="#c9a8ff"/>
-  <path d="M256 216 l-8 14 h16 z" fill="#5a3a80"/>
-  <!-- anime -->
-  <g fill="#a77bd5" opacity="0.8">
-    <circle cx="160" cy="140" r="6"/>
-    <circle cx="352" cy="120" r="5"/>
-    <circle cx="130" cy="240" r="5"/>
-    <circle cx="382" cy="250" r="6"/>
-    <circle cx="200" cy="80" r="4"/>
+
+  <circle cx="256" cy="180" r="150" fill="url(#glow)"/>
+
+  <!-- mani scheletro -->
+  <g fill="#d8d2c8" stroke="#8f867a" stroke-width="3">
+    <circle cx="150" cy="452" r="16"/>
+    <circle cx="392" cy="380" r="16"/>
   </g>
+
+  <!-- gambe -->
+  <path d="M218 640 C 210 690 206 716 208 736 L 240 736 C 240 700 242 670 248 646 Z" fill="#0d0616"/>
+  <path d="M294 640 C 302 690 306 716 304 736 L 272 736 C 272 700 270 670 264 646 Z" fill="#0d0616"/>
+  <ellipse cx="216" cy="740" rx="30" ry="12" fill="#0d0616"/>
+  <ellipse cx="296" cy="740" rx="30" ry="12" fill="#0d0616"/>
+
+  <!-- veste -->
+  <path d="M256 190 C 184 206 154 262 148 360 L 136 690 C 134 726 164 728 208 730 L 304 730 C 348 728 378 726 376 690 L 364 360 C 358 262 328 206 256 190 Z"
+        fill="url(#robe)"/>
+  <!-- pieghe -->
+  <g stroke="#1d1030" stroke-width="7" fill="none" opacity="0.8" stroke-linecap="round">
+    <path d="M222 300 C 214 420 212 560 218 700"/>
+    <path d="M256 310 C 252 440 252 580 256 706"/>
+    <path d="M290 300 C 298 420 300 560 294 700"/>
+  </g>
+  <g stroke="#7a4de0" stroke-width="3" fill="none" opacity="0.35" stroke-linecap="round">
+    <path d="M238 320 C 232 440 232 580 236 690"/>
+    <path d="M276 320 C 282 440 282 580 278 690"/>
+  </g>
+  <!-- orlo strappato -->
+  <path d="M148 620 l22 -20 l20 24 l20 -22 l20 26 l20 -24 l20 22 l20 -26 l20 24 l20 -22 l20 20 L364 730 L148 730 Z"
+        fill="#0d0616"/>
+  <path d="M148 620 L 364 620" stroke="#5a3a80" stroke-width="5" opacity="0.7"/>
+
+  <!-- mantello -->
+  <path d="M256 190 C 310 206 340 262 350 356 L 364 696 Q 368 726 336 726 L 272 726 Z"
+        fill="url(#hood)" stroke="#0d0616" stroke-width="5"/>
+  <path d="M256 190 C 200 206 170 262 162 356 C 140 440 136 570 142 690" fill="none" stroke="#a77bd5" stroke-width="8" opacity="0.25" stroke-linecap="round"/>
+
+  <!-- braccio sinistro -->
+  <path d="M170 252 C 144 300 136 370 144 438 L 164 448 C 158 386 164 326 182 288 Z" fill="#1d1030" stroke="#0d0616" stroke-width="4"/>
+
+  <!-- braccio destro -->
+  <path d="M342 252 C 366 292 380 324 390 356 L 368 370 C 360 338 348 312 332 288 Z" fill="#1d1030" stroke="#0d0616" stroke-width="4"/>
+
+  <!-- bastone con teschio -->
+  <line x1="398" y1="376" x2="398" y2="716" stroke="#241638" stroke-width="11" stroke-linecap="round"/>
+  <line x1="392" y1="380" x2="398" y2="700" stroke="#5a3a80" stroke-width="3" opacity="0.6"/>
+  <g>
+    <circle cx="398" cy="352" r="32" fill="#d8d2c8" stroke="#8f867a" stroke-width="5"/>
+    <path d="M398 322 C 380 322 372 336 372 348 C 372 362 384 370 398 370 C 412 370 424 362 424 348 C 424 336 416 322 398 322 Z" fill="#d8d2c8"/>
+    <ellipse cx="386" cy="346" rx="8" ry="11" fill="#140a20"/>
+    <ellipse cx="410" cy="346" rx="8" ry="11" fill="#140a20"/>
+    <ellipse cx="386" cy="346" rx="3.5" ry="6" fill="#8a4de0"/>
+    <ellipse cx="410" cy="346" rx="3.5" ry="6" fill="#8a4de0"/>
+    <path d="M398 358 l-7 12 h14 z" fill="#a89f92"/>
+    <g stroke="#8f867a" stroke-width="3">
+      <line x1="388" y1="372" x2="388" y2="382"/>
+      <line x1="398" y1="374" x2="398" y2="384"/>
+      <line x1="408" y1="372" x2="408" y2="382"/>
+    </g>
+  </g>
+
+  <!-- cappuccio -->
+  <path d="M256 36 C 176 36 142 116 142 206 C 142 252 156 282 178 300 L 334 300 C 356 282 370 252 370 206 C 370 116 336 36 256 36 Z"
+        fill="url(#hood)" stroke="#0d0616" stroke-width="6"/>
+  <path d="M170 190 C 160 240 170 280 190 296 L 200 296 C 178 270 172 230 180 190 Z" fill="#000" opacity="0.3"/>
+  <!-- volto in ombra -->
+  <ellipse cx="256" cy="204" rx="60" ry="68" fill="#0d0616"/>
+  <path d="M256 150 C 290 150 310 176 310 206 C 310 238 286 258 256 258 C 226 258 202 238 202 206 C 202 176 222 150 256 150 Z" fill="#160b24"/>
+  <!-- occhi viola -->
+  <ellipse cx="232" cy="198" rx="11" ry="14" fill="#8a4de0"/>
+  <ellipse cx="280" cy="198" rx="11" ry="14" fill="#8a4de0"/>
+  <ellipse cx="232" cy="198" rx="4" ry="7" fill="#d9c2ff"/>
+  <ellipse cx="280" cy="198" rx="4" ry="7" fill="#d9c2ff"/>
+  <path d="M232 176 q10 -8 20 -2 M280 174 q10 -6 20 2" stroke="#4a2c66" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M256 216 l-8 14 h16 z" fill="#4a2c66"/>
+
+  <!-- anime -->
+  <g fill="#a77bd5">
+    <circle cx="158" cy="136" r="6" opacity="0.9"/>
+    <circle cx="352" cy="116" r="5" opacity="0.8"/>
+    <circle cx="128" cy="240" r="5" opacity="0.7"/>
+    <circle cx="384" cy="250" r="6" opacity="0.9"/>
+    <circle cx="196" cy="76" r="4" opacity="0.7"/>
+    <circle cx="330" cy="70" r="4" opacity="0.6"/>
+  </g>
+  <!-- ombre ai piedi -->
+  <ellipse cx="256" cy="744" rx="140" ry="18" fill="#000" opacity="0.45"/>
 </svg>

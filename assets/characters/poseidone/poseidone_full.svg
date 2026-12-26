@@ -1,63 +1,119 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 768">
   <defs>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0cba4"/>
+      <stop offset="100%" stop-color="#d19a6c"/>
+    </linearGradient>
     <linearGradient id="chiton" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#9fd8ee"/>
-      <stop offset="100%" stop-color="#3f87ab"/>
+      <stop offset="0%" stop-color="#bfe4f4"/>
+      <stop offset="55%" stop-color="#5ea8cc"/>
+      <stop offset="100%" stop-color="#2b6f96"/>
+    </linearGradient>
+    <linearGradient id="cloak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d6f96"/>
+      <stop offset="100%" stop-color="#0b3d57"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4a9ec4"/>
+      <stop offset="100%" stop-color="#165a80"/>
     </linearGradient>
     <linearGradient id="trident" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#e8f7ff"/>
+      <stop offset="0%" stop-color="#eafaff"/>
       <stop offset="100%" stop-color="#6fb6d8"/>
     </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#9fdcf2" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#9fdcf2" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <!-- tridente piantato -->
-  <g stroke="url(#trident)" stroke-width="12" stroke-linecap="round" fill="none">
-    <line x1="396" y1="330" x2="396" y2="700"/>
-    <line x1="352" y1="352" x2="352" y2="410"/>
-    <line x1="440" y1="352" x2="440" y2="410"/>
-    <line x1="352" y1="352" x2="396" y2="330"/>
-    <line x1="440" y1="352" x2="396" y2="330"/>
-  </g>
-  <path d="M352 352 l-12 -18 18 6 z M440 352 l12 -18 -18 6 z" fill="#e8f7ff"/>
-  <!-- piedini -->
-  <ellipse cx="214" cy="736" rx="36" ry="13" fill="#1f5a78"/>
-  <ellipse cx="298" cy="736" rx="36" ry="13" fill="#1f5a78"/>
-  <!-- veste -->
-  <path d="M256 200 C 190 214 158 262 150 350 L 140 690 Q 140 726 176 726 L 336 726 Q 372 726 372 690 L 362 350 C 354 262 322 214 256 200 Z"
-        fill="url(#chiton)" stroke="#1f5a78" stroke-width="6"/>
-  <!-- orlo ondulato -->
-  <path d="M150 640 q15 -18 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 L362 726 L150 726 Z" fill="#2b7ea6" opacity="0.65"/>
+
+  <circle cx="256" cy="180" r="150" fill="url(#glow)"/>
+
   <!-- mantello -->
-  <path d="M256 200 C 302 214 332 262 342 340 L 356 700 Q 360 728 332 728 L 262 728 Z"
-        fill="#1d6f96" stroke="#0f4a66" stroke-width="6"/>
+  <path d="M256 190 C 152 210 110 300 98 430 C 90 540 82 640 86 742 L 426 742 C 430 640 422 540 414 430 C 402 300 360 210 256 190 Z"
+        fill="url(#cloak)"/>
+  <path d="M256 190 C 200 205 160 260 140 340 C 120 430 112 560 116 700"
+        fill="none" stroke="#9fdcf2" stroke-width="14" opacity="0.3" stroke-linecap="round"/>
+  <path d="M256 190 C 312 205 352 260 372 340 C 392 430 400 560 396 700"
+        fill="none" stroke="#06283a" stroke-width="14" opacity="0.5" stroke-linecap="round"/>
+
+  <!-- gambe -->
+  <path d="M218 640 C 210 690 206 716 208 736 L 240 736 C 240 700 242 670 248 646 Z" fill="url(#skin)"/>
+  <path d="M294 640 C 302 690 306 716 304 736 L 272 736 C 272 700 270 670 264 646 Z" fill="url(#skin)"/>
+  <ellipse cx="216" cy="740" rx="30" ry="12" fill="#14425c"/>
+  <ellipse cx="296" cy="740" rx="30" ry="12" fill="#14425c"/>
+  <path d="M188 736 q28 -10 56 0 M268 736 q28 -10 56 0" stroke="#9fdcf2" stroke-width="5" fill="none"/>
+
+  <!-- chiton -->
+  <path d="M256 196 C 194 210 164 258 156 348 L 146 660 C 144 700 170 726 212 730 L 300 730 C 342 726 368 700 366 660 L 356 348 C 348 258 318 210 256 196 Z"
+        fill="url(#chiton)"/>
+  <!-- pieghe a onde -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M222 300 C 212 420 210 560 216 700" stroke="#8fd0ea" stroke-width="7" opacity="0.8"/>
+    <path d="M256 310 C 252 440 252 580 256 706" stroke="#2b6f96" stroke-width="6" opacity="0.7"/>
+    <path d="M290 300 C 300 420 302 560 296 700" stroke="#8fd0ea" stroke-width="7" opacity="0.8"/>
+  </g>
+  <path d="M150 560 q26 -20 53 0 t53 0 t53 0 t53 0 L366 660 C 340 700 172 700 146 660 Z" fill="#1d5f83" opacity="0.85"/>
+  <path d="M150 560 q26 -20 53 0 t53 0 t53 0 t53 0" fill="none" stroke="#9fdcf2" stroke-width="7"/>
+
   <!-- braccio sinistro -->
-  <path d="M166 252 C 138 300 130 380 138 450 L 156 462 C 150 390 158 320 180 282 Z"
-        fill="#e8b98a" stroke="#b98d5f" stroke-width="4"/>
-  <circle cx="148" cy="466" r="17" fill="#e8b98a" stroke="#b98d5f" stroke-width="4"/>
-  <!-- braccio destro sul tridente -->
-  <path d="M346 252 C 372 290 388 320 394 350 L 374 362 C 366 336 352 310 332 282 Z"
-        fill="#e8b98a" stroke="#b98d5f" stroke-width="4"/>
-  <circle cx="384" cy="356" r="16" fill="#e8b98a" stroke="#b98d5f" stroke-width="4"/>
+  <path d="M168 262 C 142 310 134 380 142 448 L 162 458 C 156 396 162 336 180 296 Z" fill="url(#skin)"/>
+  <path d="M142 448 q-8 14 4 24 q14 8 26 -2 q-14 -16 -30 -22 z" fill="url(#skin)"/>
+
+  <!-- braccio destro al tridente -->
+  <path d="M344 258 C 372 292 390 322 398 352 L 376 366 C 368 338 354 312 334 288 Z" fill="url(#skin)"/>
+  <path d="M398 352 q-6 18 6 30 q12 10 26 2 q4 -16 -8 -26 q-14 -8 -24 -6 z" fill="url(#skin)"/>
+
+  <!-- tridente -->
+  <line x1="400" y1="360" x2="400" y2="706" stroke="url(#trident)" stroke-width="12" stroke-linecap="round"/>
+  <line x1="356" y1="384" x2="356" y2="436" stroke="url(#trident)" stroke-width="10" stroke-linecap="round"/>
+  <line x1="444" y1="384" x2="444" y2="436" stroke="url(#trident)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M356 384 L400 358 L444 384" fill="none" stroke="url(#trident)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M400 358 L400 330" stroke="url(#trident)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M400 330 l-16 -26 16 8 16 -8 z" fill="#eafaff"/>
+  <path d="M356 384 l-14 -20 14 6 z M444 384 l14 -20 -14 6 z" fill="#eafaff"/>
+  <circle cx="400" cy="560" r="14" fill="#eafaff" opacity="0.9"/>
+
   <!-- collo -->
-  <rect x="238" y="168" width="36" height="46" rx="12" fill="#e8b98a"/>
+  <path d="M236 168 L 236 210 Q 256 222 276 210 L 276 168 Z" fill="url(#skin)"/>
+
   <!-- testa -->
-  <circle cx="256" cy="118" r="56" fill="#eec9a0" stroke="#c99a6b" stroke-width="5"/>
+  <path d="M256 44 C 208 44 186 82 186 126 C 186 172 214 200 256 200 C 298 200 326 172 326 126 C 326 82 304 44 256 44 Z" fill="url(#skin)"/>
+  <ellipse cx="186" cy="128" rx="10" ry="16" fill="#d19a6c"/>
+  <ellipse cx="326" cy="128" rx="10" ry="16" fill="#d19a6c"/>
+
   <!-- capelli bagnati -->
-  <path d="M200 118 C 200 62 312 62 312 118 C 312 92 296 70 256 70 C 216 70 200 92 200 118 Z" fill="#2e6f8e"/>
-  <path d="M204 118 C 200 160 206 200 220 226 C 208 196 204 156 208 122 Z" fill="#2e6f8e"/>
-  <path d="M308 118 C 312 160 306 200 292 226 C 304 196 308 156 304 122 Z" fill="#2e6f8e"/>
+  <path d="M186 118 C 182 58 226 30 256 30 C 286 30 330 58 326 118 C 322 82 306 60 256 60 C 206 60 190 82 186 118 Z" fill="url(#hair)"/>
+  <path d="M190 100 C 186 146 192 186 208 212 C 196 186 192 146 196 106 Z" fill="url(#hair)"/>
+  <path d="M322 100 C 326 146 320 186 304 212 C 316 186 320 146 316 106 Z" fill="url(#hair)"/>
+  <path d="M206 84 q14 -18 34 -20 M306 84 q-14 -18 -34 -20" stroke="#9fdcf2" stroke-width="4" fill="none" opacity="0.6"/>
+  <g stroke="#0f4a66" stroke-width="3" fill="none" opacity="0.4">
+    <path d="M216 66 q10 -12 26 -14"/>
+    <path d="M256 56 q14 -6 26 4"/>
+    <path d="M296 68 q12 10 10 24"/>
+  </g>
+
   <!-- barba -->
-  <path d="M208 142 C 208 196 238 222 256 222 C 274 222 304 196 304 142 C 294 174 276 190 256 190 C 236 190 218 174 208 142 Z"
-        fill="#9fd8ee" opacity="0.85"/>
+  <path d="M208 146 C 206 190 234 218 256 218 C 278 218 306 190 304 146 C 298 182 280 200 256 200 C 232 200 214 182 208 146 Z" fill="url(#hair)"/>
+  <g stroke="#0f4a66" stroke-width="3" fill="none" opacity="0.45">
+    <path d="M228 176 q8 14 4 30"/>
+    <path d="M256 182 q0 16 -2 32"/>
+    <path d="M284 176 q-8 14 -4 30"/>
+  </g>
+
   <!-- volto -->
-  <ellipse cx="236" cy="118" rx="9" ry="6" fill="#14384a"/>
-  <ellipse cx="276" cy="118" rx="9" ry="6" fill="#14384a"/>
-  <path d="M246 140 q10 8 20 0" fill="none" stroke="#7a9aa8" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="232" cy="124" rx="8" ry="5" fill="#14384a"/>
+  <ellipse cx="280" cy="124" rx="8" ry="5" fill="#14384a"/>
+  <circle cx="234" cy="122" r="1.8" fill="#fff"/>
+  <circle cx="282" cy="122" r="1.8" fill="#fff"/>
+  <path d="M220 108 q12 -8 24 -2 M268 106 q12 -6 24 2" stroke="#0f4a66" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M246 142 q10 9 20 0" fill="none" stroke="#8a6a48" stroke-width="5" stroke-linecap="round"/>
+  <path d="M250 152 q6 5 12 0" fill="none" stroke="#d19a6c" stroke-width="4" stroke-linecap="round"/>
+
   <!-- conchiglia -->
   <path d="M196 84 q30 -26 60 0 q-30 18 -60 0 z" fill="#f2d8c8" stroke="#c99a6b" stroke-width="4"/>
-  <path d="M212 82 q16 -12 32 0" fill="none" stroke="#c99a6b" stroke-width="3"/>
-  <!-- gocce -->
-  <g fill="#bfe6f5">
-    <path d="M150 560 c0 -12 9 -18 9 -18 s9 6 9 18 c0 9 -7 16 -9 19 c-2 -3 -9 -10 -9 -19z"/>
-    <path d="M370 480 c0 -10 8 -16 8 -16 s8 6 8 16 c0 8 -6 14 -8 17 c-2 -3 -8 -9 -8 -17z"/>
-  </g>
+  <path d="M212 82 q16 -12 32 0 M224 74 q8 -6 16 0" fill="none" stroke="#c99a6b" stroke-width="3"/>
+  <path d="M330 200 q24 4 30 22 q-22 2 -34 -10 z" fill="#9fdcf2" opacity="0.8"/>
+  <!-- ombra ai piedi -->
+  <ellipse cx="256" cy="744" rx="140" ry="18" fill="#000" opacity="0.4"/>
 </svg>
