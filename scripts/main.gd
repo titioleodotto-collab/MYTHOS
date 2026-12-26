@@ -4,25 +4,22 @@ const GODS := {
 	"Zeus": {
 		"subtitle": "Signore del fulmine",
 		"color": Color("#e8b84d"),
-		"hp":  seventy(),
+		"hp":  70,
 		"passive": "La prima carta d'attacco di ogni turno infligge 2 danni extra."
 	},
 	"Poseidone": {
 		"subtitle": "Signore dei mari",
 		"color": Color("#4aa9c8"),
-		"hp":  seventy(),
+		"hp":  70,
 		"passive": "La prima carta difensiva di ogni turno dà 3 scudi extra."
 	},
 	"Ade": {
 		"subtitle": "Re degli Inferi",
 		"color": Color("#a77bd5"),
-		"hp":  seventy(),
+		"hp":  70,
 		"passive": "La prima volta che giochi una carta per turno, recuperi 1 vita."
 	}
 }
-
-func seventy() -> int:
-	return 70
 
 var selected_god := ""
 var player_hp := 70
