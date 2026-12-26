@@ -17,6 +17,7 @@
 ## Divinità giocabili
 - **Zeus:** fulmini e danni multipli.
 - **Poseidone:** onde, acqua e controllo.
+- **Atena:** difesa, strategia e vantaggi tattici.
 - **Ade:** anime, ombre e maledizioni.
 
 Ogni divinità avrà un mazzo iniziale esclusivo, una passiva, un'abilità speciale e reliquie con sinergie dedicate.
