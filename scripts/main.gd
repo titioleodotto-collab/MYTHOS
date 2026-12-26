@@ -1,0 +1,268 @@
+extends Control
+
+const GODS := {
+	"Zeus": {
+		"subtitle": "Signore del fulmine",
+		"color": Color("#e8b84d"),
+		"hp":  seventy(),
+		"passive": "La prima carta d'attacco di ogni turno infligge 2 danni extra."
+	},
+	"Poseidone": {
+		"subtitle": "Signore dei mari",
+		"color": Color("#4aa9c8"),
+		"hp":  seventy(),
+		"passive": "La prima carta difensiva di ogni turno dà 3 scudi extra."
+	},
+	"Ade": {
+		"subtitle": "Re degli Inferi",
+		"color": Color("#a77bd5"),
+		"hp":  seventy(),
+		"passive": "La prima volta che giochi una carta per turno, recuperi 1 vita."
+	}
+}
+
+func seventy() -> int:
+	return 70
+
+var selected_god := ""
+var player_hp := 70
+var player_block := 0
+var energy := 3
+var enemy_hp := 55
+var enemy_block := 0
+var turn_number := 1
+var hand: Array[Dictionary] = []
+var log_lines: Array[String] = []
+var god_passive_used := false
+var battle_finished := false
+var root: VBoxContainer
+var header_label: Label
+var status_label: Label
+var enemy_label: Label
+var hand_container: HBoxContainer
+var log_label: RichTextLabel
+var end_turn_button: Button
+
+const CARD_POOL := [
+	{"name": "Colpo divino", "cost": 1, "kind": "attack", "value": 8, "description": "Infligge 8 danni."},
+	{"name": "Fendente celeste", "cost": 2, "kind": "attack", "value": 15, "description": "Infligge 15 danni."},
+	{"name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
+	{"name": "Muro sacro", "cost": 2, "kind": "block", "value": 14, "description": "Ottieni 14 scudi."},
+	{"name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
+]
+
+func _ready() -> void:
+	_show_god_selection()
+
+func _clear_screen() -> void:
+	for child in get_children():
+		child.queue_free()
+
+func _make_label(text_value: String, size: int = 20, color: Color = Color("#f4e9d2")) -> Label:
+	var label := Label.new()
+	label.text = text_value
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return label
+
+func _make_button(text_value: String, callback: Callable, min_size := Vector2(210, 62)) -> Button:
+	var button := Button.new()
+	button.text = text_value
+	button.custom_minimum_size = min_size
+	button.add_theme_font_size_override("font_size", 19)
+	button.pressed.connect(callback)
+	return button
+
+func _build_base(title_text: String) -> VBoxContainer:
+	_clear_screen()
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 42)
+	margin.add_theme_constant_override("margin_right", 42)
+	margin.add_theme_constant_override("margin_top", 28)
+	margin.add_theme_constant_override("margin_bottom", 28)
+	add_child(margin)
+	root = VBoxContainer.new()
+	root.add_theme_constant_override("separation", 18)
+	margin.add_child(root)
+	var title := _make_label(title_text, 42, Color("#f0c66b"))
+	root.add_child(title)
+	return root
+
+func _show_god_selection() -> void:
+	var box := _build_base("M Y T H O S")
+	box.add_child(_make_label("Scegli la divinità che guiderà il tuo destino.", 22))
+	box.add_child(_make_label("La scelta resterà con te per tutta la partita.", 16, Color("#b9adc9")))
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(spacer)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 22)
+	box.add_child(row)
+	for god_name in GODS.keys():
+		var data: Dictionary = GODS[god_name]
+		var panel := PanelContainer.new()
+		panel.custom_minimum_size = Vector2(300, 240)
+		var content := VBoxContainer.new()
+		content.alignment = BoxContainer.ALIGNMENT_CENTER
+		content.add_theme_constant_override("separation", 15)
+		panel.add_child(content)
+		var name_label := _make_label(god_name, 30, data.color)
+		content.add_child(name_label)
+		content.add_child(_make_label(data.subtitle, 17))
+		content.add_child(_make_label(data.passive, 14))
+		var choose := _make_button("Scegli " + god_name, _start_battle.bind(god_name), Vector2(230, 54))
+		content.add_child(choose)
+		row.add_child(panel)
+	var bottom := Control.new()
+	bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(bottom)
+	box.add_child(_make_label("UN VIAGGIO TRA GLI DEI E I MOSTRI DELL'ANTICA GRECIA", 13, Color("#81758e")))
+
+func _start_battle(god_name: String) -> void:
+	selected_god = god_name
+	player_hp = int(GODS[god_name].hp)
+	player_block = 0
+	energy = 3
+	enemy_hp = 55
+	enemy_block = 0
+	turn_number = 1
+	battle_finished = false
+	log_lines.clear()
+	hand.clear()
+	_draw_cards(5)
+	_add_log("Il Guardiano del Tempio si erge davanti a te.")
+	_show_battle()
+
+func _draw_cards(amount: int) -> void:
+	for i in range(amount):
+		hand.append(CARD_POOL.pick_random().duplicate(true))
+
+func _add_log(message: String) -> void:
+	log_lines.push_front(message)
+	if log_lines.size() > 5:
+		log_lines.pop_back()
+
+func _show_battle() -> void:
+	var box := _build_base("IL TEMPIO DIMENTICATO")
+	var god_color: Color = GODS[selected_god].color
+	box.add_child(_make_label(selected_god + "  •  " + GODS[selected_god].subtitle, 19, god_color))
+	var arena := HBoxContainer.new()
+	arena.alignment = BoxContainer.ALIGNMENT_CENTER
+	arena.add_theme_constant_override("separation", 90)
+	box.add_child(arena)
+	var player_panel := VBoxContainer.new()
+	player_panel.custom_minimum_size = Vector2(300, 130)
+	player_panel.add_child(_make_label("EROE", 17, god_color))
+	player_panel.add_child(_make_label("❤  " + str(player_hp) + " / 70", 28))
+	player_panel.add_child(_make_label("Scudi: " + str(player_block), 17, Color("#82b9dc")))
+	arena.add_child(player_panel)
+	var enemy_panel := VBoxContainer.new()
+	enemy_panel.custom_minimum_size = Vector2(300, 130)
+	enemy_panel.add_child(_make_label("BOSS", 17, Color("#df7771")))
+	enemy_label = _make_label("GUARDIANO DEL TEMPIO\n" + str(enemy_hp) + " / 55 HP", 25)
+	enemy_panel.add_child(enemy_label)
+	enemy_panel.add_child(_make_label("Intenzione: " + ("Attacco 8" if turn_number % 2 == 1 else "Attacco 12"), 16, Color("#e5a18b")))
+	arena.add_child(enemy_panel)
+	status_label = _make_label("Turno %d     Energia: %d / 3" % [turn_number, energy], 21, Color("#f0c66b"))
+	box.add_child(status_label)
+	box.add_child(_make_label("LA TUA MANO", 16, Color("#b9adc9")))
+	hand_container = HBoxContainer.new()
+	hand_container.alignment = BoxContainer.ALIGNMENT_CENTER
+	hand_container.add_theme_constant_override("separation", 10)
+	box.add_child(hand_container)
+	_render_hand()
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(spacer)
+	log_label = RichTextLabel.new()
+	log_label.custom_minimum_size = Vector2(0, 92)
+	log_label.bbcode_enabled = true
+	log_label.text = "\n".join(log_lines)
+	box.add_child(log_label)
+	var actions := HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(actions)
+	end_turn_button = _make_button("Termina turno", _end_turn, Vector2(220, 54))
+	actions.add_child(end_turn_button)
+	actions.add_child(_make_button("Abbandona", _show_god_selection, Vector2(180, 54)))
+
+func _render_hand() -> void:
+	for child in hand_container.get_children():
+		child.queue_free()
+	for index in range(hand.size()):
+		var card: Dictionary = hand[index]
+		var card_button := Button.new()
+		card_button.custom_minimum_size = Vector2(175, 150)
+		card_button.text = "%s\n\n%s\n\nCosto: %d" % [card.name, card.description, card.cost]
+		card_button.add_theme_font_size_override("font_size", 15)
+		card_button.disabled = battle_finished or energy < int(card.cost)
+		card_button.pressed.connect(_play_card.bind(index))
+		hand_container.add_child(card_button)
+
+func _play_card(index: int) -> void:
+	if battle_finished or index < 0 or index >= hand.size():
+		return
+	var card: Dictionary = hand[index]
+	if energy < int(card.cost):
+		return
+	energy -= int(card.cost)
+	var value := int(card.value)
+	match card.kind:
+		"attack":
+			if selected_god == "Zeus" and not god_passive_used:
+				value += 2
+				god_passive_used = true
+			var damage := maxi(0, value - enemy_block)
+			enemy_block = maxi(0, enemy_block - value)
+			enemy_hp -= damage
+			_add_log("%s: %d danni al Guardiano." % [card.name, damage])
+		"block":
+			if selected_god == "Poseidone" and not god_passive_used:
+				value += 3
+				god_passive_used = true
+			player_block += value
+			_add_log("%s: ottieni %d scudi." % [card.name, value])
+		"heal":
+			player_hp = mini(70, player_hp + value)
+			_add_log("L'Ambrosia ti restituisce %d vita." % value)
+	if selected_god == "Ade" and not god_passive_used:
+		player_hp = mini(70, player_hp + 1)
+		god_passive_used = true
+	hand.remove_at(index)
+	if enemy_hp <= 0:
+		_finish_battle(true)
+	else:
+		_show_battle()
+
+func _end_turn() -> void:
+	if battle_finished:
+		return
+	var incoming := 8 if turn_number % 2 == 1 else 12
+	var absorbed := mini(player_block, incoming)
+	player_block -= absorbed
+	var actual_damage := incoming - absorbed
+	player_hp -= actual_damage
+	_add_log("Il Guardiano attacca: %d danni subiti." % actual_damage)
+	if player_hp <= 0:
+		_finish_battle(false)
+		return
+	turn_number += 1
+	energy = 3
+	god_passive_used = false
+	hand.clear()
+	_draw_cards(5)
+	_show_battle()
+
+func _finish_battle(victory: bool) -> void:
+	battle_finished = true
+	var box := _build_base("VITTORIA" if victory else "SCONFITTA")
+	box.add_child(_make_label("Il Guardiano del Tempio è stato sconfitto." if victory else "Il tempio reclama un altro eroe.", 24))
+	box.add_child(_make_label("Divinità: " + selected_god, 20, GODS[selected_god].color))
+	box.add_child(_make_label("Vita rimasta: " + str(maxi(0, player_hp)), 18))
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(spacer)
+	box.add_child(_make_button("Torna alla scelta divina", _show_god_selection, Vector2(300, 60)))
