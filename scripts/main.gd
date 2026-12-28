@@ -70,7 +70,7 @@ var selected_god := ""
 var player_hp := 70
 var player_max_hp := 70
 var player_block := 0
-var player_counter := 0
+var player_buffs := {}
 var energy := 3
 var enemy_hp := 55
 var enemy_max_hp := 55
@@ -564,7 +564,7 @@ func _begin_run(god_name: String) -> void:
 	player_hp = int(GODS[god_name].hp)
 	player_max_hp = player_hp
 	player_block = 0
-	player_counter = 0
+	player_buffs.clear()
 	energy = 3
 	enemy_hp = 55
 	enemy_max_hp = 55
@@ -884,7 +884,7 @@ func _enter_node_battle(node: Dictionary) -> void:
 	turn_number = 1
 	energy = 3
 	player_block = 0
-	player_counter = 0
+	player_buffs.clear()
 	god_passive_used = false
 	battle_finished = false
 	battle_busy = false
@@ -1193,8 +1193,8 @@ func _update_battle_ui() -> void:
 	intent_label.text = "Intenzione: " + ("Attacco 8" if turn_number % 2 == 1 else "Attacco 12")
 	status_label.text = "Turno %d     Energia: %d / 3" % [turn_number, energy]
 	if player_counter_badge != null:
-		player_counter_badge.visible = player_counter > 0
-		player_counter_label.text = str(player_counter)
+		player_counter_badge.visible = not player_buffs.is_empty()
+		player_counter_label.text = str(player_buffs.get("counterattack", 0))
 	_render_hand()
 	_save_run()
 
@@ -1408,7 +1408,7 @@ func _play_card(index: int) -> void:
 				god_passive_used = true
 			player_block += value
 			if card.has("counter"):
-				player_counter += int(card.counter)
+				player_buffs["counterattack"] = int(player_buffs.get("counterattack", 0)) + int(card.counter)
 			_add_log("%s: ottieni %d scudi." % [card.name, value])
 		"heal":
 			player_hp = mini(player_max_hp, player_hp + value)
@@ -1437,17 +1437,19 @@ func _end_turn() -> void:
 		battle_busy = false
 		_finish_battle(false)
 		return
-	if player_counter > 0:
-		var counter_damage := maxi(0, player_counter - enemy_block)
-		enemy_block = maxi(0, enemy_block - player_counter)
+	var counter := int(player_buffs.get("counterattack", 0))
+	if counter > 0:
+		var counter_damage := maxi(0, counter - enemy_block)
+		enemy_block = maxi(0, enemy_block - counter)
 		enemy_hp -= counter_damage
 		_add_log("La Egida di Atena trafigge il nemico: %d danni." % counter_damage)
 		_float_damage(Vector2(1010, 360), counter_damage)
+		player_buffs.erase("counterattack")
 		if enemy_hp <= 0:
 			battle_busy = false
 			_finish_battle(true)
 			return
-		player_counter = 0
+	player_block = 0
 	turn_number += 1
 	energy = 3
 	god_passive_used = false
