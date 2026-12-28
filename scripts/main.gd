@@ -450,16 +450,13 @@ func _show_god_detail(god_name: String) -> void:
 	var data: Dictionary = GODS[god_name]
 	var god_dir := "res://assets/characters/%s/" % god_name.to_snake_case()
 	var god_bg_path := ""
-	for ext in ["png", "jpg", "jpeg", "webp"]:
-		var candidate: String = god_dir + god_name.to_snake_case() + "_bg." + ext
-		if ResourceLoader.exists(candidate):
-			god_bg_path = candidate
-			break
-	var sheet_art: Texture2D = GOD_ART_FULL[god_name]
-	for ext in ["png", "jpg", "jpeg", "webp"]:
-		var bp_candidate: String = god_dir + god_name.to_snake_case() + "_bp." + ext
-		if ResourceLoader.exists(bp_candidate):
-			sheet_art = load(bp_candidate)
+	for suffix in ["_bg", "_bp"]:
+		for ext in ["png", "jpg", "jpeg", "webp"]:
+			var candidate: String = god_dir + god_name.to_snake_case() + suffix + "." + ext
+			if ResourceLoader.exists(candidate):
+				god_bg_path = candidate
+				break
+		if god_bg_path != "":
 			break
 	var box := _build_base("", 42, 28, TEX_BACKGROUND, god_bg_path)
 	var center := CenterContainer.new()
@@ -485,7 +482,7 @@ func _show_god_detail(god_name: String) -> void:
 	sprite_margin.add_theme_constant_override("margin_bottom", 8)
 	sprite_panel.add_child(sprite_margin)
 	var sprite := TextureRect.new()
-	sprite.texture = sheet_art
+	sprite.texture = GOD_ART_FULL[god_name]
 	sprite.custom_minimum_size = Vector2(0, 370)
 	sprite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sprite.size_flags_vertical = Control.SIZE_EXPAND_FILL
