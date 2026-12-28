@@ -21,8 +21,8 @@ const CARD_KIND_ICONS := {
 	"heal": preload("res://assets/icons/heal.svg")
 }
 const CARD_ART_DIR := "res://assets/cards/"
-const CARD_SIZE := Vector2(170, 252)
-const CARD_ART_HEIGHT := 112.0
+const CARD_SIZE := Vector2(155, 235)
+const CARD_ART_HEIGHT := 96.0
 const TEX_ENERGY_ICON := preload("res://assets/icons/energy.svg")
 
 const GODS := {
@@ -74,7 +74,6 @@ var intent_label: Label
 var player_hp_label: Label
 var player_block_label: Label
 var hand_container: HBoxContainer
-var log_label: RichTextLabel
 var end_turn_button: Button
 var player_art_wrap: Control
 var enemy_art_wrap: Control
@@ -246,57 +245,44 @@ func _build_battle_ui() -> void:
 	status_label.position = Vector2(490, 36)
 	status_label.size = Vector2(300, 28)
 	box.add_child(status_label)
-	var player_art := _make_art(GOD_ART_FULL[selected_god], Vector2(300, 345))
+	var player_art := _make_art(GOD_ART_FULL[selected_god], Vector2(250, 295))
 	player_art_wrap = player_art[0]
-	player_art_wrap.position = Vector2(30, 330)
+	player_art_wrap.position = Vector2(55, 360)
 	player_mover = player_art[1]
 	box.add_child(player_art_wrap)
 	player_shield = TextureRect.new()
 	player_shield.texture = TEX_SHIELD
-	player_shield.position = Vector2(245, 140)
-	player_shield.size = Vector2(44, 44)
+	player_shield.position = Vector2(205, 120)
+	player_shield.size = Vector2(38, 38)
 	player_shield.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	player_shield.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	player_shield.visible = false
 	player_art_wrap.add_child(player_shield)
-	player_hp_label = _make_label("", 24)
-	player_hp_label.position = Vector2(30, 296)
-	player_hp_label.size = Vector2(210, 30)
+	player_hp_label = _make_label("", 22)
+	player_hp_label.position = Vector2(55, 330)
+	player_hp_label.size = Vector2(250, 28)
 	box.add_child(player_hp_label)
-	player_block_label = _make_label("", 15, Color("#82b9dc"))
-	player_block_label.position = Vector2(248, 300)
-	player_block_label.size = Vector2(82, 24)
+	player_block_label = _make_label("", 14, Color("#82b9dc"))
+	player_block_label.position = Vector2(215, 332)
+	player_block_label.size = Vector2(90, 24)
 	box.add_child(player_block_label)
-	var enemy_art := _make_art(TEX_ENEMY, Vector2(270, 275))
+	var enemy_art := _make_art(TEX_ENEMY, Vector2(240, 245))
 	enemy_art_wrap = enemy_art[0]
-	enemy_art_wrap.position = Vector2(990, 400)
+	enemy_art_wrap.position = Vector2(1010, 405)
 	enemy_mover = enemy_art[1]
 	box.add_child(enemy_art_wrap)
-	enemy_label = _make_label("", 22)
-	enemy_label.position = Vector2(980, 318)
-	enemy_label.size = Vector2(290, 54)
+	enemy_label = _make_label("", 21)
+	enemy_label.position = Vector2(990, 330)
+	enemy_label.size = Vector2(270, 52)
 	box.add_child(enemy_label)
-	intent_label = _make_label("", 14, Color("#e5a18b"))
-	intent_label.position = Vector2(980, 374)
-	intent_label.size = Vector2(290, 24)
+	intent_label = _make_label("", 13, Color("#e5a18b"))
+	intent_label.position = Vector2(990, 386)
+	intent_label.size = Vector2(270, 22)
 	box.add_child(intent_label)
 	hand_container = HBoxContainer.new()
-	hand_container.position = Vector2(247, 452)
+	hand_container.position = Vector2(305, 470)
 	hand_container.add_theme_constant_override("separation", -16)
 	box.add_child(hand_container)
-	log_label = RichTextLabel.new()
-	log_label.position = Vector2(16, 64)
-	log_label.size = Vector2(430, 130)
-	log_label.bbcode_enabled = true
-	var log_bg := StyleBoxFlat.new()
-	log_bg.bg_color = Color(0.04, 0.03, 0.08, 0.72)
-	log_bg.set_corner_radius_all(8)
-	log_bg.content_margin_left = 10
-	log_bg.content_margin_right = 10
-	log_bg.content_margin_top = 8
-	log_bg.content_margin_bottom = 8
-	log_label.add_theme_stylebox_override("normal", log_bg)
-	box.add_child(log_label)
 	var actions := VBoxContainer.new()
 	actions.position = Vector2(1088, 12)
 	actions.add_theme_constant_override("separation", 8)
@@ -311,7 +297,6 @@ func _update_battle_ui() -> void:
 	enemy_label.text = "GUARDIANO DEL TEMPIO\n%d / %d HP" % [enemy_hp, enemy_max_hp]
 	intent_label.text = "Intenzione: " + ("Attacco 8" if turn_number % 2 == 1 else "Attacco 12")
 	status_label.text = "Turno %d     Energia: %d / 3" % [turn_number, energy]
-	log_label.text = "\n".join(log_lines)
 	player_shield.visible = player_block > 0
 	_render_hand()
 
@@ -363,20 +348,20 @@ func _render_hand() -> void:
 		cost_row.add_theme_constant_override("separation", 4)
 		var energy_icon := TextureRect.new()
 		energy_icon.texture = TEX_ENERGY_ICON
-		energy_icon.custom_minimum_size = Vector2(18, 18)
+		energy_icon.custom_minimum_size = Vector2(16, 16)
 		energy_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		energy_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		energy_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cost_row.add_child(energy_icon)
-		var cost_label := _make_label("%d" % int(card.cost), 18, Color("#ffd970"))
+		var cost_label := _make_label("%d" % int(card.cost), 17, Color("#ffd970"))
 		cost_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		cost_row.add_child(cost_label)
 		vbox.add_child(cost_row)
-		var name_label := _make_label(card.name, 17, Color("#fff2d0"))
+		var name_label := _make_label(card.name, 15, Color("#fff2d0"))
 		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vbox.add_child(name_label)
-		var desc_label := _make_label(card.description, 13, Color("#f2eaf8"))
+		var desc_label := _make_label(card.description, 12, Color("#f2eaf8"))
 		desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		desc_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		vbox.add_child(desc_label)
