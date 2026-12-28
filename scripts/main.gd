@@ -93,8 +93,9 @@ var root: VBoxContainer
 var status_label: Label
 var enemy_label: Label
 var intent_label: Label
-var player_hp_label: Label
-var player_block_label: Label
+var player_hp_bar: Dictionary = {}
+var enemy_hp_bar: Dictionary = {}
+var battle_box: Control = null
 var hand_container: Control
 var end_turn_button: Button
 var player_art_wrap: Control
@@ -1018,6 +1019,7 @@ func _draw_cards(amount: int) -> void:
 	var pool := _deck_pool(selected_god)
 	for i in range(amount):
 		var card: Dictionary = pool.pick_random().duplicate(true)
+		card["_new"] = true
 		hand.append(card)
 		if not discovered_cards.has(card.id):
 			discovered_cards[card.id] = true
@@ -1047,6 +1049,7 @@ func _build_battle_ui() -> void:
 	var box := Control.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(box)
+	battle_box = box
 	var god_color: Color = GODS[selected_god].color
 	var subtitle := _make_label(selected_god, 18, god_color)
 	subtitle.position = Vector2(490, 8)
@@ -1056,39 +1059,39 @@ func _build_battle_ui() -> void:
 	status_label.position = Vector2(490, 36)
 	status_label.size = Vector2(300, 28)
 	box.add_child(status_label)
-	var player_art := _make_art(GOD_ART_FULL[selected_god], Vector2(290, 340))
+	var player_hp := _make_hp_bar(310)
+	player_hp_bar = player_hp
+	player_hp.wrap.position = Vector2(30, 178)
+	box.add_child(player_hp.wrap)
+	var player_art := _make_art(GOD_ART_FULL[selected_god], Vector2(310, 360))
 	player_art_wrap = player_art[0]
-	player_art_wrap.position = Vector2(60, 235)
+	player_art_wrap.position = Vector2(30, 215)
 	player_mover = player_art[1]
 	box.add_child(player_art_wrap)
 	player_shield = TextureRect.new()
 	player_shield.texture = TEX_SHIELD
-	player_shield.position = Vector2(236, 140)
+	player_shield.position = Vector2(252, 118)
 	player_shield.size = Vector2(42, 42)
 	player_shield.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	player_shield.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	player_shield.visible = false
 	player_art_wrap.add_child(player_shield)
-	player_hp_label = _make_label("", 22)
-	player_hp_label.position = Vector2(60, 212)
-	player_hp_label.size = Vector2(290, 28)
-	box.add_child(player_hp_label)
-	player_block_label = _make_label("", 14, Color("#82b9dc"))
-	player_block_label.position = Vector2(318, 216)
-	player_block_label.size = Vector2(60, 24)
-	box.add_child(player_block_label)
-	var enemy_art := _make_art(TEX_ENEMY, Vector2(270, 270))
+	var enemy_art := _make_art(TEX_ENEMY, Vector2(300, 290))
 	enemy_art_wrap = enemy_art[0]
-	enemy_art_wrap.position = Vector2(1005, 330)
+	enemy_art_wrap.position = Vector2(940, 285)
 	enemy_mover = enemy_art[1]
 	box.add_child(enemy_art_wrap)
 	enemy_label = _make_label("", 21)
-	enemy_label.position = Vector2(985, 255)
-	enemy_label.size = Vector2(275, 46)
+	enemy_label.position = Vector2(940, 238)
+	enemy_label.size = Vector2(300, 30)
 	box.add_child(enemy_label)
+	var enemy_hp := _make_hp_bar(300)
+	enemy_hp_bar = enemy_hp
+	enemy_hp.wrap.position = Vector2(940, 272)
+	box.add_child(enemy_hp.wrap)
 	intent_label = _make_label("", 13, Color("#e5a18b"))
-	intent_label.position = Vector2(985, 303)
-	intent_label.size = Vector2(275, 20)
+	intent_label.position = Vector2(940, 308)
+	intent_label.size = Vector2(300, 22)
 	box.add_child(intent_label)
 	hand_container = Control.new()
 	hand_container.position = Vector2(284, 600)
@@ -1102,10 +1105,63 @@ func _build_battle_ui() -> void:
 	actions.add_child(end_turn_button)
 	actions.add_child(_make_button("Abbandona", _abandon_run, Vector2(176, 44)))
 
+func _make_hp_bar(bar_width: int) -> Dictionary:
+	var wrap := Control.new()
+	wrap.custom_minimum_size = Vector2(bar_width, 30)
+	wrap.size = Vector2(bar_width, 30)
+	var back := ColorRect.new()
+	back.color = Color("#1c1a26")
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wrap.add_child(back)
+	var red := ColorRect.new()
+	red.color = Color("#c0392b")
+	red.position = Vector2(2, 2)
+	red.size = Vector2(bar_width - 4, 26)
+	wrap.add_child(red)
+	var blue := ColorRect.new()
+	blue.color = Color("#3a7bd5")
+	blue.position = Vector2(bar_width - 2, 2)
+	blue.size = Vector2(0, 26)
+	wrap.add_child(blue)
+	var text := _make_label("", 14, Color.WHITE)
+	text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	text.add_theme_color_override("font_outline_color", Color.BLACK)
+	text.add_theme_constant_override("outline_size", 5)
+	wrap.add_child(text)
+	return {"wrap": wrap, "red": red, "blue": blue, "text": text, "width": bar_width}
+
+func _update_hp_bar(bar: Dictionary, hp: int, max_hp: int, block: int) -> void:
+	var w: float = bar.width - 4
+	var hp_frac := clampf(float(hp) / maxf(max_hp, 1), 0.0, 1.0)
+	bar.red.size.x = w * hp_frac
+	bar.red.size.y = 26
+	var block_frac := clampf(float(block) / maxf(max_hp, 1), 0.0, 1.0)
+	var blue_w := w * block_frac
+	bar.blue.size.x = blue_w
+	bar.blue.size.y = 26
+	bar.blue.position.x = 2 + w - blue_w
+	bar.text.text = "%d / %d" % [hp, max_hp]
+
+func _float_damage(pos: Vector2, amount: int, color := Color("#ff6b5e")) -> void:
+	if battle_box == null or amount <= 0:
+		return
+	var label := _make_label("-%d" % amount, 26, color)
+	label.position = pos
+	label.size = Vector2(140, 36)
+	label.z_index = 20
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 6)
+	battle_box.add_child(label)
+	var tween := label.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(label, "position:y", pos.y - 48, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "modulate:a", 0.0, 0.9)
+	tween.chain().tween_callback(label.queue_free)
+
 func _update_battle_ui() -> void:
-	player_hp_label.text = "❤  %d / %d" % [player_hp, player_max_hp]
-	player_block_label.text = "Scudi: %d" % player_block
-	enemy_label.text = enemy_title + "\n%d / %d HP" % [enemy_hp, enemy_max_hp]
+	_update_hp_bar(player_hp_bar, player_hp, player_max_hp, player_block)
+	_update_hp_bar(enemy_hp_bar, enemy_hp, enemy_max_hp, enemy_block)
+	enemy_label.text = enemy_title
 	intent_label.text = "Intenzione: " + ("Attacco 8" if turn_number % 2 == 1 else "Attacco 12")
 	status_label.text = "Turno %d     Energia: %d / 3" % [turn_number, energy]
 	player_shield.visible = player_block > 0
@@ -1172,7 +1228,17 @@ func _render_hand() -> void:
 		card_button.position = Vector2(index * (CARD_SIZE.x - HAND_OVERLAP), 0)
 		card_button.mouse_entered.connect(_on_card_hover.bind(card_button, true))
 		card_button.mouse_exited.connect(_on_card_hover.bind(card_button, false))
+		var is_new: bool = card.get("_new", false)
+		if is_new:
+			card.erase("_new")
+			card_button.modulate.a = 0.0
+			card_button.position.y += 110
 		hand_container.add_child(card_button)
+		if is_new:
+			var draw_tween := card_button.create_tween()
+			draw_tween.set_parallel(true)
+			draw_tween.tween_property(card_button, "position:y", 0.0, 0.35).set_delay(index * 0.07).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			draw_tween.tween_property(card_button, "modulate:a", 1.0, 0.25).set_delay(index * 0.07)
 
 func _ignore_mouse_deep(node: Node) -> void:
 	if node is Control:
@@ -1299,6 +1365,7 @@ func _play_card(index: int) -> void:
 				enemy_block = maxi(0, enemy_block - hit_value)
 				enemy_hp -= damage
 				dealt += damage
+				_float_damage(Vector2(1010, 360), damage)
 				if enemy_hp <= 0:
 					break
 			_add_log("%s: %d danni al Guardiano." % [card.name, dealt])
@@ -1333,6 +1400,7 @@ func _end_turn() -> void:
 	_add_log("Il Guardiano attacca: %d danni subiti." % actual_damage)
 	player_block -= absorbed
 	player_hp -= actual_damage
+	_float_damage(Vector2(160, 330), actual_damage)
 	if player_hp <= 0:
 		battle_busy = false
 		_finish_battle(false)
