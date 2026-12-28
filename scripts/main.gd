@@ -98,8 +98,11 @@ var player_shield: TextureRect
 const CARD_POOL := [
 	{"id": "colpo_divino", "name": "Colpo divino", "cost": 1, "kind": "attack", "value": 8, "description": "Infligge 8 danni."},
 	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni."},
+	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni."},
+	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni."},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
-	{"id": "egida_leggera", "name": "Egida leggera", "cost": 0, "kind": "block", "value": 5, "description": "Ottieni 5 scudi."},
+	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
+	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
 	{"id": "ambrosia", "name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
 ]
 
@@ -425,15 +428,20 @@ func _show_god_detail(god_name: String) -> void:
 	info.add_child(buttons)
 	buttons.add_child(_make_button("Inizia battaglia", _start_battle.bind(god_name), Vector2(280, 58)))
 	buttons.add_child(_make_button("Indietro", _show_god_selection, Vector2(200, 54)))
-	var deck_label := _make_label("Mazzo iniziale — 5 carte estratte dal pool", 17, Color("#f0c66b"))
+	var deck_label := _make_label("Mazzo iniziale — carte estratte dal pool", 17, Color("#f0c66b"))
 	deck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(deck_label)
+	var deck_scroll := ScrollContainer.new()
+	deck_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	deck_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	deck_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(deck_scroll)
 	var deck_row := HBoxContainer.new()
 	deck_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	deck_row.add_theme_constant_override("separation", 10)
 	for card in CARD_POOL:
 		deck_row.add_child(_make_static_card(card))
-	box.add_child(deck_row)
+	deck_scroll.add_child(deck_row)
 
 func _make_static_card(card: Dictionary) -> Button:
 	var theme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
