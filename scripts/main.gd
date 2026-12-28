@@ -728,8 +728,12 @@ func _show_map() -> void:
 	scroll.position = Vector2(0, 80)
 	scroll.size = Vector2(1280, 600)
 	box.add_child(scroll)
-	scroll.get_v_scroll_bar().visible = false
-	scroll.get_h_scroll_bar().visible = false
+	for bar in [scroll.get_v_scroll_bar(), scroll.get_h_scroll_bar()]:
+		bar.visible = false
+		bar.modulate.a = 0.0
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for sb_name in ["scroll", "grabber", "grabber_highlight", "grabber_pressed"]:
+			bar.add_theme_stylebox_override(sb_name, StyleBoxEmpty.new())
 	var content := Control.new()
 	content.custom_minimum_size = Vector2(MAP_CONTENT_W, MAP_CONTENT_H)
 	scroll.add_child(content)
