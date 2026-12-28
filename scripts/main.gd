@@ -21,8 +21,8 @@ const CARD_KIND_ICONS := {
 	"heal": preload("res://assets/icons/heal.svg")
 }
 const CARD_ART_DIR := "res://assets/cards/"
-const CARD_SIZE := Vector2(200, 295)
-const CARD_ART_HEIGHT := 140.0
+const CARD_SIZE := Vector2(170, 252)
+const CARD_ART_HEIGHT := 112.0
 const TEX_ENERGY_ICON := preload("res://assets/icons/energy.svg")
 
 const GODS := {
@@ -226,25 +226,25 @@ func _show_battle() -> void:
 	_update_battle_ui()
 
 func _build_battle_ui() -> void:
-	var box := _build_base("IL TEMPIO DIMENTICATO", 26, 24)
-	box.add_theme_constant_override("separation", 8)
+	var box := _build_base("IL TEMPIO DIMENTICATO", 24, 20)
+	box.add_theme_constant_override("separation", 7)
 	var god_color: Color = GODS[selected_god].color
-	box.add_child(_make_label(selected_god + "  •  " + GODS[selected_god].subtitle, 17, god_color))
+	box.add_child(_make_label(selected_god + "  •  " + GODS[selected_god].subtitle, 16, god_color))
 	var arena := HBoxContainer.new()
 	arena.alignment = BoxContainer.ALIGNMENT_CENTER
-	arena.add_theme_constant_override("separation", 110)
+	arena.add_theme_constant_override("separation", 120)
 	box.add_child(arena)
 	var player_panel := VBoxContainer.new()
-	player_panel.custom_minimum_size = Vector2(300, 205)
+	player_panel.custom_minimum_size = Vector2(300, 230)
 	player_panel.alignment = BoxContainer.ALIGNMENT_END
 	player_panel.add_theme_constant_override("separation", 2)
-	player_panel.add_child(_make_label("EROE", 15, god_color))
-	var player_art := _make_art(GOD_ART_FULL[selected_god], Vector2(105, 150))
+	player_panel.add_child(_make_label("EROE", 14, god_color))
+	var player_art := _make_art(GOD_ART_FULL[selected_god], Vector2(125, 180))
 	player_art_wrap = player_art[0]
 	player_mover = player_art[1]
 	player_shield = TextureRect.new()
 	player_shield.texture = TEX_SHIELD
-	player_shield.position = Vector2(76, 80)
+	player_shield.position = Vector2(92, 95)
 	player_shield.size = Vector2(34, 34)
 	player_shield.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	player_shield.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -257,11 +257,11 @@ func _build_battle_ui() -> void:
 	player_panel.add_child(player_block_label)
 	arena.add_child(player_panel)
 	var enemy_panel := VBoxContainer.new()
-	enemy_panel.custom_minimum_size = Vector2(300, 205)
+	enemy_panel.custom_minimum_size = Vector2(300, 230)
 	enemy_panel.alignment = BoxContainer.ALIGNMENT_BEGIN
 	enemy_panel.add_theme_constant_override("separation", 2)
-	enemy_panel.add_child(_make_label("BOSS", 15, Color("#df7771")))
-	var enemy_art := _make_art(TEX_ENEMY, Vector2(130, 160))
+	enemy_panel.add_child(_make_label("BOSS", 14, Color("#df7771")))
+	var enemy_art := _make_art(TEX_ENEMY, Vector2(145, 185))
 	enemy_art_wrap = enemy_art[0]
 	enemy_mover = enemy_art[1]
 	enemy_panel.add_child(enemy_art_wrap)
@@ -270,7 +270,7 @@ func _build_battle_ui() -> void:
 	intent_label = _make_label("", 13, Color("#e5a18b"))
 	enemy_panel.add_child(intent_label)
 	arena.add_child(enemy_panel)
-	status_label = _make_label("", 19, Color("#f0c66b"))
+	status_label = _make_label("", 18, Color("#f0c66b"))
 	box.add_child(status_label)
 	hand_container = HBoxContainer.new()
 	hand_container.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -289,9 +289,9 @@ func _build_battle_ui() -> void:
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 14)
 	bottom.add_child(actions)
-	end_turn_button = _make_button("Termina turno", _end_turn, Vector2(200, 50))
+	end_turn_button = _make_button("Termina turno", _end_turn, Vector2(180, 46))
 	actions.add_child(end_turn_button)
-	actions.add_child(_make_button("Abbandona", _show_god_selection, Vector2(150, 50)))
+	actions.add_child(_make_button("Abbandona", _show_god_selection, Vector2(130, 46)))
 
 func _update_battle_ui() -> void:
 	player_hp_label.text = "❤  %d / %d" % [player_hp, player_max_hp]
@@ -356,15 +356,15 @@ func _render_hand() -> void:
 		energy_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		energy_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cost_row.add_child(energy_icon)
-		var cost_label := _make_label("%d" % int(card.cost), 20, Color("#ffd970"))
+		var cost_label := _make_label("%d" % int(card.cost), 18, Color("#ffd970"))
 		cost_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		cost_row.add_child(cost_label)
 		vbox.add_child(cost_row)
-		var name_label := _make_label(card.name, 20, Color("#fff2d0"))
+		var name_label := _make_label(card.name, 17, Color("#fff2d0"))
 		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vbox.add_child(name_label)
-		var desc_label := _make_label(card.description, 16, Color("#f2eaf8"))
+		var desc_label := _make_label(card.description, 13, Color("#f2eaf8"))
 		desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		desc_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		vbox.add_child(desc_label)
