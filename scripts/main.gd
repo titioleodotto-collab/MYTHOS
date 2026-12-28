@@ -415,14 +415,19 @@ func _show_god_selection() -> void:
 		content.add_theme_constant_override("separation", 12)
 		panel.add_child(content)
 		var portrait := TextureRect.new()
-		portrait.texture = GOD_ART[god_name]
+		var full_art: Texture2D = GOD_ART_FULL[god_name]
+		var head_tex := AtlasTexture.new()
+		head_tex.atlas = full_art
+		var art_size := full_art.get_size()
+		head_tex.region = Rect2(0, 0, art_size.x, art_size.y * 0.30)
+		portrait.texture = head_tex
 		portrait.custom_minimum_size = Vector2(120, 120)
 		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(portrait)
 		content.add_child(_make_label(god_name, 30, data.color))
-		content.add_child(_make_button("Vedi scheda", _show_god_detail.bind(god_name), Vector2(150, 42)))
+		content.add_child(_make_button("Vedi scheda", _show_god_detail.bind(god_name), Vector2(140, 38)))
 		row.add_child(panel)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
