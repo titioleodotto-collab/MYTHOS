@@ -310,18 +310,7 @@ func _show_card_list() -> void:
 		for card in CARD_POOL:
 			if not discovered_cards.has(card.id):
 				continue
-			var theme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
-			var card_button := Button.new()
-			card_button.custom_minimum_size = CARD_SIZE
-			card_button.size = CARD_SIZE
-			card_button.text = ""
-			card_button.disabled = true
-			card_button.add_theme_stylebox_override("disabled", _themed_card_stylebox(theme, "disabled"))
-			card_button.add_theme_stylebox_override("normal", _themed_card_stylebox(theme, "disabled"))
-			_build_card_frame(card_button, card, theme)
-			for child in card_button.get_children():
-				_ignore_mouse_deep(child)
-			row.add_child(card_button)
+			row.add_child(_make_static_card(card))
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
@@ -430,35 +419,34 @@ func _show_god_detail(god_name: String) -> void:
 	stats.add_child(_make_label("Vita: %d" % int(data.hp), 18, Color("#f87171")))
 	stats.add_child(_make_label("Energia: 3", 18, Color("#fcd34d")))
 	info.add_child(stats)
-	info.add_child(_make_label("Mazzo iniziale (5 carte estratte dal pool):", 18, Color("#f0c66b")))
-	var deck_box := VBoxContainer.new()
-	deck_box.add_theme_constant_override("separation", 6)
-	info.add_child(deck_box)
-	for card in CARD_POOL:
-		var theme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
-		var card_row := HBoxContainer.new()
-		card_row.add_theme_constant_override("separation", 10)
-		var kind_icon := TextureRect.new()
-		kind_icon.texture = CARD_KIND_ICONS.get(card.kind)
-		kind_icon.custom_minimum_size = Vector2(26, 26)
-		kind_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		kind_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		kind_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card_row.add_child(kind_icon)
-		var name_label := _make_label(card.name, 16, Color("#f4e9d2"))
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		card_row.add_child(name_label)
-		card_row.add_child(_make_label("Costo %d" % int(card.cost), 15, Color("#fcd34d")))
-		var kind_label := _make_label(theme.label, 12, theme.badge_text)
-		kind_label.custom_minimum_size = Vector2(90, 0)
-		card_row.add_child(kind_label)
-		deck_box.add_child(card_row)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 16)
 	info.add_child(buttons)
 	buttons.add_child(_make_button("Inizia battaglia", _start_battle.bind(god_name), Vector2(280, 58)))
 	buttons.add_child(_make_button("Indietro", _show_god_selection, Vector2(200, 54)))
+	var deck_label := _make_label("Mazzo iniziale — 5 carte estratte dal pool", 17, Color("#f0c66b"))
+	deck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(deck_label)
+	var deck_row := HBoxContainer.new()
+	deck_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	deck_row.add_theme_constant_override("separation", 10)
+	for card in CARD_POOL:
+		deck_row.add_child(_make_static_card(card))
+	box.add_child(deck_row)
+
+func _make_static_card(card: Dictionary) -> Button:
+	var theme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
+	var card_button := Button.new()
+	card_button.custom_minimum_size = CARD_SIZE
+	card_button.size = CARD_SIZE
+	card_button.text = ""
+	card_button.disabled = true
+	card_button.add_theme_stylebox_override("normal", _themed_card_stylebox(theme, "normal"))
+	card_button.add_theme_stylebox_override("disabled", _themed_card_stylebox(theme, "normal"))
+	_build_card_frame(card_button, card, theme)
+	for child in card_button.get_children():
+		_ignore_mouse_deep(child)
+	return card_button
 
 func _start_battle(god_name: String) -> void:
 	selected_god = god_name
