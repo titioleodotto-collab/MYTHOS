@@ -77,6 +77,8 @@ var enemy_max_hp := 55
 var enemy_block := 0
 var turn_number := 1
 var hand: Array[Dictionary] = []
+var draw_pile: Array = []
+var discard_pile: Array = []
 var log_lines: Array[String] = []
 var god_passive_used := false
 var battle_finished := false
@@ -167,6 +169,8 @@ func _make_label(text_value: String, size: int = 20, color: Color = Color("#f4e9
 	label.add_theme_font_override("font", FONT_CINZEL)
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
+	label.add_theme_constant_override("outline_size", 2)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return label
 
@@ -176,6 +180,8 @@ func _make_button(text_value: String, callback: Callable, min_size := Vector2(21
 	button.custom_minimum_size = min_size
 	button.add_theme_font_override("font", FONT_CINZEL)
 	button.add_theme_font_size_override("font_size", 19)
+	button.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
+	button.add_theme_constant_override("outline_size", 2)
 	button.add_theme_stylebox_override("normal", _menu_button_stylebox(false))
 	button.add_theme_stylebox_override("hover", _menu_button_stylebox(true))
 	button.add_theme_stylebox_override("pressed", _menu_button_stylebox(true, true))
@@ -293,6 +299,14 @@ func _save_run() -> void:
 	cfg.set_value("run", "energy", energy)
 	cfg.set_value("run", "turn", turn_number)
 	cfg.set_value("run", "hand", hand_data)
+	var draw_data: Array = []
+	for card in draw_pile:
+		draw_data.append(card)
+	var discard_data: Array = []
+	for card in discard_pile:
+		discard_data.append(card)
+	cfg.set_value("run", "draw_pile", draw_data)
+	cfg.set_value("run", "discard_pile", discard_data)
 	cfg.set_value("run", "passive_used", god_passive_used)
 	cfg.set_value("run", "node_type", current_node_type)
 	cfg.set_value("run", "node_idx", current_node_idx)
@@ -362,6 +376,14 @@ func _continue_run() -> void:
 		hand.clear()
 		for card in cfg.get_value("run", "hand", []):
 			hand.append(card)
+		draw_pile.clear()
+		for card in cfg.get_value("run", "draw_pile", []):
+			draw_pile.append(card)
+		discard_pile.clear()
+		for card in cfg.get_value("run", "discard_pile", []):
+			discard_pile.append(card)
+		if draw_pile.is_empty() and discard_pile.is_empty() and not hand.is_empty():
+			_rebuild_piles_excluding_hand()
 		log_lines.clear()
 		battle_finished = false
 		battle_busy = false
@@ -438,7 +460,9 @@ func _show_god_selection() -> void:
 		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(portrait)
-		content.add_child(_make_label(god_name, 30, data.color))
+		var panel_name := _make_label(god_name, 30, data.color)
+		panel_name.add_theme_constant_override("outline_size", 6)
+		content.add_child(panel_name)
 		content.add_child(_make_button("Vedi scheda", _show_god_detail.bind(god_name), Vector2(140, 38)))
 		row.add_child(panel)
 	var spacer := Control.new()
@@ -495,7 +519,9 @@ func _show_god_detail(god_name: String) -> void:
 	info.custom_minimum_size = Vector2(460, 0)
 	info.add_theme_constant_override("separation", 12)
 	row.add_child(info)
-	info.add_child(_make_label(god_name, 46, data.color))
+	var sheet_name := _make_label(god_name, 46, data.color)
+	sheet_name.add_theme_constant_override("outline_size", 8)
+	info.add_child(sheet_name)
 	var passive_panel := PanelContainer.new()
 	var passive_sb := StyleBoxFlat.new()
 	passive_sb.bg_color = Color("#241d38")
@@ -542,6 +568,13 @@ func _show_god_detail(god_name: String) -> void:
 	for card in _deck_pool(god_name):
 		deck_row.add_child(_make_static_card(card))
 	deck_margin.add_child(deck_row)
+	var sheet_scroll := ScrollContainer.new()
+	sheet_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var sheet_parent := box.get_parent()
+	sheet_parent.remove_child(box)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sheet_scroll.add_child(box)
+	sheet_parent.add_child(sheet_scroll)
 
 func _make_static_card(card: Dictionary) -> Button:
 	var theme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
@@ -894,6 +927,7 @@ func _enter_node_battle(node: Dictionary) -> void:
 	battle_ui_ready = false
 	log_lines.clear()
 	hand.clear()
+	_build_draw_pile()
 	_draw_cards(5)
 	_add_log("Il %s si erge davanti a te." % enemy_title.to_lower())
 	_show_battle()
@@ -1023,10 +1057,40 @@ func _deck_pool(god_name: String) -> Array:
 			pool.append(card)
 	return pool
 
+func _build_draw_pile() -> void:
+	draw_pile.clear()
+	discard_pile.clear()
+	for card in _deck_pool(selected_god):
+		draw_pile.append(card.duplicate(true))
+	draw_pile.shuffle()
+
+func _reshuffle_discard() -> bool:
+	if discard_pile.is_empty():
+		return false
+	draw_pile = discard_pile
+	discard_pile = []
+	draw_pile.shuffle()
+	return true
+
+func _rebuild_piles_excluding_hand() -> void:
+	draw_pile.clear()
+	discard_pile.clear()
+	var bag: Array = []
+	for card in _deck_pool(selected_god):
+		bag.append(card.duplicate(true))
+	for hand_card in hand:
+		for i in range(bag.size()):
+			if bag[i].id == hand_card.id:
+				bag.remove_at(i)
+				break
+	bag.shuffle()
+	draw_pile = bag
+
 func _draw_cards(amount: int) -> void:
-	var pool := _deck_pool(selected_god)
 	for i in range(amount):
-		var card: Dictionary = pool.pick_random().duplicate(true)
+		if draw_pile.is_empty() and not _reshuffle_discard():
+			break
+		var card: Dictionary = draw_pile.pop_back()
 		card["_new"] = true
 		hand.append(card)
 		if not discovered_cards.has(card.id):
@@ -1060,6 +1124,7 @@ func _build_battle_ui() -> void:
 	battle_box = box
 	var god_color: Color = GODS[selected_god].color
 	var subtitle := _make_label(selected_god, 18, god_color)
+	subtitle.add_theme_constant_override("outline_size", 6)
 	subtitle.position = Vector2(490, 8)
 	subtitle.size = Vector2(300, 26)
 	box.add_child(subtitle)
@@ -1101,6 +1166,7 @@ func _build_battle_ui() -> void:
 	enemy_mover = enemy_art[1]
 	box.add_child(enemy_art_wrap)
 	enemy_label = _make_label("", 21)
+	enemy_label.add_theme_constant_override("outline_size", 6)
 	enemy_label.position = Vector2(940, 238)
 	enemy_label.size = Vector2(300, 30)
 	box.add_child(enemy_label)
@@ -1342,6 +1408,7 @@ func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary)
 	desc_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	desc_panel.add_theme_stylebox_override("panel", _panel_stylebox(theme.text_bg, theme.border, 1, 4, Vector4(6, 7, 6, 7)))
 	var desc_label := _make_label(card.description, 11, theme.text)
+	desc_label.add_theme_constant_override("outline_size", 0)
 	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	desc_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1420,6 +1487,7 @@ func _play_card(index: int) -> void:
 		player_hp = mini(player_max_hp, player_hp + 1)
 		god_passive_used = true
 	hand.remove_at(index)
+	discard_pile.append(card)
 	if enemy_hp <= 0:
 		_finish_battle(true)
 	else:
@@ -1456,6 +1524,8 @@ func _end_turn() -> void:
 	turn_number += 1
 	energy = 3
 	god_passive_used = false
+	for leftover in hand:
+		discard_pile.append(leftover)
 	hand.clear()
 	_draw_cards(5)
 	battle_busy = false
