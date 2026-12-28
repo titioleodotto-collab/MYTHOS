@@ -96,6 +96,8 @@ var enemy_label: Label
 var intent_label: Label
 var player_hp_bar: Dictionary = {}
 var enemy_hp_bar: Dictionary = {}
+var player_counter_badge: Control = null
+var player_counter_label: Label = null
 var battle_box: Control = null
 var hand_container: Control
 var end_turn_button: Button
@@ -115,7 +117,7 @@ const CARD_POOL := [
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
-	{"id": "egida_atena", "name": "Egida di Atena", "cost": 1, "kind": "block", "value": 9, "counter": 3, "description": "Ottieni 9 scudi. Quando il nemico attacca, subisce 3 danni.", "gods": ["Atena"]},
+	{"id": "egida_atena", "name": "Egida di Atena", "cost": 1, "kind": "block", "value": 9, "counter": 3, "description": "Ottieni 9 scudi e 3 contro-attacco.", "gods": ["Atena"]},
 	{"id": "ambrosia", "name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
 ]
 
@@ -1066,6 +1068,25 @@ func _build_battle_ui() -> void:
 	player_hp_bar = player_hp
 	player_hp.wrap.position = Vector2(30, 178)
 	box.add_child(player_hp.wrap)
+	player_counter_badge = PanelContainer.new()
+	player_counter_badge.position = Vector2(196, 146)
+	player_counter_badge.custom_minimum_size = Vector2(72, 30)
+	player_counter_badge.add_theme_stylebox_override("panel", _panel_stylebox(Color("#2a1420"), Color("#ff6b5e"), 1, 8, Vector4(6, 2, 6, 2)))
+	var counter_row := HBoxContainer.new()
+	counter_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	counter_row.add_theme_constant_override("separation", 4)
+	var counter_icon := TextureRect.new()
+	counter_icon.texture = CARD_KIND_ICONS["attack"]
+	counter_icon.custom_minimum_size = Vector2(16, 16)
+	counter_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	counter_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	counter_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	counter_row.add_child(counter_icon)
+	player_counter_label = _make_label("0", 15, Color("#ff6b5e"))
+	counter_row.add_child(player_counter_label)
+	player_counter_badge.add_child(counter_row)
+	player_counter_badge.visible = false
+	box.add_child(player_counter_badge)
 	var player_art := _make_art(GOD_ART_FULL[selected_god], Vector2(310, 360))
 	player_art_wrap = player_art[0]
 	player_art_wrap.position = Vector2(30, 215)
@@ -1171,6 +1192,9 @@ func _update_battle_ui() -> void:
 	enemy_label.text = enemy_title
 	intent_label.text = "Intenzione: " + ("Attacco 8" if turn_number % 2 == 1 else "Attacco 12")
 	status_label.text = "Turno %d     Energia: %d / 3" % [turn_number, energy]
+	if player_counter_badge != null:
+		player_counter_badge.visible = player_counter > 0
+		player_counter_label.text = str(player_counter)
 	_render_hand()
 	_save_run()
 
