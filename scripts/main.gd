@@ -1,5 +1,7 @@
 extends Control
 
+const FONT_CINZEL := preload("res://assets/fonts/Cinzel.ttf")
+const SAVE_PATH := "user://mythos_save.cfg"
 const TEX_BACKGROUND := preload("res://assets/backgrounds/tempio_dimenticato.svg")
 const TEX_ENEMY := preload("res://assets/enemies/guardiano_tempio.svg")
 const TEX_SHIELD := preload("res://assets/icons/shield.svg")
@@ -100,8 +102,20 @@ const CARD_POOL := [
 	{"id": "ambrosia", "name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
 ]
 
+var discovered_cards := {}
+var has_run_save := false
+
 func _ready() -> void:
-	_show_god_selection()
+	_load_progress()
+	_show_menu()
+
+func _load_progress() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK:
+		return
+	for card_id in cfg.get_value("progress", "cards", []):
+		discovered_cards[card_id] = true
+	has_run_save = cfg.has_section("run")
 
 func _clear_screen() -> void:
 	for child in get_children():
@@ -110,6 +124,7 @@ func _clear_screen() -> void:
 func _make_label(text_value: String, size: int = 20, color: Color = Color("#f4e9d2")) -> Label:
 	var label := Label.new()
 	label.text = text_value
+	label.add_theme_font_override("font", FONT_CINZEL)
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -119,6 +134,7 @@ func _make_button(text_value: String, callback: Callable, min_size := Vector2(21
 	var button := Button.new()
 	button.text = text_value
 	button.custom_minimum_size = min_size
+	button.add_theme_font_override("font", FONT_CINZEL)
 	button.add_theme_font_size_override("font_size", 19)
 	button.pressed.connect(callback)
 	return button
@@ -162,6 +178,117 @@ func _make_art(texture: Texture2D, size: Vector2) -> Array:
 	wrap.add_child(mover)
 	return [wrap, mover]
 
+func _show_menu() -> void:
+	var box := _build_base("M Y T H O S")
+	box.add_child(_make_label("Un viaggio tra gli dei e i mostri dell'antica Grecia.", 20))
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(spacer)
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 14)
+	box.add_child(col)
+	col.add_child(_make_button("Inizia partita", _show_god_selection, Vector2(320, 60)))
+	var continue_button := _make_button("Continua partita", _continue_run, Vector2(320, 60))
+	continue_button.disabled = not has_run_save
+	col.add_child(continue_button)
+	col.add_child(_make_button("Elenco carte", _show_card_list, Vector2(320, 60)))
+	col.add_child(_make_button("Abbandona gioco", func(): get_tree().quit(), Vector2(320, 60)))
+	var bottom := Control.new()
+	bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(bottom)
+	box.add_child(_make_label("Le carte si scoprono giocando.", 14, Color("#81758e")))
+
+func _save_progress() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)
+	cfg.set_value("progress", "cards", discovered_cards.keys())
+	cfg.save(SAVE_PATH)
+
+func _save_run() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)
+	var hand_data: Array = []
+	for card in hand:
+		hand_data.append(card)
+	cfg.set_value("run", "god", selected_god)
+	cfg.set_value("run", "player_hp", player_hp)
+	cfg.set_value("run", "player_max_hp", player_max_hp)
+	cfg.set_value("run", "player_block", player_block)
+	cfg.set_value("run", "enemy_hp", enemy_hp)
+	cfg.set_value("run", "enemy_block", enemy_block)
+	cfg.set_value("run", "energy", energy)
+	cfg.set_value("run", "turn", turn_number)
+	cfg.set_value("run", "hand", hand_data)
+	cfg.set_value("run", "passive_used", god_passive_used)
+	cfg.save(SAVE_PATH)
+	has_run_save = true
+
+func _clear_run() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK:
+		return
+	if cfg.has_section("run"):
+		cfg.erase_section("run")
+		cfg.save(SAVE_PATH)
+	has_run_save = false
+
+func _continue_run() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK or not cfg.has_section("run"):
+		return
+	selected_god = cfg.get_value("run", "god", "")
+	player_hp = cfg.get_value("run", "player_hp", 70)
+	player_max_hp = cfg.get_value("run", "player_max_hp", 70)
+	player_block = cfg.get_value("run", "player_block", 0)
+	enemy_hp = cfg.get_value("run", "enemy_hp", 55)
+	enemy_block = cfg.get_value("run", "enemy_block", 0)
+	energy = cfg.get_value("run", "energy", 3)
+	turn_number = cfg.get_value("run", "turn", 1)
+	god_passive_used = cfg.get_value("run", "passive_used", false)
+	hand.clear()
+	for card in cfg.get_value("run", "hand", []):
+		hand.append(card)
+	log_lines.clear()
+	battle_finished = false
+	battle_busy = false
+	battle_ui_ready = false
+	_add_log("La battaglia riprende da dove l'avevi lasciata.")
+	_show_battle()
+
+func _show_card_list() -> void:
+	var box := _build_base("ELENCO CARTE", 36)
+	if discovered_cards.is_empty():
+		box.add_child(_make_label("Nessuna carta scoperta. Inizia una partita per rivelarle.", 20, Color("#b9adc9")))
+	else:
+		var scroll := ScrollContainer.new()
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		box.add_child(scroll)
+		var grid := GridContainer.new()
+		grid.columns = 5
+		grid.add_theme_constant_override("h_separation", 20)
+		grid.add_theme_constant_override("v_separation", 20)
+		scroll.add_child(grid)
+		for card in CARD_POOL:
+			if not discovered_cards.has(card.id):
+				continue
+			var theme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
+			var card_button := Button.new()
+			card_button.custom_minimum_size = CARD_SIZE
+			card_button.size = CARD_SIZE
+			card_button.text = ""
+			card_button.disabled = true
+			card_button.add_theme_stylebox_override("disabled", _themed_card_stylebox(theme, "disabled"))
+			card_button.add_theme_stylebox_override("normal", _themed_card_stylebox(theme, "disabled"))
+			_build_card_frame(card_button, card, theme)
+			for child in card_button.get_children():
+				_ignore_mouse_deep(child)
+			grid.add_child(card_button)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(spacer)
+	box.add_child(_make_button("Indietro", _show_menu, Vector2(240, 54)))
+
 func _show_god_selection() -> void:
 	var box := _build_base("M Y T H O S")
 	box.add_child(_make_label("Scegli la divinità che guiderà il tuo destino.", 22))
@@ -199,6 +326,7 @@ func _show_god_selection() -> void:
 	bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(bottom)
 	box.add_child(_make_label("UN VIAGGIO TRA GLI DEI E I MOSTRI DELL'ANTICA GRECIA", 13, Color("#81758e")))
+	box.add_child(_make_button("Indietro", _show_menu, Vector2(240, 50)))
 
 func _start_battle(god_name: String) -> void:
 	selected_god = god_name
@@ -221,7 +349,11 @@ func _start_battle(god_name: String) -> void:
 
 func _draw_cards(amount: int) -> void:
 	for i in range(amount):
-		hand.append(CARD_POOL.pick_random().duplicate(true))
+		var card: Dictionary = CARD_POOL.pick_random().duplicate(true)
+		hand.append(card)
+		if not discovered_cards.has(card.id):
+			discovered_cards[card.id] = true
+			_save_progress()
 
 func _add_log(message: String) -> void:
 	log_lines.push_front(message)
@@ -300,7 +432,7 @@ func _build_battle_ui() -> void:
 	box.add_child(actions)
 	end_turn_button = _make_button("Termina turno", _end_turn, Vector2(176, 44))
 	actions.add_child(end_turn_button)
-	actions.add_child(_make_button("Abbandona", _show_god_selection, Vector2(176, 44)))
+	actions.add_child(_make_button("Abbandona", _abandon_run, Vector2(176, 44)))
 
 func _update_battle_ui() -> void:
 	player_hp_label.text = "❤  %d / %d" % [player_hp, player_max_hp]
@@ -310,6 +442,7 @@ func _update_battle_ui() -> void:
 	status_label.text = "Turno %d     Energia: %d / 3" % [turn_number, energy]
 	player_shield.visible = player_block > 0
 	_render_hand()
+	_save_run()
 
 func _themed_card_stylebox(theme: Dictionary, state: String) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
@@ -531,8 +664,13 @@ func _end_turn() -> void:
 	battle_busy = false
 	_update_battle_ui()
 
+func _abandon_run() -> void:
+	_clear_run()
+	_show_menu()
+
 func _finish_battle(victory: bool) -> void:
 	battle_finished = true
+	_clear_run()
 	var box := _build_base("VITTORIA" if victory else "SCONFITTA")
 	box.add_child(_make_label("Il Guardiano del Tempio è stato sconfitto." if victory else "Il tempio reclama un altro eroe.", 24))
 	box.add_child(_make_label("Divinità: " + selected_god, 20, GODS[selected_god].color))
@@ -540,4 +678,4 @@ func _finish_battle(victory: bool) -> void:
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
-	box.add_child(_make_button("Torna alla scelta divina", _show_god_selection, Vector2(300, 60)))
+	box.add_child(_make_button("Torna al menu", _show_menu, Vector2(300, 60)))
