@@ -96,9 +96,12 @@ var enemy_mover: Control
 var player_shield: TextureRect
 
 const CARD_POOL := [
-	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni."},
-	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni."},
-	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni."},
+	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Zeus", "Atena", "Ade"]},
+	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Zeus", "Atena", "Ade"]},
+	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Zeus", "Atena", "Ade"]},
+	{"id": "colpo_tridente", "name": "Colpo di tridente", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Poseidone"]},
+	{"id": "ondata_fragorosa", "name": "Ondata fragorosa", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Poseidone"]},
+	{"id": "lancia_degli_abissi", "name": "Lancia degli abissi", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Poseidone"]},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
@@ -444,7 +447,7 @@ func _show_god_detail(god_name: String) -> void:
 	var deck_row := HBoxContainer.new()
 	deck_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	deck_row.add_theme_constant_override("separation", 10)
-	for card in CARD_POOL:
+	for card in _deck_pool(god_name):
 		deck_row.add_child(_make_static_card(card))
 	deck_margin.add_child(deck_row)
 
@@ -482,9 +485,18 @@ func _start_battle(god_name: String) -> void:
 	_add_log("Il Guardiano del Tempio si erge davanti a te.")
 	_show_battle()
 
+func _deck_pool(god_name: String) -> Array:
+	var pool: Array = []
+	for card in CARD_POOL:
+		var gods: Array = card.get("gods", [])
+		if gods.is_empty() or gods.has(god_name):
+			pool.append(card)
+	return pool
+
 func _draw_cards(amount: int) -> void:
+	var pool := _deck_pool(selected_god)
 	for i in range(amount):
-		var card: Dictionary = CARD_POOL.pick_random().duplicate(true)
+		var card: Dictionary = pool.pick_random().duplicate(true)
 		hand.append(card)
 		if not discovered_cards.has(card.id):
 			discovered_cards[card.id] = true
