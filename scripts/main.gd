@@ -9,7 +9,7 @@ const GOD_ART := {
 	"Ade": preload("res://assets/characters/ade/ade.svg")
 }
 const GOD_ART_FULL := {
-	"Zeus": preload("res://assets/characters/zeus/zeus_full.svg"),
+	"Zeus": preload("res://assets/characters/zeus/zeus_full.png"),
 	"Poseidone": preload("res://assets/characters/poseidone/poseidone_full.svg"),
 	"Atena": preload("res://assets/characters/atena/atena_full.svg"),
 	"Ade": preload("res://assets/characters/ade/ade_full.svg")
