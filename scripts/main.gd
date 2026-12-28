@@ -96,7 +96,6 @@ var enemy_mover: Control
 var player_shield: TextureRect
 
 const CARD_POOL := [
-	{"id": "colpo_divino", "name": "Colpo divino", "cost": 1, "kind": "attack", "value": 8, "description": "Infligge 8 danni."},
 	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni."},
 	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni."},
 	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni."},
@@ -436,12 +435,18 @@ func _show_god_detail(god_name: String) -> void:
 	deck_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	deck_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_child(deck_scroll)
+	var deck_margin := MarginContainer.new()
+	deck_margin.add_theme_constant_override("margin_top", 10)
+	deck_margin.add_theme_constant_override("margin_bottom", 6)
+	deck_margin.add_theme_constant_override("margin_left", 8)
+	deck_margin.add_theme_constant_override("margin_right", 8)
+	deck_scroll.add_child(deck_margin)
 	var deck_row := HBoxContainer.new()
 	deck_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	deck_row.add_theme_constant_override("separation", 10)
 	for card in CARD_POOL:
 		deck_row.add_child(_make_static_card(card))
-	deck_scroll.add_child(deck_row)
+	deck_margin.add_child(deck_row)
 
 func _make_static_card(card: Dictionary) -> Button:
 	var theme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
