@@ -20,6 +20,10 @@ const CARD_KIND_ICONS := {
 	"block": preload("res://assets/icons/shield.svg"),
 	"heal": preload("res://assets/icons/heal.svg")
 }
+const CARD_ART_DIR := "res://assets/cards/"
+const CARD_SIZE := Vector2(190, 285)
+const CARD_ART_HEIGHT := 165.0
+const TEX_ENERGY_ICON := preload("res://assets/icons/energy.svg")
 
 const GODS := {
 	"Zeus": {
@@ -79,11 +83,11 @@ var enemy_mover: Control
 var player_shield: TextureRect
 
 const CARD_POOL := [
-	{"name": "Colpo divino", "cost": 1, "kind": "attack", "value": 8, "description": "Infligge 8 danni."},
-	{"name": "Fendente celeste", "cost": 2, "kind": "attack", "value": 15, "description": "Infligge 15 danni."},
-	{"name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
-	{"name": "Muro sacro", "cost": 2, "kind": "block", "value": 14, "description": "Ottieni 14 scudi."},
-	{"name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
+	{"id": "colpo_divino", "name": "Colpo divino", "cost": 1, "kind": "attack", "value": 8, "description": "Infligge 8 danni."},
+	{"id": "fendente_celeste", "name": "Fendente celeste", "cost": 2, "kind": "attack", "value": 15, "description": "Infligge 15 danni."},
+	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
+	{"id": "muro_sacro", "name": "Muro sacro", "cost": 2, "kind": "block", "value": 14, "description": "Ottieni 14 scudi."},
+	{"id": "ambrosia", "name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
 ]
 
 func _ready() -> void:
@@ -146,33 +150,6 @@ func _make_art(texture: Texture2D, size: Vector2) -> Array:
 	mover.add_child(rect)
 	wrap.add_child(mover)
 	return [wrap, mover]
-
-func _start_idle(wrap: Control) -> void:
-	wrap.pivot_offset = wrap.custom_minimum_size * 0.5
-	var tw := wrap.create_tween().set_loops()
-	tw.tween_property(wrap, "scale", Vector2(1.03, 1.03), 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_property(wrap, "scale", Vector2.ONE, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-
-func _lunge(mover: Control, offset: float) -> void:
-	var tw := mover.create_tween()
-	tw.tween_property(mover, "position:x", offset, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(mover, "position:x", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-
-func _flash(node: CanvasItem, color := Color(1.8, 1.8, 1.8)) -> void:
-	node.modulate = color
-	var tw := node.create_tween()
-	tw.tween_property(node, "modulate", Color.WHITE, 0.3)
-
-func _shake(node: Control) -> void:
-	var tw := node.create_tween()
-	for i in range(4):
-		tw.tween_property(node, "position:x", 9.0 if i % 2 == 0 else -9.0, 0.04)
-	tw.tween_property(node, "position:x", 0.0, 0.04)
-
-func _fade_out(node: CanvasItem) -> void:
-	var tw := node.create_tween()
-	tw.tween_property(node, "modulate:a", 0.0, 0.45)
-	await tw.finished
 
 func _show_god_selection() -> void:
 	var box := _build_base("M Y T H O S")
@@ -246,8 +223,6 @@ func _show_battle() -> void:
 		return
 	_build_battle_ui()
 	battle_ui_ready = true
-	_start_idle(player_art_wrap)
-	_start_idle(enemy_art_wrap)
 	_update_battle_ui()
 
 func _build_battle_ui() -> void:
@@ -297,7 +272,7 @@ func _build_battle_ui() -> void:
 	box.add_child(_make_label("LA TUA MANO", 16, Color("#b9adc9")))
 	hand_container = HBoxContainer.new()
 	hand_container.alignment = BoxContainer.ALIGNMENT_CENTER
-	hand_container.add_theme_constant_override("separation", 10)
+	hand_container.add_theme_constant_override("separation", -14)
 	box.add_child(hand_container)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -323,24 +298,71 @@ func _update_battle_ui() -> void:
 	player_shield.visible = player_block > 0
 	_render_hand()
 
+func _card_stylebox(bg: Color, border: Color, border_width := 2) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(border_width)
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	return sb
+
 func _render_hand() -> void:
 	for child in hand_container.get_children():
 		child.queue_free()
 	for index in range(hand.size()):
 		var card: Dictionary = hand[index]
 		var card_button := Button.new()
-		card_button.custom_minimum_size = Vector2(175, 150)
-		card_button.text = "%s\n\n%s\n\nCosto: %d" % [card.name, card.description, card.cost]
-		card_button.add_theme_font_size_override("font_size", 15)
+		card_button.custom_minimum_size = CARD_SIZE
+		card_button.text = ""
+		card_button.add_theme_stylebox_override("normal", _card_stylebox(Color("#241b38"), Color("#d4af37")))
+		card_button.add_theme_stylebox_override("hover", _card_stylebox(Color("#33264a"), Color("#f0c66b"), 3))
+		card_button.add_theme_stylebox_override("pressed", _card_stylebox(Color("#3d2d55"), Color("#f0c66b"), 3))
+		card_button.add_theme_stylebox_override("disabled", _card_stylebox(Color("#1a1428"), Color("#4a3f5c"), 1))
+		card_button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		card_button.disabled = battle_finished or battle_busy or energy < int(card.cost)
 		card_button.pressed.connect(_play_card.bind(index))
-		var kind_icon := TextureRect.new()
-		kind_icon.texture = CARD_KIND_ICONS.get(card.kind)
-		kind_icon.position = Vector2(8, 8)
-		kind_icon.size = Vector2(26, 26)
-		kind_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		kind_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card_button.add_child(kind_icon)
+		var vbox := VBoxContainer.new()
+		vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		vbox.add_theme_constant_override("separation", 4)
+		card_button.add_child(vbox)
+		var art := TextureRect.new()
+		art.custom_minimum_size = Vector2(0, CARD_ART_HEIGHT)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var art_path := CARD_ART_DIR + String(card.get("id", card.name)).to_snake_case() + ".png"
+		if ResourceLoader.exists(art_path):
+			art.texture = load(art_path)
+		else:
+			art.texture = CARD_KIND_ICONS.get(card.kind)
+			art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			art.modulate = Color(0.35, 0.3, 0.5)
+		vbox.add_child(art)
+		var cost_row := HBoxContainer.new()
+		cost_row.add_theme_constant_override("separation", 4)
+		var energy_icon := TextureRect.new()
+		energy_icon.texture = TEX_ENERGY_ICON
+		energy_icon.custom_minimum_size = Vector2(18, 18)
+		energy_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		energy_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		energy_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cost_row.add_child(energy_icon)
+		var cost_label := _make_label("%d" % int(card.cost), 16, Color("#f0c66b"))
+		cost_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		cost_row.add_child(cost_label)
+		vbox.add_child(cost_row)
+		var name_label := _make_label(card.name, 15, Color("#f4e9d2"))
+		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		vbox.add_child(name_label)
+		var desc_label := _make_label(card.description, 12, Color("#b9adc9"))
+		desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		vbox.add_child(desc_label)
 		hand_container.add_child(card_button)
 
 func _play_card(index: int) -> void:
@@ -376,21 +398,7 @@ func _play_card(index: int) -> void:
 		player_hp = mini(player_max_hp, player_hp + 1)
 		god_passive_used = true
 	hand.remove_at(index)
-	if card.kind == "attack":
-		battle_busy = true
-		_lunge(player_mover, 80.0)
-		await get_tree().create_timer(0.12).timeout
-		_flash(enemy_art_wrap)
-		await get_tree().create_timer(0.18).timeout
-		battle_busy = false
-	elif card.kind == "heal":
-		_flash(player_art_wrap, Color(0.55, 1.0, 0.6))
-	elif card.kind == "block":
-		_flash(player_art_wrap, Color(0.6, 0.8, 1.4))
 	if enemy_hp <= 0:
-		battle_busy = true
-		await _fade_out(enemy_art_wrap)
-		battle_busy = false
 		_finish_battle(true)
 	else:
 		_update_battle_ui()
@@ -403,16 +411,9 @@ func _end_turn() -> void:
 	var absorbed := mini(player_block, incoming)
 	var actual_damage := incoming - absorbed
 	_add_log("Il Guardiano attacca: %d danni subiti." % actual_damage)
-	_lunge(enemy_mover, -80.0)
-	await get_tree().create_timer(0.12).timeout
-	if actual_damage > 0:
-		_shake(player_mover)
-		_flash(player_art_wrap, Color(1.8, 0.5, 0.5))
-		await get_tree().create_timer(0.18).timeout
 	player_block -= absorbed
 	player_hp -= actual_damage
 	if player_hp <= 0:
-		await _fade_out(player_art_wrap)
 		battle_busy = false
 		_finish_battle(false)
 		return
