@@ -563,7 +563,10 @@ func _generate_map() -> void:
 			continue
 		var nexts := _row_indices(node.row + 1)
 		nexts.sort_custom(func(a, b): return absi(map_nodes[a].col - node.col) < absi(map_nodes[b].col - node.col))
-		var extra := 1 if rng.randf() < 0.45 and nexts.size() > 1 else 0
+		var safe_types := ["rest", "shop", "event", "treasure"]
+		var extra := 0
+		if not safe_types.has(node.type) and rng.randf() < 0.4 and nexts.size() > 1:
+			extra = 1
 		for j in range(mini(1 + extra, nexts.size())):
 			node.links.append(nexts[j])
 	for r in range(1, rows):
@@ -725,6 +728,8 @@ func _show_map() -> void:
 	scroll.position = Vector2(0, 80)
 	scroll.size = Vector2(1280, 600)
 	box.add_child(scroll)
+	scroll.get_v_scroll_bar().visible = false
+	scroll.get_h_scroll_bar().visible = false
 	var content := Control.new()
 	content.custom_minimum_size = Vector2(MAP_CONTENT_W, MAP_CONTENT_H)
 	scroll.add_child(content)
