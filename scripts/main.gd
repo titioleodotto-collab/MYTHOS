@@ -279,15 +279,15 @@ func _build_battle_ui() -> void:
 	box.add_child(player_block_label)
 	var enemy_art := _make_art(TEX_ENEMY, Vector2(270, 270))
 	enemy_art_wrap = enemy_art[0]
-	enemy_art_wrap.position = Vector2(1005, 372)
+	enemy_art_wrap.position = Vector2(1005, 330)
 	enemy_mover = enemy_art[1]
 	box.add_child(enemy_art_wrap)
 	enemy_label = _make_label("", 21)
-	enemy_label.position = Vector2(985, 300)
+	enemy_label.position = Vector2(985, 255)
 	enemy_label.size = Vector2(275, 46)
 	box.add_child(enemy_label)
 	intent_label = _make_label("", 13, Color("#e5a18b"))
-	intent_label.position = Vector2(985, 348)
+	intent_label.position = Vector2(985, 303)
 	intent_label.size = Vector2(275, 20)
 	box.add_child(intent_label)
 	hand_container = Control.new()
@@ -366,10 +366,18 @@ func _render_hand() -> void:
 		card_button.disabled = battle_finished or battle_busy or energy < int(card.cost)
 		card_button.pressed.connect(_play_card.bind(index))
 		_build_card_frame(card_button, card, theme)
+		for child in card_button.get_children():
+			_ignore_mouse_deep(child)
 		card_button.position = Vector2(index * (CARD_SIZE.x - HAND_OVERLAP), 0)
 		card_button.mouse_entered.connect(_on_card_hover.bind(card_button, true))
 		card_button.mouse_exited.connect(_on_card_hover.bind(card_button, false))
 		hand_container.add_child(card_button)
+
+func _ignore_mouse_deep(node: Node) -> void:
+	if node is Control:
+		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in node.get_children():
+		_ignore_mouse_deep(child)
 
 func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary) -> void:
 	var vbox := VBoxContainer.new()
