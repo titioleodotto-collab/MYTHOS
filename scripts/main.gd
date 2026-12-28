@@ -23,9 +23,18 @@ const CARD_KIND_ICONS := {
 const CARD_ART_DIR := "res://assets/cards/"
 const CARD_SIZE := Vector2(155, 235)
 const CARD_ART_HEIGHT := 96.0
+const CARD_ART_WIDTH := 143.0
+const TEX_ENERGY_ICON := preload("res://assets/icons/energy.svg")
+const TEX_MEANDER := preload("res://assets/icons/meander.svg")
 const HAND_OVERLAP := 16
 const HAND_RAISE := 125.0
-const TEX_ENERGY_ICON := preload("res://assets/icons/energy.svg")
+
+const CARD_KIND_MAP := {"attack": "attack", "block": "skill", "heal": "power"}
+const CARD_THEMES := {
+	"attack": {"outer": Color("#7a271a"), "border": Color("#c2a878"), "banner": Color("#5e1d14"), "text_bg": Color("#f3ebd8"), "text": Color("#291e1a"), "badge_bg": Color("#7a271a"), "badge_text": Color("#fde68a"), "energy": Color("#b91c1c"), "ring": Color("#fcd34d"), "label": "ATTACCO"},
+	"skill": {"outer": Color("#1d4e6e"), "border": Color("#b8c0c8"), "banner": Color("#153952"), "text_bg": Color("#eef3f7"), "text": Color("#132635"), "badge_bg": Color("#1d4e6e"), "badge_text": Color("#e0f2fe"), "energy": Color("#0369a1"), "ring": Color("#fcd34d"), "label": "ABILITÀ"},
+	"power": {"outer": Color("#78500a"), "border": Color("#d4af37"), "banner": Color("#573905"), "text_bg": Color("#faf3e0"), "text": Color("#2e1f05"), "badge_bg": Color("#78500a"), "badge_text": Color("#fef08a"), "energy": Color("#b45309"), "ring": Color("#fef08a"), "label": "POTERE"}
+}
 
 const GODS := {
 	"Zeus": {
@@ -249,7 +258,7 @@ func _build_battle_ui() -> void:
 	box.add_child(status_label)
 	var player_art := _make_art(GOD_ART_FULL[selected_god], Vector2(290, 340))
 	player_art_wrap = player_art[0]
-	player_art_wrap.position = Vector2(60, 300)
+	player_art_wrap.position = Vector2(60, 235)
 	player_mover = player_art[1]
 	box.add_child(player_art_wrap)
 	player_shield = TextureRect.new()
@@ -261,25 +270,25 @@ func _build_battle_ui() -> void:
 	player_shield.visible = false
 	player_art_wrap.add_child(player_shield)
 	player_hp_label = _make_label("", 22)
-	player_hp_label.position = Vector2(60, 268)
+	player_hp_label.position = Vector2(60, 212)
 	player_hp_label.size = Vector2(290, 28)
 	box.add_child(player_hp_label)
 	player_block_label = _make_label("", 14, Color("#82b9dc"))
-	player_block_label.position = Vector2(318, 272)
+	player_block_label.position = Vector2(318, 216)
 	player_block_label.size = Vector2(60, 24)
 	box.add_child(player_block_label)
-	var enemy_art := _make_art(TEX_ENEMY, Vector2(270, 275))
+	var enemy_art := _make_art(TEX_ENEMY, Vector2(270, 270))
 	enemy_art_wrap = enemy_art[0]
-	enemy_art_wrap.position = Vector2(1005, 405)
+	enemy_art_wrap.position = Vector2(1005, 372)
 	enemy_mover = enemy_art[1]
 	box.add_child(enemy_art_wrap)
 	enemy_label = _make_label("", 21)
-	enemy_label.position = Vector2(985, 352)
-	enemy_label.size = Vector2(275, 50)
+	enemy_label.position = Vector2(985, 300)
+	enemy_label.size = Vector2(275, 46)
 	box.add_child(enemy_label)
 	intent_label = _make_label("", 13, Color("#e5a18b"))
-	intent_label.position = Vector2(985, 404)
-	intent_label.size = Vector2(275, 22)
+	intent_label.position = Vector2(985, 348)
+	intent_label.size = Vector2(275, 20)
 	box.add_child(intent_label)
 	hand_container = Control.new()
 	hand_container.position = Vector2(284, 600)
@@ -302,16 +311,41 @@ func _update_battle_ui() -> void:
 	player_shield.visible = player_block > 0
 	_render_hand()
 
-func _card_stylebox(bg: Color, border: Color, border_width := 2) -> StyleBoxFlat:
+func _themed_card_stylebox(theme: Dictionary, state: String) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	var bg: Color = theme.outer
+	var border_color: Color = theme.border
+	var border_w := 2
+	match state:
+		"hover":
+			bg = theme.outer.lightened(0.15)
+			border_w = 3
+		"pressed":
+			bg = theme.outer.darkened(0.15)
+			border_w = 3
+		"disabled":
+			bg = Color("#3a3f4a")
+			border_color = Color("#565d6b")
+			border_w = 1
+		"focus":
+			border_w = 3
+	sb.bg_color = bg
+	sb.border_color = border_color
+	sb.set_border_width_all(border_w)
+	sb.set_corner_radius_all(9)
+	return sb
+
+func _panel_stylebox(bg: Color, border: Color, width: int, radius: int, margins := Vector4.ZERO) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
 	sb.border_color = border
-	sb.set_border_width_all(border_width)
-	sb.set_corner_radius_all(10)
-	sb.content_margin_left = 8
-	sb.content_margin_right = 8
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 8
+	sb.set_border_width_all(width)
+	sb.set_corner_radius_all(radius)
+	if margins != Vector4.ZERO:
+		sb.content_margin_left = margins.x
+		sb.content_margin_top = margins.y
+		sb.content_margin_right = margins.z
+		sb.content_margin_bottom = margins.w
 	return sb
 
 func _render_hand() -> void:
@@ -319,58 +353,109 @@ func _render_hand() -> void:
 		child.queue_free()
 	for index in range(hand.size()):
 		var card: Dictionary = hand[index]
+		var theme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
 		var card_button := Button.new()
 		card_button.custom_minimum_size = CARD_SIZE
+		card_button.size = CARD_SIZE
 		card_button.text = ""
-		card_button.add_theme_stylebox_override("normal", _card_stylebox(Color("#241b38"), Color("#d4af37")))
-		card_button.add_theme_stylebox_override("hover", _card_stylebox(Color("#33264a"), Color("#f0c66b"), 3))
-		card_button.add_theme_stylebox_override("pressed", _card_stylebox(Color("#3d2d55"), Color("#f0c66b"), 3))
-		card_button.add_theme_stylebox_override("disabled", _card_stylebox(Color("#1a1428"), Color("#4a3f5c"), 1))
+		card_button.add_theme_stylebox_override("normal", _themed_card_stylebox(theme, "normal"))
+		card_button.add_theme_stylebox_override("hover", _themed_card_stylebox(theme, "hover"))
+		card_button.add_theme_stylebox_override("pressed", _themed_card_stylebox(theme, "pressed"))
+		card_button.add_theme_stylebox_override("disabled", _themed_card_stylebox(theme, "disabled"))
 		card_button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		card_button.disabled = battle_finished or battle_busy or energy < int(card.cost)
 		card_button.pressed.connect(_play_card.bind(index))
-		var vbox := VBoxContainer.new()
-		vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		vbox.add_theme_constant_override("separation", 4)
-		card_button.add_child(vbox)
-		var art := TextureRect.new()
-		art.custom_minimum_size = Vector2(0, CARD_ART_HEIGHT)
-		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var art_path := CARD_ART_DIR + String(card.get("id", card.name)).to_snake_case() + ".png"
-		if ResourceLoader.exists(art_path):
-			art.texture = load(art_path)
-		else:
-			art.texture = CARD_KIND_ICONS.get(card.kind)
-			art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			art.modulate = Color(0.35, 0.3, 0.5)
-		vbox.add_child(art)
-		var cost_row := HBoxContainer.new()
-		cost_row.add_theme_constant_override("separation", 4)
-		var energy_icon := TextureRect.new()
-		energy_icon.texture = TEX_ENERGY_ICON
-		energy_icon.custom_minimum_size = Vector2(16, 16)
-		energy_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		energy_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		energy_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cost_row.add_child(energy_icon)
-		var cost_label := _make_label("%d" % int(card.cost), 17, Color("#ffd970"))
-		cost_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		cost_row.add_child(cost_label)
-		vbox.add_child(cost_row)
-		var name_label := _make_label(card.name, 15, Color("#fff2d0"))
-		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		vbox.add_child(name_label)
-		var desc_label := _make_label(card.description, 12, Color("#f2eaf8"))
-		desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		vbox.add_child(desc_label)
+		_build_card_frame(card_button, card, theme)
 		card_button.position = Vector2(index * (CARD_SIZE.x - HAND_OVERLAP), 0)
 		card_button.mouse_entered.connect(_on_card_hover.bind(card_button, true))
 		card_button.mouse_exited.connect(_on_card_hover.bind(card_button, false))
 		hand_container.add_child(card_button)
+
+func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary) -> void:
+	var vbox := VBoxContainer.new()
+	vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vbox.add_theme_constant_override("separation", 0)
+	card_button.add_child(vbox)
+	var art_margin := MarginContainer.new()
+	art_margin.add_theme_constant_override("margin_top", 4)
+	art_margin.add_theme_constant_override("margin_left", 6)
+	art_margin.add_theme_constant_override("margin_right", 6)
+	var art_panel := PanelContainer.new()
+	art_panel.custom_minimum_size = Vector2(CARD_ART_WIDTH, CARD_ART_HEIGHT)
+	art_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	art_panel.add_theme_stylebox_override("panel", _panel_stylebox(Color("#1a1a1a"), theme.border, 1, 4))
+	var art := TextureRect.new()
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var art_path := CARD_ART_DIR + String(card.get("id", card.name)).to_snake_case() + ".png"
+	if ResourceLoader.exists(art_path):
+		art.texture = load(art_path)
+	else:
+		art.texture = CARD_KIND_ICONS.get(card.kind)
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.modulate = Color(0.35, 0.3, 0.5)
+	art_panel.add_child(art)
+	art_margin.add_child(art_panel)
+	vbox.add_child(art_margin)
+	var name_margin := MarginContainer.new()
+	name_margin.add_theme_constant_override("margin_top", 4)
+	name_margin.add_theme_constant_override("margin_left", 4)
+	name_margin.add_theme_constant_override("margin_right", 4)
+	var name_panel := PanelContainer.new()
+	name_panel.add_theme_stylebox_override("panel", _panel_stylebox(theme.banner, theme.border, 1, 3, Vector4(3, 3, 3, 3)))
+	var name_label := _make_label(card.name, 12, Color("#fef3c7"))
+	name_panel.add_child(name_label)
+	name_margin.add_child(name_panel)
+	vbox.add_child(name_margin)
+	var badge_margin := MarginContainer.new()
+	badge_margin.add_theme_constant_override("margin_top", -4)
+	var badge_wrap := CenterContainer.new()
+	var badge_panel := PanelContainer.new()
+	badge_panel.add_theme_stylebox_override("panel", _panel_stylebox(theme.badge_bg, theme.border, 1, 8, Vector4(6, 1, 6, 1)))
+	var badge_label := _make_label(theme.label, 8, theme.badge_text)
+	badge_panel.add_child(badge_label)
+	badge_wrap.add_child(badge_panel)
+	badge_margin.add_child(badge_wrap)
+	vbox.add_child(badge_margin)
+	var desc_margin := MarginContainer.new()
+	desc_margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	desc_margin.add_theme_constant_override("margin_top", 2)
+	desc_margin.add_theme_constant_override("margin_left", 6)
+	desc_margin.add_theme_constant_override("margin_right", 6)
+	desc_margin.add_theme_constant_override("margin_bottom", 2)
+	var desc_panel := PanelContainer.new()
+	desc_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	desc_panel.add_theme_stylebox_override("panel", _panel_stylebox(theme.text_bg, theme.border, 1, 4, Vector4(6, 7, 6, 7)))
+	var desc_label := _make_label(card.description, 11, theme.text)
+	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	desc_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	desc_panel.add_child(desc_label)
+	desc_margin.add_child(desc_panel)
+	vbox.add_child(desc_margin)
+	var meander_margin := MarginContainer.new()
+	meander_margin.add_theme_constant_override("margin_left", 6)
+	meander_margin.add_theme_constant_override("margin_right", 6)
+	meander_margin.add_theme_constant_override("margin_bottom", 4)
+	var meander := TextureRect.new()
+	meander.texture = TEX_MEANDER
+	meander.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	meander.stretch_mode = TextureRect.STRETCH_TILE
+	meander.custom_minimum_size = Vector2(CARD_ART_WIDTH, 8)
+	meander.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	meander.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	meander_margin.add_child(meander)
+	vbox.add_child(meander_margin)
+	var cost_orb := PanelContainer.new()
+	cost_orb.position = Vector2(-6, -6)
+	cost_orb.size = Vector2(28, 28)
+	cost_orb.add_theme_stylebox_override("panel", _panel_stylebox(theme.energy, theme.ring, 2, 14))
+	var cost_center := CenterContainer.new()
+	var cost_label := _make_label("%d" % int(card.cost), 14, Color.WHITE)
+	cost_center.add_child(cost_label)
+	cost_orb.add_child(cost_center)
+	card_button.add_child(cost_orb)
 
 func _on_card_hover(card_button: Button, entered: bool) -> void:
 	if entered:
