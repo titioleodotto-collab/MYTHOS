@@ -102,7 +102,6 @@ var player_art_wrap: Control
 var enemy_art_wrap: Control
 var player_mover: Control
 var enemy_mover: Control
-var player_shield: TextureRect
 
 const CARD_POOL := [
 	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Zeus", "Atena", "Ade"]},
@@ -1068,14 +1067,6 @@ func _build_battle_ui() -> void:
 	player_art_wrap.position = Vector2(30, 215)
 	player_mover = player_art[1]
 	box.add_child(player_art_wrap)
-	player_shield = TextureRect.new()
-	player_shield.texture = TEX_SHIELD
-	player_shield.position = Vector2(252, 118)
-	player_shield.size = Vector2(42, 42)
-	player_shield.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	player_shield.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	player_shield.visible = false
-	player_art_wrap.add_child(player_shield)
 	var enemy_art := _make_art(TEX_ENEMY, Vector2(300, 290))
 	enemy_art_wrap = enemy_art[0]
 	enemy_art_wrap.position = Vector2(940, 285)
@@ -1125,6 +1116,7 @@ func _make_hp_bar(bar_width: int) -> Dictionary:
 	wrap.add_child(blue)
 	var text := _make_label("", 14, Color.WHITE)
 	text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	text.add_theme_color_override("font_outline_color", Color.BLACK)
 	text.add_theme_constant_override("outline_size", 5)
 	wrap.add_child(text)
@@ -1164,7 +1156,6 @@ func _update_battle_ui() -> void:
 	enemy_label.text = enemy_title
 	intent_label.text = "Intenzione: " + ("Attacco 8" if turn_number % 2 == 1 else "Attacco 12")
 	status_label.text = "Turno %d     Energia: %d / 3" % [turn_number, energy]
-	player_shield.visible = player_block > 0
 	_render_hand()
 	_save_run()
 
