@@ -88,6 +88,7 @@ var in_run := false
 var current_node_idx := -1
 var current_node_type := ""
 var enemy_title := "GUARDIANO DEL TEMPIO"
+var map_scroll: ScrollContainer = null
 var root: VBoxContainer
 var status_label: Label
 var enemy_label: Label
@@ -131,8 +132,29 @@ func _load_progress() -> void:
 	has_run_save = cfg.has_section("run")
 
 func _clear_screen() -> void:
+	map_scroll = null
 	for child in get_children():
 		child.queue_free()
+
+func _input(event: InputEvent) -> void:
+	if map_scroll == null or not is_instance_valid(map_scroll):
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var dv := 0
+		var dh := 0
+		match event.keycode:
+			KEY_UP: dv = -70
+			KEY_DOWN: dv = 70
+			KEY_LEFT: dh = -70
+			KEY_RIGHT: dh = 70
+			KEY_PAGEUP: dv = -320
+			KEY_PAGEDOWN: dv = 320
+			KEY_HOME: dv = -100000
+			KEY_END: dv = 100000
+			_: return
+		map_scroll.scroll_vertical = clampi(map_scroll.scroll_vertical + dv, 0, 100000)
+		map_scroll.scroll_horizontal = clampi(map_scroll.scroll_horizontal + dh, 0, 100000)
+		get_viewport().set_input_as_handled()
 
 func _make_label(text_value: String, size: int = 20, color: Color = Color("#f4e9d2")) -> Label:
 	var label := Label.new()
@@ -728,6 +750,7 @@ func _show_map() -> void:
 	scroll.position = Vector2(0, 80)
 	scroll.size = Vector2(1280, 600)
 	box.add_child(scroll)
+	map_scroll = scroll
 	for bar in [scroll.get_v_scroll_bar(), scroll.get_h_scroll_bar()]:
 		bar.visible = false
 		bar.modulate.a = 0.0
@@ -745,6 +768,7 @@ func _show_map() -> void:
 			canvas.links.append([i, link])
 	canvas.points = positions
 	content.add_child(canvas)
+	var first_btn: Button = null
 	for i in range(map_nodes.size()):
 		var node: Dictionary = map_nodes[i]
 		var pos: Vector2 = positions[i]
@@ -784,10 +808,14 @@ func _show_map() -> void:
 		_ignore_mouse_deep(center)
 		if available:
 			btn.pressed.connect(_on_map_node.bind(i))
+			if first_btn == null:
+				first_btn = btn
 		content.add_child(btn)
+	if first_btn != null:
+		first_btn.grab_focus()
 	scroll.set_deferred("scroll_vertical", MAP_CONTENT_H)
 	scroll.set_deferred("scroll_horizontal", (MAP_CONTENT_W - 1280.0) * 0.5)
-	var hint := _make_label("Scorri con la rotellina: la partenza è in basso, il boss in cima.", 15, Color("#81758e"))
+	var hint := _make_label("Frecce: scorri — Tab: cambia nodo — Invio: seleziona. Partenza in basso, boss in cima.", 15, Color("#81758e"))
 	hint.position = Vector2(430, 690)
 	hint.size = Vector2(420, 22)
 	box.add_child(hint)
