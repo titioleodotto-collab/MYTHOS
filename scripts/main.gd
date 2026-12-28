@@ -228,22 +228,9 @@ func _show_menu() -> void:
 	continue_button.disabled = not has_run_save
 	col.add_child(continue_button)
 	col.add_child(_make_button("Abbandona gioco", func(): get_tree().quit(), Vector2(340, 56)))
-	box.add_child(_make_label("Carte scoperte", 20, Color("#f0c66b")))
-	var card_scroll := ScrollContainer.new()
-	card_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	card_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	card_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	box.add_child(card_scroll)
-	var card_list := VBoxContainer.new()
-	card_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card_list.add_theme_constant_override("separation", 4)
-	card_scroll.add_child(card_list)
-	if discovered_cards.is_empty():
-		card_list.add_child(_make_label("Nessuna carta scoperta — giocane una partita.", 16, Color("#b9adc9")))
-	else:
-		for card in CARD_POOL:
-			if discovered_cards.has(card.id):
-				_add_card_row(card_list, card)
+	var bottom := Control.new()
+	bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(bottom)
 	box.add_child(_make_label("Le carte si scoprono giocando.", 14, Color("#81758e")))
 
 func _save_progress() -> void:
