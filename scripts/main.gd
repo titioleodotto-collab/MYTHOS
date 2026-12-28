@@ -70,6 +70,7 @@ var selected_god := ""
 var player_hp := 70
 var player_max_hp := 70
 var player_block := 0
+var player_counter := 0
 var energy := 3
 var enemy_hp := 55
 var enemy_max_hp := 55
@@ -114,6 +115,7 @@ const CARD_POOL := [
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
+	{"id": "egida_atena", "name": "Egida di Atena", "cost": 1, "kind": "block", "value": 9, "counter": 3, "description": "Ottieni 9 scudi. Quando il nemico attacca, subisce 3 danni.", "gods": ["Atena"]},
 	{"id": "ambrosia", "name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
 ]
 
@@ -560,6 +562,7 @@ func _begin_run(god_name: String) -> void:
 	player_hp = int(GODS[god_name].hp)
 	player_max_hp = player_hp
 	player_block = 0
+	player_counter = 0
 	energy = 3
 	enemy_hp = 55
 	enemy_max_hp = 55
@@ -879,6 +882,7 @@ func _enter_node_battle(node: Dictionary) -> void:
 	turn_number = 1
 	energy = 3
 	player_block = 0
+	player_counter = 0
 	god_passive_used = false
 	battle_finished = false
 	battle_busy = false
@@ -1120,7 +1124,16 @@ func _make_hp_bar(bar_width: int) -> Dictionary:
 	text.add_theme_color_override("font_outline_color", Color.BLACK)
 	text.add_theme_constant_override("outline_size", 5)
 	wrap.add_child(text)
-	return {"wrap": wrap, "red": red, "blue": blue, "text": text, "width": bar_width}
+	var block_text := _make_label("", 13, Color("#9cc4ff"))
+	block_text.position = Vector2(bar_width - 64, 0)
+	block_text.size = Vector2(60, 30)
+	block_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	block_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	block_text.add_theme_color_override("font_outline_color", Color.BLACK)
+	block_text.add_theme_constant_override("outline_size", 5)
+	block_text.visible = false
+	wrap.add_child(block_text)
+	return {"wrap": wrap, "red": red, "blue": blue, "text": text, "block_text": block_text, "width": bar_width}
 
 func _update_hp_bar(bar: Dictionary, hp: int, max_hp: int, block: int) -> void:
 	var w: float = bar.width - 4
@@ -1133,6 +1146,8 @@ func _update_hp_bar(bar: Dictionary, hp: int, max_hp: int, block: int) -> void:
 	bar.blue.size.y = 26
 	bar.blue.position.x = 2 + w - blue_w
 	bar.text.text = "%d / %d" % [hp, max_hp]
+	bar.block_text.text = "+%d" % block
+	bar.block_text.visible = block > 0
 
 func _float_damage(pos: Vector2, amount: int, color := Color("#ff6b5e")) -> void:
 	if battle_box == null or amount <= 0:
@@ -1172,8 +1187,8 @@ func _themed_card_stylebox(theme: Dictionary, state: String) -> StyleBoxFlat:
 			bg = theme.outer.darkened(0.15)
 			border_w = 3
 		"disabled":
-			bg = Color("#3a3f4a")
-			border_color = Color("#565d6b")
+			bg = theme.outer.darkened(0.45)
+			border_color = theme.border.darkened(0.35)
 			border_w = 1
 		"focus":
 			border_w = 3
@@ -1368,6 +1383,8 @@ func _play_card(index: int) -> void:
 				value += 3
 				god_passive_used = true
 			player_block += value
+			if card.has("counter"):
+				player_counter += int(card.counter)
 			_add_log("%s: ottieni %d scudi." % [card.name, value])
 		"heal":
 			player_hp = mini(player_max_hp, player_hp + value)
@@ -1396,6 +1413,16 @@ func _end_turn() -> void:
 		battle_busy = false
 		_finish_battle(false)
 		return
+	if player_counter > 0:
+		var counter_damage := maxi(0, player_counter - enemy_block)
+		enemy_block = maxi(0, enemy_block - player_counter)
+		enemy_hp -= counter_damage
+		_add_log("La Egida di Atena trafigge il nemico: %d danni." % counter_damage)
+		_float_damage(Vector2(1010, 360), counter_damage)
+		if enemy_hp <= 0:
+			battle_busy = false
+			_finish_battle(true)
+			return
 	turn_number += 1
 	energy = 3
 	god_passive_used = false
