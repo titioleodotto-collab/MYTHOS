@@ -60,7 +60,7 @@ const GODS := {
 	},
 	"Ade": {
 		"subtitle": "Re degli Inferi",
-		"color": Color("#a77bd5"),
+		"color": Color("#4fae62"),
 		"hp":  70,
 		"passive": "La prima volta che giochi una carta per turno, recuperi 1 vita."
 	}
@@ -394,6 +394,19 @@ func _add_card_row(list: VBoxContainer, card: Dictionary) -> void:
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	list.add_child(name_label)
 
+func _god_portrait(god_name: String) -> Texture2D:
+	var god_dir := "res://assets/characters/%s/" % god_name.to_snake_case()
+	for ext in ["png", "jpg", "jpeg", "webp"]:
+		var candidate: String = god_dir + god_name.to_snake_case() + "_portrait." + ext
+		if ResourceLoader.exists(candidate):
+			return load(candidate)
+	var full_art: Texture2D = GOD_ART_FULL[god_name]
+	var head_tex := AtlasTexture.new()
+	head_tex.atlas = full_art
+	var art_size := full_art.get_size()
+	head_tex.region = Rect2(0, 0, art_size.x, art_size.y * 0.30)
+	return head_tex
+
 func _show_god_selection() -> void:
 	var box := _build_base("SCEGLI LA TUA DIVINITÀ", 40)
 	var row := HBoxContainer.new()
@@ -415,12 +428,7 @@ func _show_god_selection() -> void:
 		content.add_theme_constant_override("separation", 12)
 		panel.add_child(content)
 		var portrait := TextureRect.new()
-		var full_art: Texture2D = GOD_ART_FULL[god_name]
-		var head_tex := AtlasTexture.new()
-		head_tex.atlas = full_art
-		var art_size := full_art.get_size()
-		head_tex.region = Rect2(0, 0, art_size.x, art_size.y * 0.30)
-		portrait.texture = head_tex
+		portrait.texture = _god_portrait(god_name)
 		portrait.custom_minimum_size = Vector2(120, 120)
 		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
