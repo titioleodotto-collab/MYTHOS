@@ -455,6 +455,12 @@ func _show_god_detail(god_name: String) -> void:
 		if ResourceLoader.exists(candidate):
 			god_bg_path = candidate
 			break
+	var sheet_art: Texture2D = GOD_ART_FULL[god_name]
+	for ext in ["png", "jpg", "jpeg", "webp"]:
+		var bp_candidate: String = god_dir + god_name.to_snake_case() + "_bp." + ext
+		if ResourceLoader.exists(bp_candidate):
+			sheet_art = load(bp_candidate)
+			break
 	var box := _build_base("", 42, 28, TEX_BACKGROUND, god_bg_path)
 	var center := CenterContainer.new()
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -479,7 +485,7 @@ func _show_god_detail(god_name: String) -> void:
 	sprite_margin.add_theme_constant_override("margin_bottom", 8)
 	sprite_panel.add_child(sprite_margin)
 	var sprite := TextureRect.new()
-	sprite.texture = GOD_ART_FULL[god_name]
+	sprite.texture = sheet_art
 	sprite.custom_minimum_size = Vector2(0, 370)
 	sprite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sprite.size_flags_vertical = Control.SIZE_EXPAND_FILL
