@@ -54,7 +54,7 @@ const GODS := {
 	},
 	"Atena": {
 		"subtitle": "Dea della saggezza e della guerra strategica",
-		"color": Color("#a7c58b"),
+		"color": Color("#d64545"),
 		"hp": 70,
 		"passive": "La prima carta d'attacco di ogni turno fornisce anche 3 scudi."
 	},
@@ -107,6 +107,7 @@ const CARD_POOL := [
 	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Zeus", "Atena", "Ade"]},
 	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Zeus", "Atena", "Ade"]},
 	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Zeus", "Atena", "Ade"]},
+	{"id": "catena_fulmini", "name": "Catena di fulmini", "cost": 1, "kind": "attack", "value": 3, "hits": 3, "description": "Infligge 3 danni 3 volte.", "gods": ["Zeus"]},
 	{"id": "colpo_tridente", "name": "Colpo di tridente", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Poseidone"]},
 	{"id": "ondata_fragorosa", "name": "Ondata fragorosa", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Poseidone"]},
 	{"id": "lancia_degli_abissi", "name": "Lancia degli abissi", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Poseidone"]},
@@ -421,14 +422,7 @@ func _show_god_selection() -> void:
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(portrait)
 		content.add_child(_make_label(god_name, 30, data.color))
-		var subtitle_text: String = data.subtitle
-		if subtitle_text.length() > 34:
-			subtitle_text = subtitle_text.substr(0, 33) + "…"
-		var subtitle_label := _make_label(subtitle_text, 15, Color("#b9adc9"))
-		subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		content.add_child(subtitle_label)
-		content.add_child(_make_button("Vedi scheda", _show_god_detail.bind(god_name), Vector2(170, 48)))
+		content.add_child(_make_button("Vedi scheda", _show_god_detail.bind(god_name), Vector2(150, 42)))
 		row.add_child(panel)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -482,7 +476,6 @@ func _show_god_detail(god_name: String) -> void:
 	info.add_theme_constant_override("separation", 12)
 	row.add_child(info)
 	info.add_child(_make_label(god_name, 46, data.color))
-	info.add_child(_make_label(data.subtitle, 20, Color("#cbb9e8")))
 	var passive_panel := PanelContainer.new()
 	var passive_sb := StyleBoxFlat.new()
 	passive_sb.bg_color = Color("#241d38")
@@ -1042,7 +1035,7 @@ func _build_battle_ui() -> void:
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(box)
 	var god_color: Color = GODS[selected_god].color
-	var subtitle := _make_label(selected_god + "  •  " + GODS[selected_god].subtitle, 18, god_color)
+	var subtitle := _make_label(selected_god, 18, god_color)
 	subtitle.position = Vector2(490, 8)
 	subtitle.size = Vector2(300, 26)
 	box.add_child(subtitle)
@@ -1282,13 +1275,20 @@ func _play_card(index: int) -> void:
 	var value := int(card.value)
 	match card.kind:
 		"attack":
-			if selected_god == "Zeus" and not god_passive_used:
-				value += 2
-				god_passive_used = true
-			var damage := maxi(0, value - enemy_block)
-			enemy_block = maxi(0, enemy_block - value)
-			enemy_hp -= damage
-			_add_log("%s: %d danni al Guardiano." % [card.name, damage])
+			var hits := int(card.get("hits", 1))
+			var dealt := 0
+			for i in range(hits):
+				var hit_value := value
+				if i == 0 and selected_god == "Zeus" and not god_passive_used:
+					hit_value += 2
+					god_passive_used = true
+				var damage := maxi(0, hit_value - enemy_block)
+				enemy_block = maxi(0, enemy_block - hit_value)
+				enemy_hp -= damage
+				dealt += damage
+				if enemy_hp <= 0:
+					break
+			_add_log("%s: %d danni al Guardiano." % [card.name, dealt])
 			if selected_god == "Atena" and not god_passive_used:
 				player_block += 3
 				god_passive_used = true
