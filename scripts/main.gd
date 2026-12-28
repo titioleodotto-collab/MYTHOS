@@ -14,7 +14,7 @@ const GOD_ART := {
 }
 const GOD_ART_FULL := {
 	"Zeus": preload("res://assets/characters/zeus/zeus_full.png"),
-	"Poseidone": preload("res://assets/characters/poseidone/poseidone_full.svg"),
+	"Poseidone": preload("res://assets/characters/poseidone/poseidone_full.png"),
 	"Atena": preload("res://assets/characters/atena/atena_full.svg"),
 	"Ade": preload("res://assets/characters/ade/ade_full.svg")
 }
@@ -664,8 +664,14 @@ func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary)
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var art_path := CARD_ART_DIR + String(card.get("id", card.name)).to_snake_case() + ".png"
-	if ResourceLoader.exists(art_path):
+	var card_slug := String(card.get("id", card.name)).to_snake_case()
+	var art_path := ""
+	for ext in ["png", "jpg", "jpeg", "webp"]:
+		var candidate: String = CARD_ART_DIR + card_slug + "." + ext
+		if ResourceLoader.exists(candidate):
+			art_path = candidate
+			break
+	if art_path != "":
 		art.texture = load(art_path)
 	else:
 		art.texture = CARD_KIND_ICONS.get(card.kind)
