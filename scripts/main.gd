@@ -386,8 +386,14 @@ func _show_god_detail(god_name: String) -> void:
 	sprite_margin.add_theme_constant_override("margin_bottom", 24)
 	sprite_panel.add_child(sprite_margin)
 	var sprite_area := Control.new()
-	var god_bg_path := "res://assets/characters/%s/%s_bg.png" % [god_name.to_snake_case(), god_name.to_snake_case()]
-	if ResourceLoader.exists(god_bg_path):
+	var god_dir := "res://assets/characters/%s/" % god_name.to_snake_case()
+	var god_bg_path := ""
+	for ext in ["png", "jpg", "jpeg", "webp"]:
+		var candidate: String = god_dir + god_name.to_snake_case() + "_bg." + ext
+		if ResourceLoader.exists(candidate):
+			god_bg_path = candidate
+			break
+	if god_bg_path != "":
 		var bg_sprite := TextureRect.new()
 		bg_sprite.texture = load(god_bg_path)
 		bg_sprite.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
