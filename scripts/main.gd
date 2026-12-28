@@ -15,8 +15,8 @@ const GOD_ART := {
 const GOD_ART_FULL := {
 	"Zeus": preload("res://assets/characters/zeus/zeus_full.png"),
 	"Poseidone": preload("res://assets/characters/poseidone/poseidone_full.png"),
-	"Atena": preload("res://assets/characters/atena/atena_full.svg"),
-	"Ade": preload("res://assets/characters/ade/ade_full.svg")
+	"Atena": preload("res://assets/characters/atena/atena_full.png"),
+	"Ade": preload("res://assets/characters/ade/ade_full.png")
 }
 const CARD_KIND_ICONS := {
 	"attack": preload("res://assets/icons/sword.svg"),
