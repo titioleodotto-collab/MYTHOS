@@ -226,11 +226,23 @@ func _show_menu() -> void:
 	var continue_button := _make_button("Continua partita", _continue_run, Vector2(340, 62))
 	continue_button.disabled = not has_run_save
 	col.add_child(continue_button)
-	col.add_child(_make_button("Elenco carte", _show_card_list, Vector2(340, 62)))
 	col.add_child(_make_button("Abbandona gioco", func(): get_tree().quit(), Vector2(340, 62)))
-	var bottom := Control.new()
-	bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(bottom)
+	box.add_child(_make_label("Carte scoperte", 20, Color("#f0c66b")))
+	var card_scroll := ScrollContainer.new()
+	card_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	card_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	box.add_child(card_scroll)
+	var card_list := VBoxContainer.new()
+	card_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card_list.add_theme_constant_override("separation", 8)
+	card_scroll.add_child(card_list)
+	if discovered_cards.is_empty():
+		card_list.add_child(_make_label("Nessuna carta scoperta — giocane una partita.", 16, Color("#b9adc9")))
+	else:
+		for card in CARD_POOL:
+			if discovered_cards.has(card.id):
+				_add_card_row(card_list, card)
 	box.add_child(_make_label("Le carte si scoprono giocando.", 14, Color("#81758e")))
 
 func _save_progress() -> void:
@@ -305,51 +317,53 @@ func _show_card_list() -> void:
 		list.add_theme_constant_override("separation", 10)
 		scroll.add_child(list)
 		for card in CARD_POOL:
-			if not discovered_cards.has(card.id):
-				continue
-			var theme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
-			var panel := PanelContainer.new()
-			var row_sb := StyleBoxFlat.new()
-			row_sb.bg_color = Color("#241d38")
-			row_sb.border_color = theme.border
-			row_sb.set_border_width_all(1)
-			row_sb.set_corner_radius_all(10)
-			row_sb.content_margin_left = 14
-			row_sb.content_margin_right = 14
-			row_sb.content_margin_top = 10
-			row_sb.content_margin_bottom = 10
-			panel.add_theme_stylebox_override("panel", row_sb)
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 14)
-			panel.add_child(row)
-			var kind_icon := TextureRect.new()
-			kind_icon.texture = CARD_KIND_ICONS.get(card.kind)
-			kind_icon.custom_minimum_size = Vector2(44, 44)
-			kind_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			kind_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			kind_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			row.add_child(kind_icon)
-			var info := VBoxContainer.new()
-			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			info.add_theme_constant_override("separation", 2)
-			row.add_child(info)
-			var card_name := _make_label(card.name, 19, Color("#fef3c7"))
-			card_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			info.add_child(card_name)
-			var desc_label := _make_label(card.description, 14, Color("#cfc4e4"))
-			desc_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			info.add_child(desc_label)
-			var meta := HBoxContainer.new()
-			meta.add_theme_constant_override("separation", 16)
-			info.add_child(meta)
-			meta.add_child(_make_label(theme.label, 13, theme.badge_text))
-			meta.add_child(_make_label("Costo: %d" % int(card.cost), 13, Color("#fcd34d")))
-			list.add_child(panel)
+			if discovered_cards.has(card.id):
+				_add_card_row(list, card)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
 	box.add_child(_make_button("Indietro", _show_menu, Vector2(240, 54)))
+
+func _add_card_row(list: VBoxContainer, card: Dictionary) -> void:
+	var theme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
+	var panel := PanelContainer.new()
+	var row_sb := StyleBoxFlat.new()
+	row_sb.bg_color = Color("#241d38")
+	row_sb.border_color = theme.border
+	row_sb.set_border_width_all(1)
+	row_sb.set_corner_radius_all(10)
+	row_sb.content_margin_left = 14
+	row_sb.content_margin_right = 14
+	row_sb.content_margin_top = 10
+	row_sb.content_margin_bottom = 10
+	panel.add_theme_stylebox_override("panel", row_sb)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	panel.add_child(row)
+	var kind_icon := TextureRect.new()
+	kind_icon.texture = CARD_KIND_ICONS.get(card.kind)
+	kind_icon.custom_minimum_size = Vector2(44, 44)
+	kind_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	kind_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	kind_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(kind_icon)
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_theme_constant_override("separation", 2)
+	row.add_child(info)
+	var card_name := _make_label(card.name, 19, Color("#fef3c7"))
+	card_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	info.add_child(card_name)
+	var desc_label := _make_label(card.description, 14, Color("#cfc4e4"))
+	desc_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_child(desc_label)
+	var meta := HBoxContainer.new()
+	meta.add_theme_constant_override("separation", 16)
+	info.add_child(meta)
+	meta.add_child(_make_label(theme.label, 13, theme.badge_text))
+	meta.add_child(_make_label("Costo: %d" % int(card.cost), 13, Color("#fcd34d")))
+	list.add_child(panel)
 
 func _show_god_selection() -> void:
 	var box := _build_base("SCEGLI LA TUA DIVINITÀ", 40)
