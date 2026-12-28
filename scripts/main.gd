@@ -161,10 +161,13 @@ func _menu_button_stylebox(hover := false, pressed := false, disabled := false) 
 	sb.content_margin_bottom = 10
 	return sb
 
-func _build_base(title_text: String, title_size := 42, margin := 28, bg_texture := TEX_BACKGROUND) -> VBoxContainer:
+func _build_base(title_text: String, title_size := 42, margin := 28, bg_texture := TEX_BACKGROUND, bg_path := "") -> VBoxContainer:
 	_clear_screen()
 	var bg := TextureRect.new()
-	bg.texture = bg_texture
+	if bg_path != "" and ResourceLoader.exists(bg_path):
+		bg.texture = load(bg_path)
+	else:
+		bg.texture = bg_texture
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -362,7 +365,14 @@ func _show_god_selection() -> void:
 
 func _show_god_detail(god_name: String) -> void:
 	var data: Dictionary = GODS[god_name]
-	var box := _build_base("", 42)
+	var god_dir := "res://assets/characters/%s/" % god_name.to_snake_case()
+	var god_bg_path := ""
+	for ext in ["png", "jpg", "jpeg", "webp"]:
+		var candidate: String = god_dir + god_name.to_snake_case() + "_bg." + ext
+		if ResourceLoader.exists(candidate):
+			god_bg_path = candidate
+			break
+	var box := _build_base("", 42, 28, TEX_BACKGROUND, god_bg_path)
 	var center := CenterContainer.new()
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -385,30 +395,13 @@ func _show_god_detail(god_name: String) -> void:
 	sprite_margin.add_theme_constant_override("margin_top", 24)
 	sprite_margin.add_theme_constant_override("margin_bottom", 24)
 	sprite_panel.add_child(sprite_margin)
-	var sprite_area := Control.new()
-	var god_dir := "res://assets/characters/%s/" % god_name.to_snake_case()
-	var god_bg_path := ""
-	for ext in ["png", "jpg", "jpeg", "webp"]:
-		var candidate: String = god_dir + god_name.to_snake_case() + "_bg." + ext
-		if ResourceLoader.exists(candidate):
-			god_bg_path = candidate
-			break
-	if god_bg_path != "":
-		var bg_sprite := TextureRect.new()
-		bg_sprite.texture = load(god_bg_path)
-		bg_sprite.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		bg_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		bg_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		bg_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sprite_area.add_child(bg_sprite)
 	var sprite := TextureRect.new()
 	sprite.texture = GOD_ART_FULL[god_name]
-	sprite.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sprite.custom_minimum_size = Vector2(0, 460)
 	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sprite_area.add_child(sprite)
-	sprite_margin.add_child(sprite_area)
+	sprite_margin.add_child(sprite)
 	row.add_child(sprite_panel)
 	var info := VBoxContainer.new()
 	info.custom_minimum_size = Vector2(460, 0)
