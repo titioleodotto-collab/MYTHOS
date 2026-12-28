@@ -21,8 +21,8 @@ const CARD_KIND_ICONS := {
 	"heal": preload("res://assets/icons/heal.svg")
 }
 const CARD_ART_DIR := "res://assets/cards/"
-const CARD_SIZE := Vector2(200, 300)
-const CARD_ART_HEIGHT := 165.0
+const CARD_SIZE := Vector2(215, 325)
+const CARD_ART_HEIGHT := 150.0
 const TEX_ENERGY_ICON := preload("res://assets/icons/energy.svg")
 
 const GODS := {
@@ -351,15 +351,15 @@ func _render_hand() -> void:
 		energy_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		energy_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cost_row.add_child(energy_icon)
-		var cost_label := _make_label("%d" % int(card.cost), 20, Color("#ffd970"))
+		var cost_label := _make_label("%d" % int(card.cost), 22, Color("#ffd970"))
 		cost_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		cost_row.add_child(cost_label)
 		vbox.add_child(cost_row)
-		var name_label := _make_label(card.name, 19, Color("#fff2d0"))
+		var name_label := _make_label(card.name, 21, Color("#fff2d0"))
 		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vbox.add_child(name_label)
-		var desc_label := _make_label(card.description, 15, Color("#e6ddf0"))
+		var desc_label := _make_label(card.description, 17, Color("#f2eaf8"))
 		desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		desc_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		vbox.add_child(desc_label)
