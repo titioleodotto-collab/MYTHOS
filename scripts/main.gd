@@ -294,12 +294,16 @@ func _show_card_list() -> void:
 	else:
 		var scroll := ScrollContainer.new()
 		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		box.add_child(scroll)
-		var grid := GridContainer.new()
-		grid.columns = 5
-		grid.add_theme_constant_override("h_separation", 20)
-		grid.add_theme_constant_override("v_separation", 20)
-		scroll.add_child(grid)
+		var list_margin := MarginContainer.new()
+		list_margin.add_theme_constant_override("margin_top", 20)
+		scroll.add_child(list_margin)
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 20)
+		list_margin.add_child(row)
 		for card in CARD_POOL:
 			if not discovered_cards.has(card.id):
 				continue
@@ -314,7 +318,7 @@ func _show_card_list() -> void:
 			_build_card_frame(card_button, card, theme)
 			for child in card_button.get_children():
 				_ignore_mouse_deep(child)
-			grid.add_child(card_button)
+			row.add_child(card_button)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
@@ -359,10 +363,14 @@ func _show_god_selection() -> void:
 func _show_god_detail(god_name: String) -> void:
 	var data: Dictionary = GODS[god_name]
 	var box := _build_base("", 42)
+	var center := CenterContainer.new()
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(center)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 44)
-	box.add_child(row)
+	center.add_child(row)
 	var sprite_panel := PanelContainer.new()
 	sprite_panel.custom_minimum_size = Vector2(400, 540)
 	var sprite_sb := StyleBoxFlat.new()
@@ -377,12 +385,24 @@ func _show_god_detail(god_name: String) -> void:
 	sprite_margin.add_theme_constant_override("margin_top", 24)
 	sprite_margin.add_theme_constant_override("margin_bottom", 24)
 	sprite_panel.add_child(sprite_margin)
+	var sprite_area := Control.new()
+	var god_bg_path := "res://assets/characters/%s/%s_bg.png" % [god_name.to_snake_case(), god_name.to_snake_case()]
+	if ResourceLoader.exists(god_bg_path):
+		var bg_sprite := TextureRect.new()
+		bg_sprite.texture = load(god_bg_path)
+		bg_sprite.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		bg_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bg_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sprite_area.add_child(bg_sprite)
 	var sprite := TextureRect.new()
 	sprite.texture = GOD_ART_FULL[god_name]
+	sprite.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sprite_margin.add_child(sprite)
+	sprite_area.add_child(sprite)
+	sprite_margin.add_child(sprite_area)
 	row.add_child(sprite_panel)
 	var info := VBoxContainer.new()
 	info.custom_minimum_size = Vector2(460, 0)
