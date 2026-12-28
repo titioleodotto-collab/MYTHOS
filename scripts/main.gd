@@ -94,6 +94,7 @@ var enemy_title := "GUARDIANO DEL TEMPIO"
 var map_scroll: ScrollContainer = null
 var root: VBoxContainer
 var status_label: Label
+var pile_label: Label
 var enemy_label: Label
 var intent_label: Label
 var player_hp_bar: Dictionary = {}
@@ -551,30 +552,23 @@ func _show_god_detail(god_name: String) -> void:
 	var deck_label := _make_label("Mazzo iniziale — carte estratte dal pool", 17, Color("#f0c66b"))
 	deck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(deck_label)
-	var deck_scroll := ScrollContainer.new()
-	deck_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	deck_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	deck_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_child(deck_scroll)
-	var deck_margin := MarginContainer.new()
-	deck_margin.add_theme_constant_override("margin_top", 10)
-	deck_margin.add_theme_constant_override("margin_bottom", 6)
-	deck_margin.add_theme_constant_override("margin_left", 8)
-	deck_margin.add_theme_constant_override("margin_right", 8)
-	deck_scroll.add_child(deck_margin)
+	var deck_area := Control.new()
+	deck_area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(deck_area)
 	var deck_row := HBoxContainer.new()
-	deck_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	deck_row.add_theme_constant_override("separation", 10)
-	for card in _deck_pool(god_name):
+	var deck_cards := _deck_pool(god_name)
+	for card in deck_cards:
 		deck_row.add_child(_make_static_card(card))
-	deck_margin.add_child(deck_row)
-	var sheet_scroll := ScrollContainer.new()
-	sheet_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var sheet_parent := box.get_parent()
-	sheet_parent.remove_child(box)
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sheet_scroll.add_child(box)
-	sheet_parent.add_child(sheet_scroll)
+	var card_count := deck_cards.size()
+	var needed_w := float(card_count) * CARD_SIZE.x + float(maxi(card_count - 1, 0)) * 10.0
+	var avail_w := 1208.0
+	var fit_scale := minf(1.0, avail_w / needed_w)
+	deck_row.size = Vector2(needed_w, CARD_SIZE.y)
+	deck_row.scale = Vector2(fit_scale, fit_scale)
+	deck_row.position = Vector2((avail_w - needed_w * fit_scale) * 0.5, 0)
+	deck_area.custom_minimum_size = Vector2(0, CARD_SIZE.y * fit_scale)
+	deck_area.add_child(deck_row)
 
 func _make_static_card(card: Dictionary) -> Button:
 	var theme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
@@ -1132,6 +1126,10 @@ func _build_battle_ui() -> void:
 	status_label.position = Vector2(490, 36)
 	status_label.size = Vector2(300, 28)
 	box.add_child(status_label)
+	pile_label = _make_label("", 14, Color("#b9adc9"))
+	pile_label.position = Vector2(490, 64)
+	pile_label.size = Vector2(300, 22)
+	box.add_child(pile_label)
 	var player_hp := _make_hp_bar(310)
 	player_hp_bar = player_hp
 	player_hp.wrap.position = Vector2(30, 178)
@@ -1261,6 +1259,7 @@ func _update_battle_ui() -> void:
 	enemy_label.text = enemy_title
 	intent_label.text = "Intenzione: " + ("Attacco 8" if turn_number % 2 == 1 else "Attacco 12")
 	status_label.text = "Turno %d     Energia: %d / 3" % [turn_number, energy]
+	pile_label.text = "Mazzo: %d    Cimitero: %d" % [draw_pile.size(), discard_pile.size()]
 	if player_counter_badge != null:
 		player_counter_badge.visible = not player_buffs.is_empty()
 		player_counter_label.text = str(player_buffs.get("counterattack", 0))
