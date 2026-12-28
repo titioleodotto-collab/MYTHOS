@@ -81,6 +81,13 @@ var god_passive_used := false
 var battle_finished := false
 var battle_busy := false
 var battle_ui_ready := false
+var run_gold := 0
+var map_seed := 0
+var map_nodes: Array = []
+var in_run := false
+var current_node_idx := -1
+var current_node_type := ""
+var enemy_title := "GUARDIANO DEL TEMPIO"
 var root: VBoxContainer
 var status_label: Label
 var enemy_label: Label
@@ -260,8 +267,10 @@ func _save_run() -> void:
 	cfg.set_value("run", "turn", turn_number)
 	cfg.set_value("run", "hand", hand_data)
 	cfg.set_value("run", "passive_used", god_passive_used)
+	cfg.set_value("run", "node_type", current_node_type)
+	cfg.set_value("run", "node_idx", current_node_idx)
 	cfg.save(SAVE_PATH)
-	has_run_save = true
+	_refresh_has_run_save()
 
 func _clear_run() -> void:
 	var cfg := ConfigFile.new()
@@ -270,30 +279,70 @@ func _clear_run() -> void:
 	if cfg.has_section("run"):
 		cfg.erase_section("run")
 		cfg.save(SAVE_PATH)
-	has_run_save = false
+	_refresh_has_run_save()
+
+func _save_map() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)
+	var done: Array = []
+	for i in range(map_nodes.size()):
+		if map_nodes[i].done:
+			done.append(i)
+	cfg.set_value("map", "seed", map_seed)
+	cfg.set_value("map", "done", done)
+	cfg.set_value("map", "gold", run_gold)
+	cfg.set_value("map", "god", selected_god)
+	cfg.set_value("map", "player_hp", player_hp)
+	cfg.set_value("map", "player_max_hp", player_max_hp)
+	cfg.save(SAVE_PATH)
+	_refresh_has_run_save()
+
+func _clear_map() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK:
+		return
+	if cfg.has_section("map"):
+		cfg.erase_section("map")
+		cfg.save(SAVE_PATH)
+	_refresh_has_run_save()
 
 func _continue_run() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK or not cfg.has_section("run"):
+	if cfg.load(SAVE_PATH) != OK:
 		return
-	selected_god = cfg.get_value("run", "god", "")
-	player_hp = cfg.get_value("run", "player_hp", 70)
-	player_max_hp = cfg.get_value("run", "player_max_hp", 70)
-	player_block = cfg.get_value("run", "player_block", 0)
-	enemy_hp = cfg.get_value("run", "enemy_hp", 55)
-	enemy_block = cfg.get_value("run", "enemy_block", 0)
-	energy = cfg.get_value("run", "energy", 3)
-	turn_number = cfg.get_value("run", "turn", 1)
-	god_passive_used = cfg.get_value("run", "passive_used", false)
-	hand.clear()
-	for card in cfg.get_value("run", "hand", []):
-		hand.append(card)
-	log_lines.clear()
-	battle_finished = false
-	battle_busy = false
-	battle_ui_ready = false
-	_add_log("La battaglia riprende da dove l'avevi lasciata.")
-	_show_battle()
+	in_run = cfg.has_section("map")
+	if in_run:
+		map_seed = cfg.get_value("map", "seed", randi())
+		run_gold = cfg.get_value("map", "gold", 0)
+		_generate_map()
+		var done: Array = cfg.get_value("map", "done", [])
+		for idx in done:
+			if idx >= 0 and idx < map_nodes.size():
+				map_nodes[idx].done = true
+		selected_god = cfg.get_value("map", "god", selected_god)
+		player_hp = cfg.get_value("map", "player_hp", player_hp)
+		player_max_hp = cfg.get_value("map", "player_max_hp", player_max_hp)
+	if cfg.has_section("run"):
+		player_block = cfg.get_value("run", "player_block", 0)
+		enemy_hp = cfg.get_value("run", "enemy_hp", 55)
+		enemy_block = cfg.get_value("run", "enemy_block", 0)
+		energy = cfg.get_value("run", "energy", 3)
+		turn_number = cfg.get_value("run", "turn", 1)
+		god_passive_used = cfg.get_value("run", "passive_used", false)
+		current_node_type = cfg.get_value("run", "node_type", "")
+		current_node_idx = cfg.get_value("run", "node_idx", -1)
+		enemy_title = "GUARDIANO DEL TEMPIO · ÉLITE" if current_node_type == "elite" else ("GUARDIANO DEL TEMPIO · SIGNORE" if current_node_type == "boss" else "GUARDIANO DEL TEMPIO")
+		hand.clear()
+		for card in cfg.get_value("run", "hand", []):
+			hand.append(card)
+		log_lines.clear()
+		battle_finished = false
+		battle_busy = false
+		battle_ui_ready = false
+		_add_log("La battaglia riprende da dove l'avevi lasciata.")
+		_show_battle()
+	elif in_run:
+		_show_map()
 
 func _show_card_list() -> void:
 	var box := _build_base("ELENCO CARTE", 36)
@@ -428,7 +477,7 @@ func _show_god_detail(god_name: String) -> void:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 16)
 	info.add_child(buttons)
-	buttons.add_child(_make_button("Inizia battaglia", _start_battle.bind(god_name), Vector2(280, 58)))
+	buttons.add_child(_make_button("Inizia spedizione", _begin_run.bind(god_name), Vector2(280, 58)))
 	buttons.add_child(_make_button("Indietro", _show_god_selection, Vector2(200, 54)))
 	var deck_label := _make_label("Mazzo iniziale — carte estratte dal pool", 17, Color("#f0c66b"))
 	deck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -466,7 +515,11 @@ func _make_static_card(card: Dictionary) -> Button:
 		_ignore_mouse_deep(child)
 	return card_button
 
-func _start_battle(god_name: String) -> void:
+func _refresh_has_run_save() -> void:
+	var cfg := ConfigFile.new()
+	has_run_save = cfg.load(SAVE_PATH) == OK and (cfg.has_section("run") or cfg.has_section("map"))
+
+func _begin_run(god_name: String) -> void:
 	selected_god = god_name
 	player_hp = int(GODS[god_name].hp)
 	player_max_hp = player_hp
@@ -479,11 +532,408 @@ func _start_battle(god_name: String) -> void:
 	battle_finished = false
 	battle_busy = false
 	battle_ui_ready = false
+	in_run = true
+	run_gold = 0
+	map_seed = randi()
+	_generate_map()
+	log_lines.clear()
+	hand.clear()
+	_save_map()
+	_show_map()
+
+func _generate_map() -> void:
+	map_nodes.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = map_seed
+	var rows := 13
+	for r in range(rows):
+		var count := 1 if r == 0 or r == rows - 1 else 2 + (r % 2)
+		for c in range(count):
+			var type := "battle"
+			if r == 0:
+				type = "start"
+			elif r == rows - 1:
+				type = "boss"
+			else:
+				type = _roll_node_type(r, rng)
+			map_nodes.append({"type": type, "row": r, "col": c, "done": false, "links": []})
+	for i in range(map_nodes.size()):
+		var node: Dictionary = map_nodes[i]
+		if node.row >= rows - 1:
+			continue
+		var nexts := _row_indices(node.row + 1)
+		nexts.sort_custom(func(a, b): return absi(map_nodes[a].col - node.col) < absi(map_nodes[b].col - node.col))
+		var extra := 1 if rng.randf() < 0.45 and nexts.size() > 1 else 0
+		for j in range(mini(1 + extra, nexts.size())):
+			node.links.append(nexts[j])
+	for r in range(1, rows):
+		for idx in _row_indices(r):
+			var has_parent := false
+			for i in range(map_nodes.size()):
+				var other: Dictionary = map_nodes[i]
+				if other.row == r - 1 and other.links.has(idx):
+					has_parent = true
+					break
+			if not has_parent:
+				var best := -1
+				var best_dist := 999
+				for i in _row_indices(r - 1):
+					var dist := absi(map_nodes[i].col - map_nodes[idx].col)
+					if dist < best_dist:
+						best_dist = dist
+						best = i
+				if best >= 0:
+					map_nodes[best].links.append(idx)
+	var has_rest := false
+	var has_shop := false
+	for node in map_nodes:
+		if node.type == "rest" and node.row >= 4:
+			has_rest = true
+		if node.type == "shop" and node.row >= 4:
+			has_shop = true
+	if not has_rest or not has_shop:
+		var candidates: Array = []
+		for i in range(map_nodes.size()):
+			var node: Dictionary = map_nodes[i]
+			if node.type == "battle" and node.row >= 4 and node.row <= 10:
+				candidates.append(i)
+		candidates.shuffle()
+		var ci := 0
+		for i in candidates:
+			if ci >= 2:
+				break
+			map_nodes[i].type = "rest" if not has_rest else "shop"
+			ci += 1
+			if map_nodes[i].type == "rest":
+				has_rest = true
+			else:
+				has_shop = true
+	map_nodes[0].done = true
+
+func _roll_node_type(row: int, rng: RandomNumberGenerator) -> String:
+	if row >= 3 and row <= 10 and rng.randf() < 0.08:
+		return "treasure"
+	var roll := rng.randf()
+	if row <= 2:
+		return "event" if roll < 0.3 else "battle"
+	if row <= 5:
+		if roll < 0.45: return "battle"
+		if roll < 0.6: return "elite"
+		if roll < 0.8: return "event"
+		return "rest"
+	if row <= 8:
+		if roll < 0.3: return "battle"
+		if roll < 0.5: return "elite"
+		if roll < 0.65: return "event"
+		if roll < 0.82: return "rest"
+		return "shop"
+	if row <= 10:
+		if roll < 0.25: return "battle"
+		if roll < 0.4: return "elite"
+		if roll < 0.62: return "rest"
+		if roll < 0.82: return "shop"
+		return "event"
+	if roll < 0.4: return "rest"
+	if roll < 0.7: return "shop"
+	return "battle"
+
+func _row_indices(row: int) -> Array:
+	var result: Array = []
+	for i in range(map_nodes.size()):
+		if map_nodes[i].row == row:
+			result.append(i)
+	return result
+
+func _is_node_available(idx: int) -> bool:
+	var node: Dictionary = map_nodes[idx]
+	if node.done:
+		return false
+	for i in range(map_nodes.size()):
+		var other: Dictionary = map_nodes[i]
+		if other.row == node.row - 1 and other.done and other.links.has(idx):
+			return true
+	return false
+
+func _node_positions() -> Dictionary:
+	var positions := {}
+	var rows := 13
+	var counts := {}
+	for node in map_nodes:
+		counts[node.row] = counts.get(node.row, 0) + 1
+	for i in range(map_nodes.size()):
+		var node: Dictionary = map_nodes[i]
+		var count: int = counts[node.row]
+		var x: float = 640.0 + (node.col - (count - 1) * 0.5) * 190.0
+		var y: float = 648.0 - node.row * 44.0
+		positions[i] = Vector2(x, y)
+	return positions
+
+func _node_stylebox(node: Dictionary, available: bool) -> StyleBoxFlat:
+	var colors := {
+		"start": [Color("#26263a"), Color("#556")],
+		"battle": [Color("#2c3a55"), Color("#7f9cc4")],
+		"elite": [Color("#4a2530"), Color("#c47f7f")],
+		"rest": [Color("#4a3520"), Color("#c4a07f")],
+		"event": [Color("#3a2c55"), Color("#9c7fc4")],
+		"shop": [Color("#4a3d20"), Color("#c4b07f")],
+		"treasure": [Color("#1f4a38"), Color("#7fc4a0")],
+		"boss": [Color("#4a3a10"), Color("#e8c34d")]
+	}
+	var pair: Array = colors.get(node.type, colors.battle)
+	var sb := StyleBoxFlat.new()
+	if node.done:
+		sb.bg_color = pair[0].darkened(0.55)
+		sb.border_color = Color("#4a4a5c")
+	else:
+		sb.bg_color = pair[0] if available else pair[0].darkened(0.5)
+		sb.border_color = pair[1] if available else Color("#3a3a4c")
+	sb.set_border_width_all(3 if node.type == "boss" else 2)
+	sb.set_corner_radius_all(10)
+	return sb
+
+func _node_glyph(node: Dictionary) -> String:
+	match node.type:
+		"event": return "?"
+		"start": return "★"
+		"boss": return "♛"
+		"treasure": return "◆"
+	return ""
+
+func _show_map() -> void:
+	_clear_screen()
+	var bg := TextureRect.new()
+	bg.texture = TEX_BACKGROUND
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	var box := Control.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(box)
+	var title := _make_label("LA MAPPA DEL TEMPIO", 34, Color("#f0c66b"))
+	title.position = Vector2(490, 8)
+	title.size = Vector2(300, 40)
+	box.add_child(title)
+	var stats := _make_label("%s    Vida: %d / %d    Oro: %d" % [selected_god, player_hp, player_max_hp, run_gold], 18, Color("#cbb9e8"))
+	stats.position = Vector2(430, 50)
+	stats.size = Vector2(420, 26)
+	box.add_child(stats)
+	var positions := _node_positions()
+	var canvas := MapCanvas.new()
+	canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for i in range(map_nodes.size()):
+		var node: Dictionary = map_nodes[i]
+		for link in node.links:
+			canvas.links.append([i, link])
+	canvas.points = positions
+	box.add_child(canvas)
+	for i in range(map_nodes.size()):
+		var node: Dictionary = map_nodes[i]
+		var pos: Vector2 = positions[i]
+		var available := _is_node_available(i)
+		var btn := Button.new()
+		btn.position = pos - Vector2(29, 29)
+		btn.size = Vector2(58, 58)
+		btn.text = ""
+		btn.disabled = not available and not node.done
+		btn.add_theme_stylebox_override("normal", _node_stylebox(node, available))
+		btn.add_theme_stylebox_override("hover", _node_stylebox(node, true))
+		btn.add_theme_stylebox_override("pressed", _node_stylebox(node, true))
+		btn.add_theme_stylebox_override("disabled", _node_stylebox(node, false))
+		btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		var center := CenterContainer.new()
+		center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		btn.add_child(center)
+		var glyph := _node_glyph(node)
+		if glyph != "":
+			var gl := _make_label(glyph, 24, Color("#f4e9d2"))
+			center.add_child(gl)
+		else:
+			var icon_path := ""
+			match node.type:
+				"battle", "elite", "boss": icon_path = "res://assets/icons/sword.svg"
+				"rest": icon_path = "res://assets/icons/heal.svg"
+				"shop": icon_path = "res://assets/icons/energy.svg"
+				"treasure": icon_path = "res://assets/icons/shield.svg"
+			if icon_path != "":
+				var icon := TextureRect.new()
+				icon.texture = load(icon_path)
+				icon.custom_minimum_size = Vector2(30, 30)
+				icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				center.add_child(icon)
+		_ignore_mouse_deep(center)
+		if available:
+			btn.pressed.connect(_on_map_node.bind(i))
+		box.add_child(btn)
+	var hint := _make_label("Scegli il prossimo nodo del tempio.", 15, Color("#81758e"))
+	hint.position = Vector2(500, 690)
+	hint.size = Vector2(280, 22)
+	box.add_child(hint)
+
+func _on_map_node(idx: int) -> void:
+	if not _is_node_available(idx):
+		return
+	current_node_idx = idx
+	var node: Dictionary = map_nodes[idx]
+	current_node_type = node.type
+	match node.type:
+		"battle", "elite", "boss":
+			_enter_node_battle(node)
+		"rest":
+			player_hp = mini(player_max_hp, player_hp + int(ceil(player_max_hp * 0.3)))
+			_finish_node()
+		"treasure":
+			player_max_hp += 10
+			player_hp += 10
+			_finish_node()
+		"event":
+			_resolve_event()
+		"shop":
+			_show_shop()
+
+func _finish_node() -> void:
+	map_nodes[current_node_idx].done = true
+	current_node_idx = -1
+	current_node_type = ""
+	_save_map()
+	_show_map()
+
+func _enter_node_battle(node: Dictionary) -> void:
+	enemy_title = "GUARDIANO DEL TEMPIO · ÉLITE" if node.type == "elite" else ("GUARDIANO DEL TEMPIO · SIGNORE" if node.type == "boss" else "GUARDIANO DEL TEMPIO")
+	enemy_hp = 85 if node.type == "elite" else (90 if node.type == "boss" else 55)
+	enemy_max_hp = enemy_hp
+	enemy_block = 0
+	turn_number = 1
+	energy = 3
+	player_block = 0
+	god_passive_used = false
+	battle_finished = false
+	battle_busy = false
+	battle_ui_ready = false
 	log_lines.clear()
 	hand.clear()
 	_draw_cards(5)
-	_add_log("Il Guardiano del Tempio si erge davanti a te.")
+	_add_log("Il %s si erge davanti a te." % enemy_title.to_lower())
 	_show_battle()
+
+func _resolve_event() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var roll := rng.randi_range(0, 2)
+	var text := ""
+	match roll:
+		0:
+			player_hp = mini(player_max_hp, player_hp + 12)
+			text = "Una fonte sacra zampilla tra le colonne. Recuperi 12 vita."
+		1:
+			player_max_hp += 8
+			player_hp += 8
+			text = "Il respiro di un dio ti fortifica. +8 vita massima."
+		2:
+			player_hp = maxi(1, player_hp - 5)
+			player_max_hp += 10
+			player_hp += 5
+			text = "Un'ombra ti ferisce, ma la sua essenza resta in te. -5 vita, +10 vita massima."
+	_show_event_result(text)
+
+func _show_event_result(text: String) -> void:
+	var overlay := Control.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(dim)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(460, 0)
+	var psb := StyleBoxFlat.new()
+	psb.bg_color = Color("#241d38")
+	psb.border_color = Color("#d4af37")
+	psb.set_border_width_all(2)
+	psb.set_corner_radius_all(14)
+	psb.content_margin_left = 24
+	psb.content_margin_right = 24
+	psb.content_margin_top = 20
+	psb.content_margin_bottom = 20
+	panel.add_theme_stylebox_override("panel", psb)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 16)
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(vbox)
+	vbox.add_child(_make_label("EVENTO", 24, Color("#f0c66b")))
+	var body := _make_label(text, 18)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(body)
+	vbox.add_child(_make_button("Continua", func(): overlay.queue_free(); _finish_node(), Vector2(220, 50)))
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.add_child(panel)
+	overlay.add_child(center)
+	add_child(overlay)
+
+func _show_shop() -> void:
+	var overlay := Control.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(dim)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(480, 0)
+	var psb := StyleBoxFlat.new()
+	psb.bg_color = Color("#241d38")
+	psb.border_color = Color("#c4b07f")
+	psb.set_border_width_all(2)
+	psb.set_corner_radius_all(14)
+	psb.content_margin_left = 24
+	psb.content_margin_right = 24
+	psb.content_margin_top = 20
+	psb.content_margin_bottom = 20
+	panel.add_theme_stylebox_override("panel", psb)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	panel.add_child(vbox)
+	vbox.add_child(_make_label("NEGOZIO DEL TEMPIO", 24, Color("#f0c66b")))
+	vbox.add_child(_make_label("Oro: %d" % run_gold, 18, Color("#fcd34d")))
+	var buy_heal: Button
+	var buy_bless: Button
+	buy_heal = _make_button("Ambrosia maggiore — cura 15 vita (25 oro)", func():
+		if run_gold >= 25:
+			run_gold -= 25
+			player_hp = mini(player_max_hp, player_hp + 15)
+			buy_heal.disabled = true
+			_refresh_shop_gold(vbox)
+	, Vector2(380, 50))
+	vbox.add_child(buy_heal)
+	buy_bless = _make_button("Benedizione — +10 vita massima (40 oro)", func():
+		if run_gold >= 40:
+			run_gold -= 40
+			player_max_hp += 10
+			player_hp += 10
+			buy_bless.disabled = true
+			_refresh_shop_gold(vbox)
+	, Vector2(380, 50))
+	vbox.add_child(buy_bless)
+	vbox.add_child(_make_button("Abbandona il negozio", func(): overlay.queue_free(); _finish_node(), Vector2(220, 50)))
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.add_child(panel)
+	overlay.add_child(center)
+	add_child(overlay)
+
+func _refresh_shop_gold(vbox: VBoxContainer) -> void:
+	for child in vbox.get_children():
+		if child is Label and "Oro:" in child.text:
+			child.text = "Oro: %d" % run_gold
+
+class MapCanvas extends Control:
+	var links: Array = []
+	var points: Dictionary = {}
+	func _draw() -> void:
+		for link in links:
+			if points.has(link[0]) and points.has(link[1]):
+				draw_line(points[link[0]], points[link[1]], Color(0.85, 0.7, 0.3, 0.45), 3.0)
 
 func _deck_pool(god_name: String) -> Array:
 	var pool: Array = []
@@ -584,7 +1034,7 @@ func _build_battle_ui() -> void:
 func _update_battle_ui() -> void:
 	player_hp_label.text = "❤  %d / %d" % [player_hp, player_max_hp]
 	player_block_label.text = "Scudi: %d" % player_block
-	enemy_label.text = "GUARDIANO DEL TEMPIO\n%d / %d HP" % [enemy_hp, enemy_max_hp]
+	enemy_label.text = enemy_title + "\n%d / %d HP" % [enemy_hp, enemy_max_hp]
 	intent_label.text = "Intenzione: " + ("Attacco 8" if turn_number % 2 == 1 else "Attacco 12")
 	status_label.text = "Turno %d     Energia: %d / 3" % [turn_number, energy]
 	player_shield.visible = player_block > 0
@@ -819,15 +1269,39 @@ func _end_turn() -> void:
 
 func _abandon_run() -> void:
 	_clear_run()
+	_clear_map()
+	in_run = false
 	_show_menu()
 
 func _finish_battle(victory: bool) -> void:
 	battle_finished = true
 	_clear_run()
-	var box := _build_base("VITTORIA" if victory else "SCONFITTA")
-	box.add_child(_make_label("Il Guardiano del Tempio è stato sconfitto." if victory else "Il tempio reclama un altro eroe.", 24))
+	if not victory:
+		_clear_map()
+		in_run = false
+		var box := _build_base("SCONFITTA")
+		box.add_child(_make_label("Il tempio reclama un altro eroe.", 24))
+		box.add_child(_make_label("Divinità: " + selected_god, 20, GODS[selected_god].color))
+		var spacer := Control.new()
+		spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		box.add_child(spacer)
+		box.add_child(_make_button("Torna al menu", _show_menu, Vector2(300, 60)))
+		return
+	if in_run and current_node_type != "boss":
+		run_gold += 50 if current_node_type == "elite" else 30
+		if current_node_idx >= 0 and current_node_idx < map_nodes.size():
+			map_nodes[current_node_idx].done = true
+		current_node_idx = -1
+		current_node_type = ""
+		_save_map()
+		_show_map()
+		return
+	_clear_map()
+	in_run = false
+	var box := _build_base("VITTORIA")
+	box.add_child(_make_label("Il Guardiano del Tempio è stato sconfitto.", 24))
 	box.add_child(_make_label("Divinità: " + selected_god, 20, GODS[selected_god].color))
-	box.add_child(_make_label("Vita rimasta: " + str(maxi(0, player_hp)), 18))
+	box.add_child(_make_label("Vita rimasta: " + str(maxi(0, player_hp)) + "    Oro: " + str(run_gold), 18))
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
