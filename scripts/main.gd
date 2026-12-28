@@ -2,6 +2,7 @@ extends Control
 
 const TEX_BACKGROUND := preload("res://assets/backgrounds/tempio_dimenticato.svg")
 const TEX_ENEMY := preload("res://assets/enemies/guardiano_tempio.svg")
+const TEX_SHIELD := preload("res://assets/icons/shield.svg")
 const GOD_ART := {
 	"Zeus": preload("res://assets/characters/zeus/zeus.svg"),
 	"Poseidone": preload("res://assets/characters/poseidone/poseidone.svg"),
@@ -49,22 +50,33 @@ const GODS := {
 
 var selected_god := ""
 var player_hp := 70
+var player_max_hp := 70
 var player_block := 0
 var energy := 3
 var enemy_hp := 55
+var enemy_max_hp := 55
 var enemy_block := 0
 var turn_number := 1
 var hand: Array[Dictionary] = []
 var log_lines: Array[String] = []
 var god_passive_used := false
 var battle_finished := false
+var battle_busy := false
+var battle_ui_ready := false
 var root: VBoxContainer
-var header_label: Label
 var status_label: Label
 var enemy_label: Label
+var intent_label: Label
+var player_hp_label: Label
+var player_block_label: Label
 var hand_container: HBoxContainer
 var log_label: RichTextLabel
 var end_turn_button: Button
+var player_art_wrap: Control
+var enemy_art_wrap: Control
+var player_mover: Control
+var enemy_mover: Control
+var player_shield: TextureRect
 
 const CARD_POOL := [
 	{"name": "Colpo divino", "cost": 1, "kind": "attack", "value": 8, "description": "Infligge 8 danni."},
@@ -119,6 +131,49 @@ func _build_base(title_text: String) -> VBoxContainer:
 	root.add_child(title)
 	return root
 
+func _make_art(texture: Texture2D, size: Vector2) -> Array:
+	var wrap := Control.new()
+	wrap.custom_minimum_size = size
+	wrap.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var mover := Control.new()
+	mover.size = size
+	var rect := TextureRect.new()
+	rect.texture = texture
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mover.add_child(rect)
+	wrap.add_child(mover)
+	return [wrap, mover]
+
+func _start_idle(wrap: Control) -> void:
+	wrap.pivot_offset = wrap.custom_minimum_size * 0.5
+	var tw := wrap.create_tween().set_loops()
+	tw.tween_property(wrap, "scale", Vector2(1.03, 1.03), 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(wrap, "scale", Vector2.ONE, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _lunge(mover: Control, offset: float) -> void:
+	var tw := mover.create_tween()
+	tw.tween_property(mover, "position:x", offset, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mover, "position:x", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+func _flash(node: CanvasItem, color := Color(1.8, 1.8, 1.8)) -> void:
+	node.modulate = color
+	var tw := node.create_tween()
+	tw.tween_property(node, "modulate", Color.WHITE, 0.3)
+
+func _shake(node: Control) -> void:
+	var tw := node.create_tween()
+	for i in range(4):
+		tw.tween_property(node, "position:x", 9.0 if i % 2 == 0 else -9.0, 0.04)
+	tw.tween_property(node, "position:x", 0.0, 0.04)
+
+func _fade_out(node: CanvasItem) -> void:
+	var tw := node.create_tween()
+	tw.tween_property(node, "modulate:a", 0.0, 0.45)
+	await tw.finished
+
 func _show_god_selection() -> void:
 	var box := _build_base("M Y T H O S")
 	box.add_child(_make_label("Scegli la divinità che guiderà il tuo destino.", 22))
@@ -160,12 +215,16 @@ func _show_god_selection() -> void:
 func _start_battle(god_name: String) -> void:
 	selected_god = god_name
 	player_hp = int(GODS[god_name].hp)
+	player_max_hp = player_hp
 	player_block = 0
 	energy = 3
 	enemy_hp = 55
+	enemy_max_hp = 55
 	enemy_block = 0
 	turn_number = 1
 	battle_finished = false
+	battle_busy = false
+	battle_ui_ready = false
 	log_lines.clear()
 	hand.clear()
 	_draw_cards(5)
@@ -182,55 +241,70 @@ func _add_log(message: String) -> void:
 		log_lines.pop_back()
 
 func _show_battle() -> void:
+	if battle_ui_ready:
+		_update_battle_ui()
+		return
+	_build_battle_ui()
+	battle_ui_ready = true
+	_start_idle(player_art_wrap)
+	_start_idle(enemy_art_wrap)
+	_update_battle_ui()
+
+func _build_battle_ui() -> void:
 	var box := _build_base("IL TEMPIO DIMENTICATO")
 	var god_color: Color = GODS[selected_god].color
 	box.add_child(_make_label(selected_god + "  •  " + GODS[selected_god].subtitle, 19, god_color))
 	var arena := HBoxContainer.new()
 	arena.alignment = BoxContainer.ALIGNMENT_CENTER
-	arena.add_theme_constant_override("separation", 90)
+	arena.add_theme_constant_override("separation", 140)
 	box.add_child(arena)
 	var player_panel := VBoxContainer.new()
-	player_panel.custom_minimum_size = Vector2(300, 190)
+	player_panel.custom_minimum_size = Vector2(320, 300)
+	player_panel.alignment = BoxContainer.ALIGNMENT_END
 	player_panel.add_child(_make_label("EROE", 17, god_color))
-	var player_art := TextureRect.new()
-	player_art.texture = GOD_ART_FULL[selected_god]
-	player_art.custom_minimum_size = Vector2(120, 180)
-	player_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	player_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	player_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	player_panel.add_child(player_art)
-	player_panel.add_child(_make_label("❤  " + str(player_hp) + " / 70", 28))
-	player_panel.add_child(_make_label("Scudi: " + str(player_block), 17, Color("#82b9dc")))
+	var player_art := _make_art(GOD_ART_FULL[selected_god], Vector2(140, 210))
+	player_art_wrap = player_art[0]
+	player_mover = player_art[1]
+	player_shield = TextureRect.new()
+	player_shield.texture = TEX_SHIELD
+	player_shield.position = Vector2(100, 110)
+	player_shield.size = Vector2(40, 40)
+	player_shield.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	player_shield.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	player_shield.visible = false
+	player_art_wrap.add_child(player_shield)
+	player_panel.add_child(player_art_wrap)
+	player_hp_label = _make_label("", 28)
+	player_panel.add_child(player_hp_label)
+	player_block_label = _make_label("", 17, Color("#82b9dc"))
+	player_panel.add_child(player_block_label)
 	arena.add_child(player_panel)
 	var enemy_panel := VBoxContainer.new()
-	enemy_panel.custom_minimum_size = Vector2(300, 190)
+	enemy_panel.custom_minimum_size = Vector2(320, 300)
+	enemy_panel.alignment = BoxContainer.ALIGNMENT_BEGIN
 	enemy_panel.add_child(_make_label("BOSS", 17, Color("#df7771")))
-	var enemy_art := TextureRect.new()
-	enemy_art.texture = TEX_ENEMY
-	enemy_art.custom_minimum_size = Vector2(140, 140)
-	enemy_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	enemy_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	enemy_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	enemy_panel.add_child(enemy_art)
-	enemy_label = _make_label("GUARDIANO DEL TEMPIO\n" + str(enemy_hp) + " / 55 HP", 25)
+	var enemy_art := _make_art(TEX_ENEMY, Vector2(180, 220))
+	enemy_art_wrap = enemy_art[0]
+	enemy_mover = enemy_art[1]
+	enemy_panel.add_child(enemy_art_wrap)
+	enemy_label = _make_label("", 25)
 	enemy_panel.add_child(enemy_label)
-	enemy_panel.add_child(_make_label("Intenzione: " + ("Attacco 8" if turn_number % 2 == 1 else "Attacco 12"), 16, Color("#e5a18b")))
+	intent_label = _make_label("", 16, Color("#e5a18b"))
+	enemy_panel.add_child(intent_label)
 	arena.add_child(enemy_panel)
-	status_label = _make_label("Turno %d     Energia: %d / 3" % [turn_number, energy], 21, Color("#f0c66b"))
+	status_label = _make_label("", 21, Color("#f0c66b"))
 	box.add_child(status_label)
 	box.add_child(_make_label("LA TUA MANO", 16, Color("#b9adc9")))
 	hand_container = HBoxContainer.new()
 	hand_container.alignment = BoxContainer.ALIGNMENT_CENTER
 	hand_container.add_theme_constant_override("separation", 10)
 	box.add_child(hand_container)
-	_render_hand()
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
 	log_label = RichTextLabel.new()
 	log_label.custom_minimum_size = Vector2(0, 92)
 	log_label.bbcode_enabled = true
-	log_label.text = "\n".join(log_lines)
 	box.add_child(log_label)
 	var actions := HBoxContainer.new()
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -238,6 +312,16 @@ func _show_battle() -> void:
 	end_turn_button = _make_button("Termina turno", _end_turn, Vector2(220, 54))
 	actions.add_child(end_turn_button)
 	actions.add_child(_make_button("Abbandona", _show_god_selection, Vector2(180, 54)))
+
+func _update_battle_ui() -> void:
+	player_hp_label.text = "❤  %d / %d" % [player_hp, player_max_hp]
+	player_block_label.text = "Scudi: %d" % player_block
+	enemy_label.text = "GUARDIANO DEL TEMPIO\n%d / %d HP" % [enemy_hp, enemy_max_hp]
+	intent_label.text = "Intenzione: " + ("Attacco 8" if turn_number % 2 == 1 else "Attacco 12")
+	status_label.text = "Turno %d     Energia: %d / 3" % [turn_number, energy]
+	log_label.text = "\n".join(log_lines)
+	player_shield.visible = player_block > 0
+	_render_hand()
 
 func _render_hand() -> void:
 	for child in hand_container.get_children():
@@ -248,7 +332,7 @@ func _render_hand() -> void:
 		card_button.custom_minimum_size = Vector2(175, 150)
 		card_button.text = "%s\n\n%s\n\nCosto: %d" % [card.name, card.description, card.cost]
 		card_button.add_theme_font_size_override("font_size", 15)
-		card_button.disabled = battle_finished or energy < int(card.cost)
+		card_button.disabled = battle_finished or battle_busy or energy < int(card.cost)
 		card_button.pressed.connect(_play_card.bind(index))
 		var kind_icon := TextureRect.new()
 		kind_icon.texture = CARD_KIND_ICONS.get(card.kind)
@@ -260,7 +344,7 @@ func _render_hand() -> void:
 		hand_container.add_child(card_button)
 
 func _play_card(index: int) -> void:
-	if battle_finished or index < 0 or index >= hand.size():
+	if battle_finished or battle_busy or index < 0 or index >= hand.size():
 		return
 	var card: Dictionary = hand[index]
 	if energy < int(card.cost):
@@ -286,27 +370,50 @@ func _play_card(index: int) -> void:
 			player_block += value
 			_add_log("%s: ottieni %d scudi." % [card.name, value])
 		"heal":
-			player_hp = mini(70, player_hp + value)
+			player_hp = mini(player_max_hp, player_hp + value)
 			_add_log("L'Ambrosia ti restituisce %d vita." % value)
 	if selected_god == "Ade" and not god_passive_used:
-		player_hp = mini(70, player_hp + 1)
+		player_hp = mini(player_max_hp, player_hp + 1)
 		god_passive_used = true
 	hand.remove_at(index)
+	if card.kind == "attack":
+		battle_busy = true
+		_lunge(player_mover, 80.0)
+		await get_tree().create_timer(0.12).timeout
+		_flash(enemy_art_wrap)
+		await get_tree().create_timer(0.18).timeout
+		battle_busy = false
+	elif card.kind == "heal":
+		_flash(player_art_wrap, Color(0.55, 1.0, 0.6))
+	elif card.kind == "block":
+		_flash(player_art_wrap, Color(0.6, 0.8, 1.4))
 	if enemy_hp <= 0:
+		battle_busy = true
+		await _fade_out(enemy_art_wrap)
+		battle_busy = false
 		_finish_battle(true)
 	else:
-		_show_battle()
+		_update_battle_ui()
 
 func _end_turn() -> void:
-	if battle_finished:
+	if battle_finished or battle_busy:
 		return
+	battle_busy = true
 	var incoming := 8 if turn_number % 2 == 1 else 12
 	var absorbed := mini(player_block, incoming)
-	player_block -= absorbed
 	var actual_damage := incoming - absorbed
-	player_hp -= actual_damage
 	_add_log("Il Guardiano attacca: %d danni subiti." % actual_damage)
+	_lunge(enemy_mover, -80.0)
+	await get_tree().create_timer(0.12).timeout
+	if actual_damage > 0:
+		_shake(player_mover)
+		_flash(player_art_wrap, Color(1.8, 0.5, 0.5))
+		await get_tree().create_timer(0.18).timeout
+	player_block -= absorbed
+	player_hp -= actual_damage
 	if player_hp <= 0:
+		await _fade_out(player_art_wrap)
+		battle_busy = false
 		_finish_battle(false)
 		return
 	turn_number += 1
@@ -314,7 +421,8 @@ func _end_turn() -> void:
 	god_passive_used = false
 	hand.clear()
 	_draw_cards(5)
-	_show_battle()
+	battle_busy = false
+	_update_battle_ui()
 
 func _finish_battle(victory: bool) -> void:
 	battle_finished = true
