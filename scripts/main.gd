@@ -94,7 +94,8 @@ var enemy_title := "GUARDIANO DEL TEMPIO"
 var map_scroll: ScrollContainer = null
 var root: VBoxContainer
 var status_label: Label
-var pile_label: Label
+var pile_draw_button: Button = null
+var pile_discard_button: Button = null
 var enemy_label: Label
 var intent_label: Label
 var player_hp_bar: Dictionary = {}
@@ -1126,10 +1127,16 @@ func _build_battle_ui() -> void:
 	status_label.position = Vector2(490, 36)
 	status_label.size = Vector2(300, 28)
 	box.add_child(status_label)
-	pile_label = _make_label("", 14, Color("#b9adc9"))
-	pile_label.position = Vector2(490, 64)
-	pile_label.size = Vector2(300, 22)
-	box.add_child(pile_label)
+	var pile_bar := HBoxContainer.new()
+	pile_bar.position = Vector2(490, 60)
+	pile_bar.add_theme_constant_override("separation", 10)
+	box.add_child(pile_bar)
+	pile_draw_button = _make_button("", func(): _show_pile_viewer("MAZZO", draw_pile), Vector2(130, 34))
+	pile_discard_button = _make_button("", func(): _show_pile_viewer("CIMITERIO", discard_pile), Vector2(150, 34))
+	pile_draw_button.add_theme_font_size_override("font_size", 14)
+	pile_discard_button.add_theme_font_size_override("font_size", 14)
+	pile_bar.add_child(pile_draw_button)
+	pile_bar.add_child(pile_discard_button)
 	var player_hp := _make_hp_bar(310)
 	player_hp_bar = player_hp
 	player_hp.wrap.position = Vector2(30, 178)
@@ -1259,12 +1266,61 @@ func _update_battle_ui() -> void:
 	enemy_label.text = enemy_title
 	intent_label.text = "Intenzione: " + ("Attacco 8" if turn_number % 2 == 1 else "Attacco 12")
 	status_label.text = "Turno %d     Energia: %d / 3" % [turn_number, energy]
-	pile_label.text = "Mazzo: %d    Cimitero: %d" % [draw_pile.size(), discard_pile.size()]
+	if pile_draw_button != null:
+		pile_draw_button.text = "Mazzo (%d)" % draw_pile.size()
+		pile_discard_button.text = "Cimitero (%d)" % discard_pile.size()
 	if player_counter_badge != null:
 		player_counter_badge.visible = not player_buffs.is_empty()
 		player_counter_label.text = str(player_buffs.get("counterattack", 0))
 	_render_hand()
 	_save_run()
+
+func _show_pile_viewer(title_text: String, cards: Array) -> void:
+	if battle_box == null:
+		return
+	var overlay := Control.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.z_index = 30
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.65)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(dim)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(980, 0)
+	var psb := StyleBoxFlat.new()
+	psb.bg_color = Color("#241d38")
+	psb.border_color = Color("#c4b07f")
+	psb.set_border_width_all(2)
+	psb.set_corner_radius_all(14)
+	psb.content_margin_left = 20
+	psb.content_margin_right = 20
+	psb.content_margin_top = 16
+	psb.content_margin_bottom = 16
+	panel.add_theme_stylebox_override("panel", psb)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	panel.add_child(vbox)
+	vbox.add_child(_make_label(title_text, 24, Color("#f0c66b")))
+	if cards.is_empty():
+		vbox.add_child(_make_label("Nessuna carta.", 17, Color("#b9adc9")))
+	else:
+		var scroll := ScrollContainer.new()
+		scroll.custom_minimum_size = Vector2(0, 260)
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		vbox.add_child(scroll)
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 10)
+		for card in cards:
+			row.add_child(_make_static_card(card))
+		scroll.add_child(row)
+	vbox.add_child(_make_button("Chiudi", func(): overlay.queue_free(), Vector2(200, 46)))
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.add_child(panel)
+	overlay.add_child(center)
+	battle_box.add_child(overlay)
 
 func _themed_card_stylebox(theme: Dictionary, state: String) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
