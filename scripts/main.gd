@@ -654,17 +654,19 @@ func _is_node_available(idx: int) -> bool:
 			return true
 	return false
 
+const MAP_CONTENT_W := 1600.0
+const MAP_CONTENT_H := 1400.0
+
 func _node_positions() -> Dictionary:
 	var positions := {}
-	var rows := 13
 	var counts := {}
 	for node in map_nodes:
 		counts[node.row] = counts.get(node.row, 0) + 1
 	for i in range(map_nodes.size()):
 		var node: Dictionary = map_nodes[i]
 		var count: int = counts[node.row]
-		var x: float = 640.0 + (node.col - (count - 1) * 0.5) * 190.0
-		var y: float = 648.0 - node.row * 44.0
+		var x: float = MAP_CONTENT_W * 0.5 + (node.col - (count - 1) * 0.5) * 260.0
+		var y: float = 60.0 + (12 - node.row) * 103.0
 		positions[i] = Vector2(x, y)
 	return positions
 
@@ -719,14 +721,21 @@ func _show_map() -> void:
 	stats.size = Vector2(420, 26)
 	box.add_child(stats)
 	var positions := _node_positions()
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(0, 80)
+	scroll.size = Vector2(1280, 600)
+	box.add_child(scroll)
+	var content := Control.new()
+	content.custom_minimum_size = Vector2(MAP_CONTENT_W, MAP_CONTENT_H)
+	scroll.add_child(content)
 	var canvas := MapCanvas.new()
-	canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	canvas.size = Vector2(MAP_CONTENT_W, MAP_CONTENT_H)
 	for i in range(map_nodes.size()):
 		var node: Dictionary = map_nodes[i]
 		for link in node.links:
 			canvas.links.append([i, link])
 	canvas.points = positions
-	box.add_child(canvas)
+	content.add_child(canvas)
 	for i in range(map_nodes.size()):
 		var node: Dictionary = map_nodes[i]
 		var pos: Vector2 = positions[i]
@@ -766,10 +775,12 @@ func _show_map() -> void:
 		_ignore_mouse_deep(center)
 		if available:
 			btn.pressed.connect(_on_map_node.bind(i))
-		box.add_child(btn)
-	var hint := _make_label("Scegli il prossimo nodo del tempio.", 15, Color("#81758e"))
-	hint.position = Vector2(500, 690)
-	hint.size = Vector2(280, 22)
+		content.add_child(btn)
+	scroll.set_deferred("scroll_vertical", MAP_CONTENT_H)
+	scroll.set_deferred("scroll_horizontal", (MAP_CONTENT_W - 1280.0) * 0.5)
+	var hint := _make_label("Scorri con la rotellina: la partenza è in basso, il boss in cima.", 15, Color("#81758e"))
+	hint.position = Vector2(430, 690)
+	hint.size = Vector2(420, 22)
 	box.add_child(hint)
 
 func _on_map_node(idx: int) -> void:
