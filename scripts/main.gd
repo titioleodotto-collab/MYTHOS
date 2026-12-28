@@ -2,6 +2,7 @@ extends Control
 
 const FONT_CINZEL := preload("res://assets/fonts/Cinzel.ttf")
 const SAVE_PATH := "user://mythos_save.cfg"
+const TEX_MENU_BG := preload("res://assets/backgrounds/menu.svg")
 const TEX_BACKGROUND := preload("res://assets/backgrounds/tempio_dimenticato.svg")
 const TEX_ENEMY := preload("res://assets/enemies/guardiano_tempio.svg")
 const TEX_SHIELD := preload("res://assets/icons/shield.svg")
@@ -136,13 +137,34 @@ func _make_button(text_value: String, callback: Callable, min_size := Vector2(21
 	button.custom_minimum_size = min_size
 	button.add_theme_font_override("font", FONT_CINZEL)
 	button.add_theme_font_size_override("font_size", 19)
+	button.add_theme_stylebox_override("normal", _menu_button_stylebox(false))
+	button.add_theme_stylebox_override("hover", _menu_button_stylebox(true))
+	button.add_theme_stylebox_override("pressed", _menu_button_stylebox(true, true))
+	button.add_theme_stylebox_override("disabled", _menu_button_stylebox(false, false, true))
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	button.pressed.connect(callback)
 	return button
 
-func _build_base(title_text: String, title_size := 42, margin := 28) -> VBoxContainer:
+func _menu_button_stylebox(hover := false, pressed := false, disabled := false) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	if disabled:
+		sb.bg_color = Color("#232030")
+		sb.border_color = Color("#4a4458")
+	else:
+		sb.bg_color = Color("#3a3250") if (hover or pressed) else Color("#2a2438")
+		sb.border_color = Color("#f0c66b") if (hover or pressed) else Color("#d4af37")
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 10
+	return sb
+
+func _build_base(title_text: String, title_size := 42, margin := 28, bg_texture := TEX_BACKGROUND) -> VBoxContainer:
 	_clear_screen()
 	var bg := TextureRect.new()
-	bg.texture = TEX_BACKGROUND
+	bg.texture = bg_texture
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -157,8 +179,9 @@ func _build_base(title_text: String, title_size := 42, margin := 28) -> VBoxCont
 	root = VBoxContainer.new()
 	root.add_theme_constant_override("separation", 18)
 	margin_box.add_child(root)
-	var title := _make_label(title_text, title_size, Color("#f0c66b"))
-	root.add_child(title)
+	if title_text != "":
+		var title := _make_label(title_text, title_size, Color("#f0c66b"))
+		root.add_child(title)
 	return root
 
 func _make_art(texture: Texture2D, size: Vector2) -> Array:
@@ -179,8 +202,16 @@ func _make_art(texture: Texture2D, size: Vector2) -> Array:
 	return [wrap, mover]
 
 func _show_menu() -> void:
-	var box := _build_base("M Y T H O S")
-	box.add_child(_make_label("Un viaggio tra gli dei e i mostri dell'antica Grecia.", 20))
+	var box := _build_base("M Y T H O S", 52, 28, TEX_MENU_BG)
+	box.add_child(_make_label("Un viaggio tra gli dei e i mostri dell'antica Grecia.", 20, Color("#cbb9e8")))
+	var ornament := TextureRect.new()
+	ornament.texture = TEX_MEANDER
+	ornament.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ornament.stretch_mode = TextureRect.STRETCH_TILE
+	ornament.custom_minimum_size = Vector2(320, 12)
+	ornament.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ornament.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(ornament)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
@@ -188,12 +219,12 @@ func _show_menu() -> void:
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", 14)
 	box.add_child(col)
-	col.add_child(_make_button("Inizia partita", _show_god_selection, Vector2(320, 60)))
-	var continue_button := _make_button("Continua partita", _continue_run, Vector2(320, 60))
+	col.add_child(_make_button("Inizia partita", _show_god_selection, Vector2(340, 62)))
+	var continue_button := _make_button("Continua partita", _continue_run, Vector2(340, 62))
 	continue_button.disabled = not has_run_save
 	col.add_child(continue_button)
-	col.add_child(_make_button("Elenco carte", _show_card_list, Vector2(320, 60)))
-	col.add_child(_make_button("Abbandona gioco", func(): get_tree().quit(), Vector2(320, 60)))
+	col.add_child(_make_button("Elenco carte", _show_card_list, Vector2(340, 62)))
+	col.add_child(_make_button("Abbandona gioco", func(): get_tree().quit(), Vector2(340, 62)))
 	var bottom := Control.new()
 	bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(bottom)
@@ -290,43 +321,125 @@ func _show_card_list() -> void:
 	box.add_child(_make_button("Indietro", _show_menu, Vector2(240, 54)))
 
 func _show_god_selection() -> void:
-	var box := _build_base("M Y T H O S")
-	box.add_child(_make_label("Scegli la divinità che guiderà il tuo destino.", 22))
-	box.add_child(_make_label("La scelta resterà con te per tutta la partita.", 16, Color("#b9adc9")))
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(spacer)
+	var box := _build_base("SCEGLI LA TUA DIVINITÀ", 40)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 22)
+	row.add_theme_constant_override("separation", 24)
 	box.add_child(row)
 	for god_name in GODS.keys():
 		var data: Dictionary = GODS[god_name]
 		var panel := PanelContainer.new()
-		panel.custom_minimum_size = Vector2(300, 240)
+		panel.custom_minimum_size = Vector2(250, 320)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color("#241d38")
+		sb.border_color = data.color
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(14)
+		panel.add_theme_stylebox_override("panel", sb)
 		var content := VBoxContainer.new()
 		content.alignment = BoxContainer.ALIGNMENT_CENTER
 		content.add_theme_constant_override("separation", 12)
 		panel.add_child(content)
 		var portrait := TextureRect.new()
 		portrait.texture = GOD_ART[god_name]
-		portrait.custom_minimum_size = Vector2(130, 130)
+		portrait.custom_minimum_size = Vector2(120, 120)
 		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(portrait)
-		var name_label := _make_label(god_name, 30, data.color)
-		content.add_child(name_label)
-		content.add_child(_make_label(data.subtitle, 17))
-		content.add_child(_make_label(data.passive, 14))
-		var choose := _make_button("Scegli " + god_name, _start_battle.bind(god_name), Vector2(230, 54))
-		content.add_child(choose)
+		content.add_child(_make_label(god_name, 30, data.color))
+		content.add_child(_make_label(data.subtitle, 15, Color("#b9adc9")))
+		content.add_child(_make_button("Vedi scheda", _show_god_detail.bind(god_name), Vector2(170, 48)))
 		row.add_child(panel)
-	var bottom := Control.new()
-	bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(bottom)
-	box.add_child(_make_label("UN VIAGGIO TRA GLI DEI E I MOSTRI DELL'ANTICA GRECIA", 13, Color("#81758e")))
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(spacer)
 	box.add_child(_make_button("Indietro", _show_menu, Vector2(240, 50)))
+
+func _show_god_detail(god_name: String) -> void:
+	var data: Dictionary = GODS[god_name]
+	var box := _build_base("", 42)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 44)
+	box.add_child(row)
+	var sprite_panel := PanelContainer.new()
+	sprite_panel.custom_minimum_size = Vector2(400, 540)
+	var sprite_sb := StyleBoxFlat.new()
+	sprite_sb.bg_color = Color("#171330")
+	sprite_sb.border_color = data.color
+	sprite_sb.set_border_width_all(3)
+	sprite_sb.set_corner_radius_all(16)
+	sprite_panel.add_theme_stylebox_override("panel", sprite_sb)
+	var sprite_margin := MarginContainer.new()
+	sprite_margin.add_theme_constant_override("margin_left", 24)
+	sprite_margin.add_theme_constant_override("margin_right", 24)
+	sprite_margin.add_theme_constant_override("margin_top", 24)
+	sprite_margin.add_theme_constant_override("margin_bottom", 24)
+	sprite_panel.add_child(sprite_margin)
+	var sprite := TextureRect.new()
+	sprite.texture = GOD_ART_FULL[god_name]
+	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sprite_margin.add_child(sprite)
+	row.add_child(sprite_panel)
+	var info := VBoxContainer.new()
+	info.custom_minimum_size = Vector2(460, 0)
+	info.add_theme_constant_override("separation", 12)
+	row.add_child(info)
+	info.add_child(_make_label(god_name, 46, data.color))
+	info.add_child(_make_label(data.subtitle, 20, Color("#cbb9e8")))
+	var passive_panel := PanelContainer.new()
+	var passive_sb := StyleBoxFlat.new()
+	passive_sb.bg_color = Color("#241d38")
+	passive_sb.border_color = data.color
+	passive_sb.set_border_width_all(1)
+	passive_sb.set_corner_radius_all(10)
+	passive_sb.content_margin_left = 14
+	passive_sb.content_margin_right = 14
+	passive_sb.content_margin_top = 10
+	passive_sb.content_margin_bottom = 10
+	passive_panel.add_theme_stylebox_override("panel", passive_sb)
+	var passive_label := _make_label("Passiva: " + data.passive, 16, Color("#f4e9d2"))
+	passive_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	passive_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	passive_panel.add_child(passive_label)
+	info.add_child(passive_panel)
+	var stats := HBoxContainer.new()
+	stats.add_theme_constant_override("separation", 20)
+	stats.add_child(_make_label("Vita: %d" % int(data.hp), 18, Color("#f87171")))
+	stats.add_child(_make_label("Energia: 3", 18, Color("#fcd34d")))
+	info.add_child(stats)
+	info.add_child(_make_label("Mazzo iniziale (5 carte estratte dal pool):", 18, Color("#f0c66b")))
+	var deck_box := VBoxContainer.new()
+	deck_box.add_theme_constant_override("separation", 6)
+	info.add_child(deck_box)
+	for card in CARD_POOL:
+		var theme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
+		var card_row := HBoxContainer.new()
+		card_row.add_theme_constant_override("separation", 10)
+		var kind_icon := TextureRect.new()
+		kind_icon.texture = CARD_KIND_ICONS.get(card.kind)
+		kind_icon.custom_minimum_size = Vector2(26, 26)
+		kind_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		kind_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		kind_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_row.add_child(kind_icon)
+		var name_label := _make_label(card.name, 16, Color("#f4e9d2"))
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		card_row.add_child(name_label)
+		card_row.add_child(_make_label("Costo %d" % int(card.cost), 15, Color("#fcd34d")))
+		var kind_label := _make_label(theme.label, 12, theme.badge_text)
+		kind_label.custom_minimum_size = Vector2(90, 0)
+		card_row.add_child(kind_label)
+		deck_box.add_child(card_row)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 16)
+	info.add_child(buttons)
+	buttons.add_child(_make_button("Inizia battaglia", _start_battle.bind(god_name), Vector2(280, 58)))
+	buttons.add_child(_make_button("Indietro", _show_god_selection, Vector2(200, 54)))
 
 func _start_battle(god_name: String) -> void:
 	selected_god = god_name
