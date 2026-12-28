@@ -402,7 +402,7 @@ func _show_god_selection() -> void:
 	for god_name in GODS.keys():
 		var data: Dictionary = GODS[god_name]
 		var panel := PanelContainer.new()
-		panel.custom_minimum_size = Vector2(250, 320)
+		panel.custom_minimum_size = Vector2(260, 360)
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color("#241d38")
 		sb.border_color = data.color
@@ -421,7 +421,13 @@ func _show_god_selection() -> void:
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(portrait)
 		content.add_child(_make_label(god_name, 30, data.color))
-		content.add_child(_make_label(data.subtitle, 15, Color("#b9adc9")))
+		var subtitle_text: String = data.subtitle
+		if subtitle_text.length() > 34:
+			subtitle_text = subtitle_text.substr(0, 33) + "…"
+		var subtitle_label := _make_label(subtitle_text, 15, Color("#b9adc9"))
+		subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		content.add_child(subtitle_label)
 		content.add_child(_make_button("Vedi scheda", _show_god_detail.bind(god_name), Vector2(170, 48)))
 		row.add_child(panel)
 	var spacer := Control.new()
