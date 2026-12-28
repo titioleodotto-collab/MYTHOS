@@ -231,26 +231,19 @@ func _show_menu() -> void:
 	box.add_child(_make_label("Carte scoperte", 20, Color("#f0c66b")))
 	var card_scroll := ScrollContainer.new()
 	card_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	card_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	card_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	card_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	card_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	box.add_child(card_scroll)
-	var card_margin := MarginContainer.new()
-	card_margin.add_theme_constant_override("margin_top", 8)
-	card_margin.add_theme_constant_override("margin_bottom", 4)
-	card_scroll.add_child(card_margin)
-	var card_row := HBoxContainer.new()
-	card_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	card_row.add_theme_constant_override("separation", 12)
-	card_margin.add_child(card_row)
+	var card_list := VBoxContainer.new()
+	card_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card_list.add_theme_constant_override("separation", 4)
+	card_scroll.add_child(card_list)
 	if discovered_cards.is_empty():
-		var empty_label := _make_label("Nessuna carta scoperta — giocane una partita.", 16, Color("#b9adc9"))
-		empty_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		empty_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card_row.add_child(empty_label)
+		card_list.add_child(_make_label("Nessuna carta scoperta — giocane una partita.", 16, Color("#b9adc9")))
 	else:
 		for card in CARD_POOL:
 			if discovered_cards.has(card.id):
-				card_row.add_child(_make_static_card(card))
+				_add_card_row(card_list, card)
 	box.add_child(_make_label("Le carte si scoprono giocando.", 14, Color("#81758e")))
 
 func _save_progress() -> void:
@@ -392,7 +385,7 @@ func _show_god_detail(god_name: String) -> void:
 	row.add_theme_constant_override("separation", 44)
 	center.add_child(row)
 	var sprite_panel := PanelContainer.new()
-	sprite_panel.custom_minimum_size = Vector2(400, 540)
+	sprite_panel.custom_minimum_size = Vector2(360, 380)
 	var sprite_sb := StyleBoxFlat.new()
 	sprite_sb.bg_color = Color("#171330")
 	sprite_sb.border_color = data.color
@@ -400,14 +393,14 @@ func _show_god_detail(god_name: String) -> void:
 	sprite_sb.set_corner_radius_all(16)
 	sprite_panel.add_theme_stylebox_override("panel", sprite_sb)
 	var sprite_margin := MarginContainer.new()
-	sprite_margin.add_theme_constant_override("margin_left", 24)
-	sprite_margin.add_theme_constant_override("margin_right", 24)
-	sprite_margin.add_theme_constant_override("margin_top", 24)
-	sprite_margin.add_theme_constant_override("margin_bottom", 24)
+	sprite_margin.add_theme_constant_override("margin_left", 16)
+	sprite_margin.add_theme_constant_override("margin_right", 16)
+	sprite_margin.add_theme_constant_override("margin_top", 16)
+	sprite_margin.add_theme_constant_override("margin_bottom", 16)
 	sprite_panel.add_child(sprite_margin)
 	var sprite := TextureRect.new()
 	sprite.texture = GOD_ART_FULL[god_name]
-	sprite.custom_minimum_size = Vector2(0, 460)
+	sprite.custom_minimum_size = Vector2(0, 340)
 	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
