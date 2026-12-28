@@ -117,7 +117,7 @@ const CARD_POOL := [
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
-	{"id": "egida_atena", "name": "Egida di Atena", "cost": 1, "kind": "block", "value": 9, "counter": 3, "description": "Ottieni 9 scudi e 3 contro-attacco.", "gods": ["Atena"]},
+	{"id": "egida_atena", "name": "Egida di Atena", "cost": 1, "kind": "block", "value": 9, "counter": 3, "description": "Ottieni 9 scudi e 3 contro-attacco solo per questo turno.", "gods": ["Atena"]},
 	{"id": "ambrosia", "name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
 ]
 
@@ -1071,7 +1071,7 @@ func _build_battle_ui() -> void:
 	player_counter_badge = PanelContainer.new()
 	player_counter_badge.position = Vector2(196, 146)
 	player_counter_badge.custom_minimum_size = Vector2(72, 30)
-	player_counter_badge.add_theme_stylebox_override("panel", _panel_stylebox(Color("#2a1420"), Color("#ff6b5e"), 1, 8, Vector4(6, 2, 6, 2)))
+	player_counter_badge.add_theme_stylebox_override("panel", _panel_stylebox(Color("#142a1e"), Color("#4fae62"), 1, 8, Vector4(6, 2, 6, 2)))
 	var counter_row := HBoxContainer.new()
 	counter_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	counter_row.add_theme_constant_override("separation", 4)
@@ -1082,7 +1082,7 @@ func _build_battle_ui() -> void:
 	counter_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	counter_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	counter_row.add_child(counter_icon)
-	player_counter_label = _make_label("0", 15, Color("#ff6b5e"))
+	player_counter_label = _make_label("0", 15, Color("#7ee2a0"))
 	counter_row.add_child(player_counter_label)
 	player_counter_badge.add_child(counter_row)
 	player_counter_badge.visible = false
@@ -1447,6 +1447,7 @@ func _end_turn() -> void:
 			battle_busy = false
 			_finish_battle(true)
 			return
+		player_counter = 0
 	turn_number += 1
 	energy = 3
 	god_passive_used = false
