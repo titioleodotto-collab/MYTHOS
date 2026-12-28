@@ -669,15 +669,24 @@ func _row_indices(row: int) -> Array:
 			result.append(i)
 	return result
 
+func _current_node_idx() -> int:
+	var best := -1
+	var best_row := -1
+	for i in range(map_nodes.size()):
+		if map_nodes[i].done and map_nodes[i].row > best_row:
+			best_row = map_nodes[i].row
+			best = i
+	return best
+
 func _is_node_available(idx: int) -> bool:
 	var node: Dictionary = map_nodes[idx]
 	if node.done:
 		return false
-	for i in range(map_nodes.size()):
-		var other: Dictionary = map_nodes[i]
-		if other.row == node.row - 1 and other.done and other.links.has(idx):
-			return true
-	return false
+	var cur := _current_node_idx()
+	if cur < 0:
+		return false
+	var current: Dictionary = map_nodes[cur]
+	return node.row == current.row + 1 and current.links.has(idx)
 
 const MAP_CONTENT_W := 1600.0
 const MAP_CONTENT_H := 1400.0
