@@ -138,6 +138,7 @@ func _build_base(title_text: String, title_size := 42, margin := 28) -> VBoxCont
 func _make_art(texture: Texture2D, size: Vector2) -> Array:
 	var wrap := Control.new()
 	wrap.custom_minimum_size = size
+	wrap.size = size
 	wrap.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var mover := Control.new()
 	mover.size = size
@@ -226,72 +227,83 @@ func _show_battle() -> void:
 	_update_battle_ui()
 
 func _build_battle_ui() -> void:
-	var box := _build_base("IL TEMPIO DIMENTICATO", 24, 20)
-	box.add_theme_constant_override("separation", 7)
+	_clear_screen()
+	var bg := TextureRect.new()
+	bg.texture = TEX_BACKGROUND
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	var box := Control.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(box)
 	var god_color: Color = GODS[selected_god].color
-	box.add_child(_make_label(selected_god + "  •  " + GODS[selected_god].subtitle, 16, god_color))
-	var arena := HBoxContainer.new()
-	arena.alignment = BoxContainer.ALIGNMENT_CENTER
-	arena.add_theme_constant_override("separation", 120)
-	box.add_child(arena)
-	var player_panel := VBoxContainer.new()
-	player_panel.custom_minimum_size = Vector2(300, 230)
-	player_panel.alignment = BoxContainer.ALIGNMENT_END
-	player_panel.add_theme_constant_override("separation", 2)
-	player_panel.add_child(_make_label("EROE", 14, god_color))
-	var player_art := _make_art(GOD_ART_FULL[selected_god], Vector2(125, 180))
+	var subtitle := _make_label(selected_god + "  •  " + GODS[selected_god].subtitle, 18, god_color)
+	subtitle.position = Vector2(490, 8)
+	subtitle.size = Vector2(300, 26)
+	box.add_child(subtitle)
+	status_label = _make_label("", 20, Color("#f0c66b"))
+	status_label.position = Vector2(490, 36)
+	status_label.size = Vector2(300, 28)
+	box.add_child(status_label)
+	var player_art := _make_art(GOD_ART_FULL[selected_god], Vector2(300, 345))
 	player_art_wrap = player_art[0]
+	player_art_wrap.position = Vector2(30, 330)
 	player_mover = player_art[1]
+	box.add_child(player_art_wrap)
 	player_shield = TextureRect.new()
 	player_shield.texture = TEX_SHIELD
-	player_shield.position = Vector2(92, 95)
-	player_shield.size = Vector2(34, 34)
+	player_shield.position = Vector2(245, 140)
+	player_shield.size = Vector2(44, 44)
 	player_shield.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	player_shield.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	player_shield.visible = false
 	player_art_wrap.add_child(player_shield)
-	player_panel.add_child(player_art_wrap)
-	player_hp_label = _make_label("", 22)
-	player_panel.add_child(player_hp_label)
-	player_block_label = _make_label("", 14, Color("#82b9dc"))
-	player_panel.add_child(player_block_label)
-	arena.add_child(player_panel)
-	var enemy_panel := VBoxContainer.new()
-	enemy_panel.custom_minimum_size = Vector2(300, 230)
-	enemy_panel.alignment = BoxContainer.ALIGNMENT_BEGIN
-	enemy_panel.add_theme_constant_override("separation", 2)
-	enemy_panel.add_child(_make_label("BOSS", 14, Color("#df7771")))
-	var enemy_art := _make_art(TEX_ENEMY, Vector2(145, 185))
+	player_hp_label = _make_label("", 24)
+	player_hp_label.position = Vector2(30, 296)
+	player_hp_label.size = Vector2(210, 30)
+	box.add_child(player_hp_label)
+	player_block_label = _make_label("", 15, Color("#82b9dc"))
+	player_block_label.position = Vector2(248, 300)
+	player_block_label.size = Vector2(82, 24)
+	box.add_child(player_block_label)
+	var enemy_art := _make_art(TEX_ENEMY, Vector2(270, 275))
 	enemy_art_wrap = enemy_art[0]
+	enemy_art_wrap.position = Vector2(990, 400)
 	enemy_mover = enemy_art[1]
-	enemy_panel.add_child(enemy_art_wrap)
-	enemy_label = _make_label("", 20)
-	enemy_panel.add_child(enemy_label)
-	intent_label = _make_label("", 13, Color("#e5a18b"))
-	enemy_panel.add_child(intent_label)
-	arena.add_child(enemy_panel)
-	status_label = _make_label("", 18, Color("#f0c66b"))
-	box.add_child(status_label)
+	box.add_child(enemy_art_wrap)
+	enemy_label = _make_label("", 22)
+	enemy_label.position = Vector2(980, 318)
+	enemy_label.size = Vector2(290, 54)
+	box.add_child(enemy_label)
+	intent_label = _make_label("", 14, Color("#e5a18b"))
+	intent_label.position = Vector2(980, 374)
+	intent_label.size = Vector2(290, 24)
+	box.add_child(intent_label)
 	hand_container = HBoxContainer.new()
-	hand_container.alignment = BoxContainer.ALIGNMENT_CENTER
+	hand_container.position = Vector2(247, 452)
 	hand_container.add_theme_constant_override("separation", -16)
 	box.add_child(hand_container)
-	var bottom := HBoxContainer.new()
-	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
-	bottom.add_theme_constant_override("separation", 20)
-	box.add_child(bottom)
 	log_label = RichTextLabel.new()
-	log_label.custom_minimum_size = Vector2(560, 0)
-	log_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	log_label.position = Vector2(16, 64)
+	log_label.size = Vector2(430, 130)
 	log_label.bbcode_enabled = true
-	log_label.fit_content = true
-	bottom.add_child(log_label)
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 14)
-	bottom.add_child(actions)
-	end_turn_button = _make_button("Termina turno", _end_turn, Vector2(180, 46))
+	var log_bg := StyleBoxFlat.new()
+	log_bg.bg_color = Color(0.04, 0.03, 0.08, 0.72)
+	log_bg.set_corner_radius_all(8)
+	log_bg.content_margin_left = 10
+	log_bg.content_margin_right = 10
+	log_bg.content_margin_top = 8
+	log_bg.content_margin_bottom = 8
+	log_label.add_theme_stylebox_override("normal", log_bg)
+	box.add_child(log_label)
+	var actions := VBoxContainer.new()
+	actions.position = Vector2(1088, 12)
+	actions.add_theme_constant_override("separation", 8)
+	box.add_child(actions)
+	end_turn_button = _make_button("Termina turno", _end_turn, Vector2(176, 44))
 	actions.add_child(end_turn_button)
-	actions.add_child(_make_button("Abbandona", _show_god_selection, Vector2(130, 46)))
+	actions.add_child(_make_button("Abbandona", _show_god_selection, Vector2(176, 44)))
 
 func _update_battle_ui() -> void:
 	player_hp_label.text = "❤  %d / %d" % [player_hp, player_max_hp]
