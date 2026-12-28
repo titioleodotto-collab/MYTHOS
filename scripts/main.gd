@@ -23,6 +23,8 @@ const CARD_KIND_ICONS := {
 const CARD_ART_DIR := "res://assets/cards/"
 const CARD_SIZE := Vector2(155, 235)
 const CARD_ART_HEIGHT := 96.0
+const HAND_OVERLAP := 16
+const HAND_RAISE := 125.0
 const TEX_ENERGY_ICON := preload("res://assets/icons/energy.svg")
 
 const GODS := {
@@ -73,7 +75,7 @@ var enemy_label: Label
 var intent_label: Label
 var player_hp_label: Label
 var player_block_label: Label
-var hand_container: HBoxContainer
+var hand_container: Control
 var end_turn_button: Button
 var player_art_wrap: Control
 var enemy_art_wrap: Control
@@ -279,9 +281,9 @@ func _build_battle_ui() -> void:
 	intent_label.position = Vector2(990, 386)
 	intent_label.size = Vector2(270, 22)
 	box.add_child(intent_label)
-	hand_container = HBoxContainer.new()
-	hand_container.position = Vector2(305, 470)
-	hand_container.add_theme_constant_override("separation", -16)
+	hand_container = Control.new()
+	hand_container.position = Vector2(284, 600)
+	hand_container.size = Vector2(711, 235)
 	box.add_child(hand_container)
 	var actions := VBoxContainer.new()
 	actions.position = Vector2(1088, 12)
@@ -365,7 +367,16 @@ func _render_hand() -> void:
 		desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		desc_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		vbox.add_child(desc_label)
+		card_button.position = Vector2(index * (CARD_SIZE.x - HAND_OVERLAP), 0)
+		card_button.mouse_entered.connect(_on_card_hover.bind(card_button, true))
+		card_button.mouse_exited.connect(_on_card_hover.bind(card_button, false))
 		hand_container.add_child(card_button)
+
+func _on_card_hover(card_button: Button, entered: bool) -> void:
+	if entered:
+		hand_container.move_child(card_button, hand_container.get_child_count() - 1)
+	var tw := card_button.create_tween()
+	tw.tween_property(card_button, "position:y", -HAND_RAISE if entered else 0.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func _play_card(index: int) -> void:
 	if battle_finished or battle_busy or index < 0 or index >= hand.size():
