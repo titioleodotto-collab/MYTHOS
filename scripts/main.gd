@@ -97,9 +97,9 @@ var player_shield: TextureRect
 
 const CARD_POOL := [
 	{"id": "colpo_divino", "name": "Colpo divino", "cost": 1, "kind": "attack", "value": 8, "description": "Infligge 8 danni."},
-	{"id": "fendente_celeste", "name": "Fendente celeste", "cost": 2, "kind": "attack", "value": 15, "description": "Infligge 15 danni."},
+	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni."},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
-	{"id": "muro_sacro", "name": "Muro sacro", "cost": 2, "kind": "block", "value": 14, "description": "Ottieni 14 scudi."},
+	{"id": "egida_leggera", "name": "Egida leggera", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
 	{"id": "ambrosia", "name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
 ]
 
