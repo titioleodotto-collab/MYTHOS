@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3nih5vyale"
-path="res://.godot/imported/giudizio_di_atena.png-657e46fde5940220ddd6cd98ced5de7d.ctex"
+uid="uid://ckb3agwwv8i7f"
+path="res://.godot/imported/egida_di_atena.png-0677def21e8bc8e4d9a8038ceda60572.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cards/giudizio_di_atena.png"
-dest_files=["res://.godot/imported/giudizio_di_atena.png-657e46fde5940220ddd6cd98ced5de7d.ctex"]
+source_file="res://assets/cards/egida_di_atena.png"
+dest_files=["res://.godot/imported/egida_di_atena.png-0677def21e8bc8e4d9a8038ceda60572.ctex"]
 
 [params]
 
