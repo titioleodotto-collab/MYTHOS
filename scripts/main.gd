@@ -489,9 +489,10 @@ func _show_card_list() -> void:
 		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 		box.add_child(scroll)
 		var list := HFlowContainer.new()
+		list.custom_minimum_size = Vector2(1150, 0)
 		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		list.add_theme_constant_override("h_separation", 10)
-		list.add_theme_constant_override("v_separation", 10)
+		list.add_theme_constant_override("h_separation", 14)
+		list.add_theme_constant_override("v_separation", 14)
 		scroll.add_child(list)
 		for pool in [CARD_POOL, REWARD_POOL]:
 			for card in pool:
@@ -505,6 +506,9 @@ func _show_card_list() -> void:
 					for ch in cb.get_children():
 						_ignore_mouse_deep(ch)
 					list.add_child(cb)
+		var bottom_pad := Control.new()
+		bottom_pad.custom_minimum_size = Vector2(0, 30)
+		list.add_child(bottom_pad)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
