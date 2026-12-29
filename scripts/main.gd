@@ -854,9 +854,21 @@ func _node_stylebox(node: Dictionary, available: bool) -> StyleBoxFlat:
 	else:
 		sb.bg_color = pair[0] if available else pair[0].darkened(0.5)
 		sb.border_color = pair[1] if available else Color("#3a3a4c")
-	sb.set_border_width_all(3 if node.type == "boss" else 2)
+	sb.set_border_width_all(0)
 	sb.set_corner_radius_all(10)
 	return sb
+
+func _node_frame_color(node: Dictionary, available: bool) -> Color:
+	if node.done:
+		return Color("#4a4a5c")
+	if not available:
+		return Color("#3a3a4c")
+	var colors := {
+		"start": Color("#556"), "battle": Color("#7f9cc4"), "elite": Color("#c47f7f"),
+		"rest": Color("#c4a07f"), "event": Color("#9c7fc4"), "shop": Color("#c4b07f"),
+		"treasure": Color("#7fc4a0"), "chest": Color("#e8c34d"), "boss": Color("#e8c34d")
+	}
+	return colors.get(node.type, Color("#7f9cc4"))
 
 func _node_glyph(node: Dictionary) -> String:
 	match node.type:
@@ -950,6 +962,11 @@ func _show_map() -> void:
 				icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				center.add_child(icon)
 		_ignore_mouse_deep(center)
+		var frame := GREEK_OVERLAY.new()
+		frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		frame.frame_color = _node_frame_color(node, available)
+		frame.frame_width = 2.0
+		btn.add_child(frame)
 		if available:
 			btn.pressed.connect(_on_map_node.bind(i))
 			if first_btn == null:
