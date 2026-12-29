@@ -22,7 +22,8 @@ const CARD_KIND_ICONS := {
 	"attack": preload("res://assets/icons/sword.svg"),
 	"block": preload("res://assets/icons/shield.svg"),
 	"heal": preload("res://assets/icons/heal.svg"),
-	"curse": preload("res://assets/icons/sword.svg")
+	"curse": preload("res://assets/icons/sword.svg"),
+	"power": preload("res://assets/icons/heal.svg")
 }
 const CARD_ART_DIR := "res://assets/cards/"
 const CARD_SIZE := Vector2(155, 235)
