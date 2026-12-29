@@ -30,6 +30,7 @@ const CARD_ART_HEIGHT := 96.0
 const CARD_ART_WIDTH := 143.0
 const TEX_ENERGY_ICON := preload("res://assets/icons/energy.svg")
 const TEX_MEANDER := preload("res://assets/icons/meander.svg")
+const FONT_SPARTACUS := preload("res://assets/fonts/spartacus.ttf")
 const HAND_OVERLAP := 16
 const HAND_RAISE := 125.0
 
@@ -248,6 +249,7 @@ func _build_base(title_text: String, title_size := 42, margin := 28, bg_texture 
 	margin_box.add_child(root)
 	if title_text != "":
 		var title := _make_label(title_text, title_size, Color("#f0c66b"))
+		title.add_theme_font_override("font", FONT_SPARTACUS)
 		root.add_child(title)
 	return root
 
@@ -488,6 +490,7 @@ func _show_god_selection() -> void:
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(portrait)
 		var panel_name := _make_label(god_name, 30, data.color)
+		panel_name.add_theme_font_override("font", FONT_SPARTACUS)
 		panel_name.add_theme_constant_override("outline_size", 6)
 		content.add_child(panel_name)
 		content.add_child(_make_button("Vedi scheda", _show_god_detail.bind(god_name), Vector2(140, 38)))
@@ -547,6 +550,7 @@ func _show_god_detail(god_name: String) -> void:
 	info.add_theme_constant_override("separation", 12)
 	row.add_child(info)
 	var sheet_name := _make_label(god_name, 46, data.color)
+	sheet_name.add_theme_font_override("font", FONT_SPARTACUS)
 	sheet_name.add_theme_constant_override("outline_size", 8)
 	info.add_child(sheet_name)
 	var passive_panel := PanelContainer.new()
@@ -1245,9 +1249,7 @@ func _build_battle_ui() -> void:
 	enemy_label = _make_label("", 21)
 	enemy_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	enemy_label.add_theme_constant_override("outline_size", 6)
-	var greek_font := SystemFont.new()
-	greek_font.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"])
-	enemy_label.add_theme_font_override("font", greek_font)
+	enemy_label.add_theme_font_override("font", FONT_SPARTACUS)
 	enemy_label.position = Vector2(label_x, 230.0 if is_fauno else 150.0)
 	enemy_label.size = Vector2(label_w, 30)
 	box.add_child(enemy_label)
