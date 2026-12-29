@@ -479,20 +479,40 @@ func _continue_run() -> void:
 		_show_map()
 
 func _show_card_list() -> void:
-	var box := _build_base("ELENCO CARTE", 36)
+	_clear_screen()
+	var bg := TextureRect.new()
+	bg.texture = TEX_BACKGROUND
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	var box := Control.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(box)
+	var title := _make_label("ELENCO CARTE", 30, Color("#f0c66b"))
+	title.add_theme_font_override("font", FONT_SPARTACUS)
+	title.position = Vector2(490, 8)
+	title.size = Vector2(300, 36)
+	box.add_child(title)
+	var back_btn := _make_button("Indietro", _show_menu, Vector2(180, 44))
+	back_btn.position = Vector2(1080, 10)
+	back_btn.add_theme_font_size_override("font_size", 17)
+	box.add_child(back_btn)
 	if discovered_cards.is_empty():
-		box.add_child(_make_label("Nessuna carta scoperta. Inizia una partita per rivelarle.", 20, Color("#b9adc9")))
+		var empty := _make_label("Nessuna carta scoperta. Inizia una partita per rivelarle.", 20, Color("#b9adc9"))
+		empty.position = Vector2(340, 340)
+		empty.size = Vector2(600, 30)
+		box.add_child(empty)
 	else:
 		var scroll := ScrollContainer.new()
-		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+		scroll.position = Vector2(10, 56)
+		scroll.size = Vector2(1260, 640)
 		box.add_child(scroll)
 		var list := HFlowContainer.new()
-		list.custom_minimum_size = Vector2(1150, 0)
+		list.custom_minimum_size = Vector2(1240, 0)
 		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		list.add_theme_constant_override("h_separation", 14)
-		list.add_theme_constant_override("v_separation", 14)
+		list.add_theme_constant_override("h_separation", 16)
+		list.add_theme_constant_override("v_separation", 16)
 		scroll.add_child(list)
 		for pool in [CARD_POOL, REWARD_POOL]:
 			for card in pool:
@@ -509,10 +529,6 @@ func _show_card_list() -> void:
 		var bottom_pad := Control.new()
 		bottom_pad.custom_minimum_size = Vector2(0, 30)
 		list.add_child(bottom_pad)
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(spacer)
-	box.add_child(_make_button("Indietro", _show_menu, Vector2(240, 54)))
 
 func _add_card_row(list: VBoxContainer, card: Dictionary) -> void:
 	pass
