@@ -78,6 +78,8 @@ var player_hp := 70
 var player_max_hp := 70
 var player_block := 0
 var player_buffs := {}
+var player_relics: Array = []
+var relic_tip: Control = null
 var energy := 3
 var enemy_hp := 55
 var enemy_max_hp := 55
@@ -143,6 +145,12 @@ const CARD_POOL := [
 	{"id": "egida_atena", "name": "Egida di Atena", "cost": 1, "kind": "block", "value": 9, "counter": 3, "description": "Ottieni 9 scudi e 3 contro-attacco solo per questo turno.", "gods": ["Atena"]},
 	{"id": "ambrosia", "name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
 ]
+
+const RELICS := {
+	"amuleto": {"name": "Amuleto di Vitalità", "icon": "res://assets/icons/hp.svg", "desc": "+5 vita massima e recuperi 5 vita."},
+	"turno2": {"name": "Egida del Secondo Turno", "icon": "res://assets/icons/shield.svg", "desc": "All'inizio del secondo turno ottieni 15 scudi."},
+	"fulmine": {"name": "Folgore di Zeus", "icon": "res://assets/icons/sword.svg", "desc": "Le carte d'attacco infliggono +2 danni."}
+}
 
 const FAUNO_CURSE := {"id": "maledizione_fauno", "name": "Ombra del Fauno", "cost": 1, "kind": "curse", "value": 7, "keyword": "Ritorsione", "description": "Ritorsione: subisci 7 danni.", "curse": true}
 
@@ -345,6 +353,7 @@ func _save_run() -> void:
 	cfg.set_value("run", "passive_used", god_passive_used)
 	cfg.set_value("run", "node_type", current_node_type)
 	cfg.set_value("run", "node_idx", current_node_idx)
+	cfg.set_value("run", "relics", player_relics)
 	cfg.save(SAVE_PATH)
 	_refresh_has_run_save()
 
@@ -410,6 +419,7 @@ func _continue_run() -> void:
 		god_passive_used = cfg.get_value("run", "passive_used", false)
 		current_node_type = cfg.get_value("run", "node_type", "")
 		current_node_idx = cfg.get_value("run", "node_idx", -1)
+		player_relics = cfg.get_value("run", "relics", [])
 		enemy_kind = cfg.get_value("run", "enemy_kind", "minotaur" if current_node_type == "elite" else "guardian")
 		enemy_title = "MINOTAURO" if enemy_kind == "minotaur" else ("GUARDIANO DEL TEMPIO · ÉLITE" if current_node_type == "elite" else ("GUARDIANO DEL TEMPIO · SIGNORE" if current_node_type == "boss" else "GUARDIANO DEL TEMPIO"))
 		hand.clear()
@@ -635,6 +645,7 @@ func _begin_run(god_name: String) -> void:
 	player_max_hp = player_hp
 	player_block = 0
 	player_buffs.clear()
+	player_relics.clear()
 	energy = 3
 	enemy_hp = 55
 	enemy_max_hp = 55
@@ -722,6 +733,18 @@ func _generate_map() -> void:
 				has_rest = true
 			else:
 				has_shop = true
+	var chest_count := 0
+	var chest_candidates: Array = []
+	for i in range(map_nodes.size()):
+		var cn: Dictionary = map_nodes[i]
+		if cn.type == "battle" and cn.row >= 9 and cn.row <= 11:
+			chest_candidates.append(i)
+	chest_candidates.shuffle()
+	for i in chest_candidates:
+		if chest_count >= 2:
+			break
+		map_nodes[i].type = "chest"
+		chest_count += 1
 	map_nodes[0].done = true
 
 func _roll_node_type(row: int, rng: RandomNumberGenerator) -> String:
@@ -802,6 +825,7 @@ func _node_stylebox(node: Dictionary, available: bool) -> StyleBoxFlat:
 		"event": [Color("#3a2c55"), Color("#9c7fc4")],
 		"shop": [Color("#4a3d20"), Color("#c4b07f")],
 		"treasure": [Color("#1f4a38"), Color("#7fc4a0")],
+		"chest": [Color("#4a3517"), Color("#e8c34d")],
 		"boss": [Color("#4a3a10"), Color("#e8c34d")]
 	}
 	var pair: Array = colors.get(node.type, colors.battle)
@@ -822,6 +846,7 @@ func _node_glyph(node: Dictionary) -> String:
 		"start": return "★"
 		"boss": return "♛"
 		"treasure": return "◆"
+		"chest": return "▣"
 	return ""
 
 func _show_map() -> void:
@@ -940,6 +965,8 @@ func _on_map_node(idx: int) -> void:
 			player_max_hp += 10
 			player_hp += 10
 			_finish_node()
+		"chest":
+			_open_chest()
 		"event":
 			_resolve_event()
 		"shop":
@@ -989,6 +1016,28 @@ func _enter_node_battle(node: Dictionary) -> void:
 	_draw_cards(5)
 	_add_log("Il %s si erge davanti a te." % enemy_title.to_lower())
 	_show_battle()
+
+func _open_chest() -> void:
+	var pool: Array = []
+	for rid in RELICS.keys():
+		if not player_relics.has(rid):
+			pool.append(rid)
+	var text := ""
+	if pool.is_empty():
+		run_gold += 25
+		text = "Il forziere è vuoto: +25 oro."
+	else:
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		var rid: String = pool[rng.randi() % pool.size()]
+		player_relics.append(rid)
+		var r: Dictionary = RELICS[rid]
+		if rid == "amuleto":
+			player_max_hp += 5
+			player_hp = mini(player_max_hp, player_hp + 5)
+		text = "Reliquia trovata: %s\n%s" % [r.name, r.desc]
+	_save_run()
+	_show_event_result(text)
 
 func _resolve_event() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -1180,6 +1229,7 @@ func _build_battle_ui() -> void:
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(box)
 	battle_box = box
+	_build_relic_bar(box)
 	var god_color: Color = GODS[selected_god].color
 	var subtitle := _make_label(selected_god, 18, god_color)
 	subtitle.add_theme_constant_override("outline_size", 6)
@@ -1405,6 +1455,54 @@ func _update_battle_ui() -> void:
 		enemy_buff_label.text = str(enemy_strength)
 	_render_hand()
 	_save_run()
+
+func _build_relic_bar(box: Control) -> void:
+	if player_relics.is_empty():
+		return
+	var bar := HBoxContainer.new()
+	bar.position = Vector2(12, 8)
+	bar.add_theme_constant_override("separation", 6)
+	for rid in player_relics:
+		var r: Dictionary = RELICS.get(rid, {})
+		if r.is_empty():
+			continue
+		var p := PanelContainer.new()
+		p.custom_minimum_size = Vector2(36, 36)
+		p.add_theme_stylebox_override("panel", _panel_stylebox(Color("#241d38"), Color("#c4b07f"), 1, 8))
+		var tr := TextureRect.new()
+		tr.texture = load(r.icon)
+		tr.custom_minimum_size = Vector2(22, 22)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.add_child(tr)
+		p.mouse_entered.connect(_show_relic_tip.bind(rid, p))
+		p.mouse_exited.connect(func():
+			if relic_tip != null and is_instance_valid(relic_tip):
+				relic_tip.visible = false)
+		bar.add_child(p)
+	box.add_child(bar)
+
+func _show_relic_tip(rid: String, anchor: Control) -> void:
+	if battle_box == null:
+		return
+	if relic_tip == null or not is_instance_valid(relic_tip):
+		relic_tip = null
+		var panel := PanelContainer.new()
+		panel.add_theme_stylebox_override("panel", _panel_stylebox(Color("#1c1430"), Color("#c4b07f"), 2, 10, Vector4(12, 8, 12, 8)))
+		panel.z_index = 40
+		var label := _make_label("", 13, Color("#e9e2ff"))
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size = Vector2(230, 0)
+		panel.add_child(label)
+		battle_box.add_child(panel)
+		relic_tip = panel
+	var r: Dictionary = RELICS[rid]
+	var label := relic_tip.get_child(0) as Label
+	label.text = "%s\n%s" % [r.name, r.desc]
+	var gp: Vector2 = anchor.get_global_position()
+	relic_tip.position = Vector2(clampf(gp.x - 100, 10, 1000), clampf(gp.y - 110, 10, 540))
+	relic_tip.visible = true
 
 func _show_pile_viewer(title_text: String, cards: Array) -> void:
 	if battle_box == null:
@@ -1673,6 +1771,8 @@ func _play_card(index: int) -> void:
 	var value := int(card.value)
 	match card.kind:
 		"attack":
+			if player_relics.has("fulmine"):
+				value += 2
 			var hits := int(card.get("hits", 1))
 			var dealt := 0
 			for i in range(hits):
@@ -1853,6 +1953,9 @@ func _end_turn() -> void:
 			return
 	player_block = 0
 	turn_number += 1
+	if turn_number == 2 and player_relics.has("turno2"):
+		player_block += 15
+		_add_log("L'Egida del Secondo Turno si attiva: +15 scudi.")
 	energy = 3
 	god_passive_used = false
 	for leftover in hand:
