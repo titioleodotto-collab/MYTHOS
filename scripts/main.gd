@@ -2508,7 +2508,6 @@ func _show_run_deck() -> void:
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 10)
 	panel.add_child(vbox)
-	vbox.add_child(_make_label("IL TUO MAZZO", 24, Color("#f0c66b")))
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(880, 480)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -2522,6 +2521,7 @@ func _show_run_deck() -> void:
 	pad.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.add_child(pad)
 	var flow := HFlowContainer.new()
+	flow.custom_minimum_size = Vector2(840, 0)
 	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	flow.add_theme_constant_override("h_separation", 10)
 	flow.add_theme_constant_override("v_separation", 10)
@@ -2705,6 +2705,11 @@ func _show_debug_cards() -> void:
 			btn.text = "%s  [%s]  ✓" % [card.name, String(card.get("rarity", "common")).to_upper()])
 		list.add_child(btn)
 	vbox.add_child(_make_button("Chiudi", func(): overlay.queue_free(), Vector2(200, 46)))
+	var title := _make_label("IL TUO MAZZO", 30, Color("#f0c66b"))
+	title.add_theme_font_override("font", FONT_SPARTACUS)
+	title.position = Vector2(490, 14)
+	title.size = Vector2(300, 36)
+	overlay.add_child(title)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.add_child(panel)
