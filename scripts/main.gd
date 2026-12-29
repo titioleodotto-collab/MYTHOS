@@ -231,14 +231,12 @@ func _make_button(text_value: String, callback: Callable, min_size := Vector2(21
 	button.pressed.connect(callback)
 	return button
 
-func _menu_button_stylebox(hover := false, pressed := false, disabled := false) -> StyleBoxFlat:
+func _menu_button_stylebox(hover := false, pressed := false, disabled := false) -> StyleBox:
+	if not disabled:
+		return _greek_panel(Color("#f0c66b") if (hover or pressed) else Color("#d4af37"), Vector4(12, 8, 12, 8))
 	var sb := StyleBoxFlat.new()
-	if disabled:
-		sb.bg_color = Color("#232030")
-		sb.border_color = Color("#4a4458")
-	else:
-		sb.bg_color = Color("#3a3250") if (hover or pressed) else Color("#2a2438")
-		sb.border_color = Color("#f0c66b") if (hover or pressed) else Color("#d4af37")
+	sb.bg_color = Color("#232030")
+	sb.border_color = Color("#4a4458")
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(10)
 	sb.content_margin_left = 14
