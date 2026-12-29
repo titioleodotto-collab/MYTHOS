@@ -250,6 +250,13 @@ func _build_base(title_text: String, title_size := 42, margin := 28, bg_texture 
 	root = VBoxContainer.new()
 	root.add_theme_constant_override("separation", 18)
 	margin_box.add_child(root)
+	root.modulate.a = 0.0
+	root.scale = Vector2(0.97, 0.97)
+	root.pivot_offset = Vector2(640, 360)
+	var intro_tween := root.create_tween()
+	intro_tween.set_parallel(true)
+	intro_tween.tween_property(root, "modulate:a", 1.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	intro_tween.tween_property(root, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if title_text != "":
 		var title := _make_label(title_text, title_size, Color("#f0c66b"))
 		title.add_theme_font_override("font", FONT_SPARTACUS)
@@ -1680,6 +1687,8 @@ func _play_card(index: int) -> void:
 				_float_damage(Vector2(1010, 360), damage)
 				if enemy_hp <= 0:
 					break
+			if dealt > 0:
+				_screen_shake(4.0)
 			_add_log("%s: %d danni al Guardiano." % [card.name, dealt])
 			if selected_god == "Atena" and not god_passive_used:
 				player_block += 3
@@ -1761,10 +1770,22 @@ func _enemy_next_action() -> Dictionary:
 		return util[(enemy_action_count / 2) % 3]
 	return {"type": "attack", "dmg": 8 if turn_number % 2 == 1 else 12, "hits": 1}
 
+func _screen_shake(amount := 7.0, duration := 0.28) -> void:
+	if battle_box == null:
+		return
+	var origin: Vector2 = battle_box.position
+	var tw := battle_box.create_tween()
+	for i in range(5):
+		tw.tween_property(battle_box, "position", origin + Vector2(randf_range(-amount, amount), randf_range(-amount, amount)), duration / 10.0)
+	tw.tween_property(battle_box, "position", origin, duration / 10.0)
+
 func _end_turn() -> void:
 	if battle_finished or battle_busy:
 		return
 	battle_busy = true
+	await get_tree().create_timer(0.45).timeout
+	if battle_finished:
+		return
 	var action := _enemy_next_action()
 	var total_incoming := 0
 	if action.type == "charge":
@@ -1788,6 +1809,8 @@ func _end_turn() -> void:
 			total_incoming += actual_hit
 			_float_damage(Vector2(160, 330), actual_hit)
 		_add_log("%s attacca: %d danni subiti." % [enemy_title, total_incoming])
+		if total_incoming > 0:
+			_screen_shake(9.0)
 		_play_enemy_attack_anim()
 	enemy_action_count += 1
 	if action.type == "attack" and enemy_kind == "minotaur":
