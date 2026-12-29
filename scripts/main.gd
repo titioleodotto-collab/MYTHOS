@@ -336,6 +336,7 @@ func _show_menu() -> void:
 	var continue_button := _make_button("Continua partita", _continue_run, Vector2(340, 56))
 	continue_button.disabled = not has_run_save
 	col.add_child(continue_button)
+	col.add_child(_make_button("Carte", _show_card_list, Vector2(340, 56)))
 	col.add_child(_make_button("Abbandona gioco", func(): get_tree().quit(), Vector2(340, 56)))
 	var bottom := Control.new()
 	bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -491,9 +492,10 @@ func _show_card_list() -> void:
 		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		list.add_theme_constant_override("separation", 4)
 		scroll.add_child(list)
-		for card in CARD_POOL:
-			if discovered_cards.has(card.id):
-				_add_card_row(list, card)
+		for pool in [CARD_POOL, REWARD_POOL]:
+			for card in pool:
+				if discovered_cards.has(card.id):
+					_add_card_row(list, card)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
@@ -1841,7 +1843,7 @@ func _play_card(index: int) -> void:
 	if energy < cost:
 		return
 	energy -= cost
-	var value := int(card.value)
+	var value := int(card.get("value", 0))
 	match card.kind:
 		"attack":
 			if player_buffs.get("counterattack", 0) > 0 and card.has("spike_value"):
