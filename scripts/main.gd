@@ -150,8 +150,7 @@ const CARD_POOL := [
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 5, "description": "Ottieni 5 scudi."},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 5, "description": "Ottieni 5 scudi."},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 5, "description": "Ottieni 5 scudi."},
-	{"id": "egida_atena", "name": "Egida di Atena", "cost": 1, "kind": "block", "value": 9, "counter": 3, "description": "Ottieni 9 scudi e 3 contro-attacco solo per questo turno.", "gods": ["Atena"]},
-	{"id": "ambrosia", "name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
+	{"id": "egida_atena", "name": "Egida di Atena", "cost": 1, "kind": "block", "value": 9, "counter": 3, "description": "Ottieni 9 scudi e 3 contro-attacco solo per questo turno.", "gods": ["Atena"]}
 ]
 
 const REWARD_POOL := [
@@ -1199,16 +1198,7 @@ func _show_shop() -> void:
 	panel.add_child(vbox)
 	vbox.add_child(_make_label("NEGOZIO DEL TEMPIO", 24, Color("#f0c66b")))
 	vbox.add_child(_make_label("Oro: %d" % run_gold, 18, Color("#fcd34d")))
-	var buy_heal: Button
 	var buy_bless: Button
-	buy_heal = _make_button("Ambrosia maggiore — cura 15 vita (25 oro)", func():
-		if run_gold >= 25:
-			run_gold -= 25
-			player_hp = mini(player_max_hp, player_hp + 15)
-			buy_heal.disabled = true
-			_refresh_shop_gold(vbox)
-	, Vector2(380, 50))
-	vbox.add_child(buy_heal)
 	buy_bless = _make_button("Benedizione — +10 vita massima (40 oro)", func():
 		if run_gold >= 40:
 			run_gold -= 40
@@ -1934,9 +1924,6 @@ func _play_card(index: int) -> void:
 			if card.has("counter"):
 				player_buffs["counterattack"] = int(player_buffs.get("counterattack", 0)) + int(card.counter)
 			_add_log("%s: ottieni %d scudi." % [card.name, value])
-		"heal":
-			player_hp = mini(player_max_hp, player_hp + value)
-			_add_log("L'Ambrosia ti restituisce %d vita." % value)
 		"curse":
 			_add_log("Scarti l'Ombra del Fauno: avoids the Ritorsione.")
 		"power":
