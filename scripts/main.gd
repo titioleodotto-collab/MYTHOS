@@ -1206,9 +1206,10 @@ func _build_battle_ui() -> void:
 	player_mover = player_art[1]
 	box.add_child(player_art_wrap)
 	var enemy_texture := _enemy_texture()
-	var enemy_art := _make_art(enemy_texture, Vector2(540, 360))
+	var enemy_size := Vector2(430, 300) if enemy_kind == "fauno" else Vector2(540, 360)
+	var enemy_art := _make_art(enemy_texture, enemy_size)
 	enemy_art_wrap = enemy_art[0]
-	enemy_art_wrap.position = Vector2(720, 230)
+	enemy_art_wrap.position = Vector2(725, 290) if enemy_kind == "fauno" else Vector2(720, 230)
 	enemy_mover = enemy_art[1]
 	enemy_sprite_rect = enemy_mover.get_child(0) as TextureRect
 	box.add_child(enemy_art_wrap)
