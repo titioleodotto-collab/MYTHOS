@@ -119,10 +119,7 @@ var intent_label: Label
 var player_hp_bar: Dictionary = {}
 var enemy_hp_bar: Dictionary = {}
 var player_counter_badge: Control = null
-var player_counter_label: Label = null
-var player_counter_icon: TextureRect = null
 var enemy_buff_badge: Control = null
-var enemy_buff_label: Label = null
 var keyword_tooltip: Control = null
 var buff_tip: Control = null
 var battle_menu_panel: Control = null
@@ -1282,38 +1279,12 @@ func _build_battle_ui() -> void:
 	player_hp_bar = player_hp
 	player_hp.wrap.position = Vector2(30, 178)
 	box.add_child(player_hp.wrap)
-	player_counter_badge = PanelContainer.new()
-	player_counter_badge.position = Vector2(196, 146)
-	player_counter_badge.custom_minimum_size = Vector2(72, 30)
-	player_counter_badge.add_theme_stylebox_override("panel", _panel_stylebox(Color("#142a1e"), Color("#4fae62"), 1, 8, Vector4(6, 2, 6, 2)))
-	var counter_row := HBoxContainer.new()
-	counter_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	counter_row.add_theme_constant_override("separation", 4)
-	var counter_icon := TextureRect.new()
-	counter_icon.name = "CounterIcon"
-	counter_icon.texture = TEX_SPIKE_SHIELD
-	counter_icon.custom_minimum_size = Vector2(16, 16)
-	counter_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	counter_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	counter_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	counter_row.add_child(counter_icon)
-	player_counter_label = _make_label("0", 15, Color("#7ee2a0"))
-	counter_row.add_child(player_counter_label)
-	player_counter_badge.add_child(counter_row)
-	_ignore_mouse_deep(counter_row)
-	player_counter_badge.mouse_entered.connect(func():
-		var bb := int(player_buffs.get("block_bonus", 0))
-		var ca := int(player_buffs.get("counterattack", 0))
-		if bb > 0:
-			_show_buff_tip("Luce di Giustizia: le carte che applicano scudi danno +%d, per il resto della battaglia." % bb, player_counter_badge)
-		elif ca > 0:
-			_show_buff_tip("Spike: quando il nemico attacca, subisce %d danni (solo questo turno)." % ca, player_counter_badge))
-	player_counter_badge.mouse_exited.connect(func():
-		if buff_tip != null and is_instance_valid(buff_tip):
-			buff_tip.visible = false)
-	player_counter_badge.visible = false
+	player_counter_badge = HFlowContainer.new()
+	player_counter_badge.position = Vector2(30, 118)
+	player_counter_badge.size = Vector2(310, 58)
+	player_counter_badge.add_theme_constant_override("h_separation", 4)
+	player_counter_badge.add_theme_constant_override("v_separation", 4)
 	box.add_child(player_counter_badge)
-	player_counter_icon = counter_icon
 	var player_art := _make_art(GOD_ART_FULL[selected_god], Vector2(310, 360))
 	player_art_wrap = player_art[0]
 	player_art_wrap.position = Vector2(30, 215)
@@ -1360,31 +1331,11 @@ func _build_battle_ui() -> void:
 	enemy_hp_bar = enemy_hp
 	enemy_hp.wrap.position = Vector2(enemy_art_wrap.position.x + (enemy_size.x - enemy_bar_w) * 0.5, enemy_bar_y)
 	box.add_child(enemy_hp.wrap)
-	enemy_buff_badge = PanelContainer.new()
-	enemy_buff_badge.position = Vector2(1168, 150)
-	enemy_buff_badge.custom_minimum_size = Vector2(72, 30)
-	enemy_buff_badge.add_theme_stylebox_override("panel", _panel_stylebox(Color("#142a1e"), Color("#4fae62"), 1, 8, Vector4(6, 2, 6, 2)))
-	var enemy_buff_row := HBoxContainer.new()
-	enemy_buff_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	enemy_buff_row.add_theme_constant_override("separation", 4)
-	var enemy_buff_icon := TextureRect.new()
-	enemy_buff_icon.texture = CARD_KIND_ICONS["attack"]
-	enemy_buff_icon.custom_minimum_size = Vector2(16, 16)
-	enemy_buff_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	enemy_buff_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	enemy_buff_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	enemy_buff_row.add_child(enemy_buff_icon)
-	enemy_buff_label = _make_label("0", 15, Color("#7ee2a0"))
-	enemy_buff_row.add_child(enemy_buff_label)
-	enemy_buff_badge.add_child(enemy_buff_row)
-	_ignore_mouse_deep(enemy_buff_row)
-	enemy_buff_badge.mouse_entered.connect(func():
-		if enemy_strength > 0:
-			_show_buff_tip("Forza del Minotauro: i suoi attacchi infliggono +%d danni." % enemy_strength, enemy_buff_badge))
-	enemy_buff_badge.mouse_exited.connect(func():
-		if buff_tip != null and is_instance_valid(buff_tip):
-			buff_tip.visible = false)
-	enemy_buff_badge.visible = false
+	enemy_buff_badge = HFlowContainer.new()
+	enemy_buff_badge.position = Vector2(enemy_art_wrap.position.x + (enemy_size.x - enemy_bar_w) * 0.5, 88.0 if not is_fauno else enemy_bar_y - 62.0)
+	enemy_buff_badge.size = Vector2(enemy_bar_w, 58)
+	enemy_buff_badge.add_theme_constant_override("h_separation", 4)
+	enemy_buff_badge.add_theme_constant_override("v_separation", 4)
 	box.add_child(enemy_buff_badge)
 	hand_container = Control.new()
 	hand_container.position = Vector2(284, 600)
@@ -1496,18 +1447,19 @@ func _update_battle_ui() -> void:
 		pile_draw_button.text = "Mazzo (%d)" % draw_pile.size()
 		pile_discard_button.text = "Cimitero (%d)" % discard_pile.size()
 	if player_counter_badge != null:
-		player_counter_badge.visible = not player_buffs.is_empty()
-		var counterattack := int(player_buffs.get("counterattack", 0))
-		var block_bonus := int(player_buffs.get("block_bonus", 0))
-		if block_bonus > 0:
-			player_counter_icon.texture = TEX_RAYS
-			player_counter_label.text = str(block_bonus)
-		elif counterattack > 0:
-			player_counter_icon.texture = TEX_SPIKE_SHIELD
-			player_counter_label.text = str(counterattack)
+		for ch in player_counter_badge.get_children():
+			ch.queue_free()
+		var bb := int(player_buffs.get("block_bonus", 0))
+		var ca := int(player_buffs.get("counterattack", 0))
+		if bb > 0:
+			_make_buff_chip(player_counter_badge, TEX_RAYS, bb, "Luce di Giustizia: le carte che applicano scudi danno +%d, per il resto della battaglia." % bb)
+		if ca > 0:
+			_make_buff_chip(player_counter_badge, TEX_SPIKE_SHIELD, ca, "Spike: quando il nemico attacca, subisce %d danni (solo questo turno)." % ca)
 	if enemy_buff_badge != null:
-		enemy_buff_badge.visible = enemy_kind == "minotaur" and enemy_strength > 0
-		enemy_buff_label.text = str(enemy_strength)
+		for ch in enemy_buff_badge.get_children():
+			ch.queue_free()
+		if enemy_kind == "minotaur" and enemy_strength > 0:
+			_make_buff_chip(enemy_buff_badge, CARD_KIND_ICONS["attack"], enemy_strength, "Forza del Minotauro: i suoi attacchi infliggono +%d danni." % enemy_strength)
 	_render_hand()
 	_save_run()
 
@@ -1558,6 +1510,30 @@ func _show_relic_tip(rid: String, anchor: Control) -> void:
 	var gp: Vector2 = anchor.get_global_position()
 	relic_tip.position = Vector2(clampf(gp.x - 90, 10, 1000), clampf(gp.y + 44, 10, 560))
 	relic_tip.visible = true
+
+func _make_buff_chip(parent: Control, icon_tex: Texture2D, value: int, tip: String) -> void:
+	var chip := PanelContainer.new()
+	chip.custom_minimum_size = Vector2(46, 26)
+	chip.add_theme_stylebox_override("panel", _panel_stylebox(Color("#142a1e"), Color("#4fae62"), 1, 6, Vector4(4, 1, 4, 1)))
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 3)
+	var tr := TextureRect.new()
+	tr.texture = icon_tex
+	tr.custom_minimum_size = Vector2(14, 14)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(tr)
+	var lb := _make_label(str(value), 12, Color("#7ee2a0"))
+	row.add_child(lb)
+	chip.add_child(row)
+	_ignore_mouse_deep(row)
+	chip.mouse_entered.connect(func(): _show_buff_tip(tip, chip))
+	chip.mouse_exited.connect(func():
+		if buff_tip != null and is_instance_valid(buff_tip):
+			buff_tip.visible = false)
+	parent.add_child(chip)
 
 func _show_buff_tip(text: String, anchor: Control) -> void:
 	if battle_box == null:
