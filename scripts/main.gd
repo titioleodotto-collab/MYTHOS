@@ -162,14 +162,51 @@ const REWARD_POOL := [
 	{"id": "riflesso", "name": "Riflesso", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "reflect", "description": "Riflesso: la prossima volta che il nemico ti attacca, subisce il danno al posto tuo.", "gods": ["Atena"]},
 	{"id": "equilibrio", "name": "Equilibrio", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "equilibrio", "description": "Scarti una carta a caso: la prossima carta che ti dà scudi li raddoppia.", "gods": ["Atena"]},
 	{"id": "dardo_di_minerva", "name": "Dardo di Minerva", "cost": 1, "kind": "attack", "value": 5, "spike_value": 9, "rarity": "rare", "description": "Infligge 9 danni se hai Spike attivo, altrimenti 5.", "gods": ["Atena"]},
-	{"id": "scudo_spinato", "name": "Scudo Spinato", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "spike_last", "description": "Il tuo Spike dura un turno in più.", "gods": ["Atena"]}
+	{"id": "scudo_spinato", "name": "Scudo Spinato", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "spike_last", "description": "Il tuo Spike dura un turno in più.", "gods": ["Atena"]},
+	{"id": "fendente", "name": "Fendente", "cost": 1, "kind": "attack", "value": 8, "rarity": "common", "description": "Infligge 8 danni.", "gods": []},
+	{"id": "riparo_cuoio", "name": "Riparo di Cuoio", "cost": 1, "kind": "block", "value": 6, "rarity": "common", "description": "Ottieni 6 scudi.", "gods": []},
+	{"id": "pugno_di_ferro", "name": "Pugno di Ferro", "cost": 2, "kind": "attack", "value": 12, "rarity": "rare", "description": "Infligge 12 danni.", "gods": []}
 ]
 
 const RELICS := {
-	"amuleto": {"name": "Amuleto di Vitalità", "icon": "res://assets/icons/hp.svg", "desc": "+5 vita massima e recuperi 5 vita."},
+	"amuleto": {"name": "Amuleto di Vitalità", "icon": "res://assets/icons/hp.svg", "desc": "+5 vita massima e recuperi 5 vita.", "max_hp": 5, "heal": 5},
 	"turno2": {"name": "Egida della Vigilia", "icon": "res://assets/icons/shield.svg", "desc": "All'inizio del secondo turno ottieni 15 scudi."},
-	"fulmine": {"name": "Folgore di Zeus", "icon": "res://assets/icons/sword.svg", "desc": "Le carte d'attacco infliggono +2 danni."}
+	"fulmine": {"name": "Folgore di Zeus", "icon": "res://assets/icons/sword.svg", "desc": "Le carte d'attacco infliggono +2 danni."},
+	"egida_ciclo": {"name": "Egida del Ciclo", "icon": "res://assets/icons/shield.svg", "desc": "Ogni 3 turni ottieni 15 scudi."},
+	"borsa_car": {"name": "Borsa di Caronte", "icon": "res://assets/icons/gold.svg", "desc": "+25 oro dopo ogni vittoria."},
+	"cuore_pietra": {"name": "Cuore di Pietra", "icon": "res://assets/icons/hp.svg", "desc": "+10 vita massima.", "max_hp": 10}
 }
+
+const EVENTS := [
+	{"id": "fonte_sacra", "name": "La Fonte Sacra", "image": "res://assets/events/fonte_sacra.png",
+		"desc": "Un'acqua cristallina sgorga tra le rovine. Il suo profumo promette miracoli — o inganni.",
+		"choices": [
+			{"label": "Bevi a piene mani", "result": "L'acqua è gelida e vitale.", "fx": {"heal": 12}},
+			{"label": "Immergiti e medita", "result": "Il rito fortifica il corpo, il freddo ferisce.", "fx": {"max_hp": 8, "damage": 5}},
+			{"label": "Lascia la fonte in pace", "result": "La prudenza è una virtù. Nulla accade.", "fx": {}}
+		]},
+	{"id": "altare_abbandonato", "name": "Altare Abbandonato", "image": "res://assets/events/altare_abbandonato.png",
+		"desc": "Un altare coperto di polvere e vecchie offerte. Qualcosa di antico dorme ancora qui.",
+		"choices": [
+			{"label": "Prega in silenzio", "result": "Una voce interiore ti rinforza.", "fx": {"max_hp": 6}},
+			{"label": "Offri il tuo sangue", "result": "Il prezzo è alto, ma l'altare esaudisce.", "fx": {"damage": 8, "relic": true}},
+			{"label": "Rubare le offerte", "result": "Rischi o tenti? La fame vince.", "fx": {"gold": 20, "damage": 3}}
+		]},
+	{"id": "mercante_errante", "name": "Il Mercante Errante", "image": "res://assets/events/mercante_errante.png",
+		"desc": "Un vecchio dal sorriso ironico offre i suoi servigi. I suoi prezzi sono... interessanti.",
+		"choices": [
+			{"label": "Compra una reliquia (40 oro)", "result": "Il mercante infila un oggetto freddo nelle tue mani.", "fx": {"relic": true}, "cost_gold": 40},
+			{"label": "Vendi un ricordo", "result": "Qualcosa dentro di te si perde, ma la borsa si riempie.", "fx": {"gold": 25, "max_hp": -5}},
+			{"label": "Andiamocene", "result": "Il suo odore di zolfo non ti convince.", "fx": {}}
+		]},
+	{"id": "specchio_nera", "name": "Specchio di Ossidiana", "image": "res://assets/events/specchio_nera.png",
+		"desc": "Una lastra nera lucida riflette la tua immagine... quasi. Qualcosa non va.",
+		"choices": [
+			{"label": "Osserva a lungo", "result": "L'immagine ti guarda indietro. Imparare costa caro.", "fx": {"damage": 5, "card": true}},
+			{"label": "Rompi lo specchio", "result": "Schegge affilate, ma un tesoro in agguato.", "fx": {"damage": 8, "gold": 30}},
+			{"label": "Voltati e scappa", "result": "Il riflesso ti saluta con un cenno. Tu no.", "fx": {}}
+		]}
+]
 
 const FAUNO_CURSE := {"id": "maledizione_fauno", "name": "Ombra del Fauno", "cost": 1, "kind": "curse", "value": 7, "keyword": "Ritorsione", "description": "Ritorsione: subisci 7 danni.", "curse": true}
 
@@ -1068,7 +1105,7 @@ func _on_map_node(idx: int) -> void:
 		"chest":
 			_open_chest()
 		"event":
-			_resolve_event()
+			_show_event()
 		"shop":
 			_show_shop()
 
@@ -1130,34 +1167,137 @@ func _open_chest() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()
 		var rid: String = pool[rng.randi() % pool.size()]
-		player_relics.append(rid)
-		var r: Dictionary = RELICS[rid]
-		if rid == "amuleto":
-			player_max_hp += 5
-			player_hp = mini(player_max_hp, player_hp + 5)
+		var r: Dictionary = _grant_relic(rid)
 		text = "Reliquia trovata: %s\n%s" % [r.name, r.desc]
 	_save_run()
 	_show_event_result(text)
 
-func _resolve_event() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
-	var roll := rng.randi_range(0, 2)
-	var text := ""
-	match roll:
-		0:
-			player_hp = mini(player_max_hp, player_hp + 12)
-			text = "Una fonte sacra zampilla tra le colonne. Recuperi 12 vita."
-		1:
-			player_max_hp += 8
-			player_hp += 8
-			text = "Il respiro di un dio ti fortifica. +8 vita massima."
-		2:
-			player_hp = maxi(1, player_hp - 5)
-			player_max_hp += 10
-			player_hp += 5
-			text = "Un'ombra ti ferisce, ma la sua essenza resta in te. -5 vita, +10 vita massima."
-	_show_event_result(text)
+func _grant_relic(rid: String) -> Dictionary:
+	player_relics.append(rid)
+	var r: Dictionary = RELICS[rid]
+	if r.has("max_hp"):
+		player_max_hp += int(r.max_hp)
+	if r.has("heal"):
+		player_hp = mini(player_max_hp, player_hp + int(r.heal))
+	_save_run()
+	return r
+
+func _grant_random_relic() -> Dictionary:
+	var pool: Array = []
+	for rid in RELICS.keys():
+		if not player_relics.has(rid):
+			pool.append(rid)
+	if pool.is_empty():
+		return {}
+	return _grant_relic(pool[randi() % pool.size()])
+
+func _event_image(event: Dictionary) -> Texture2D:
+	for ext in ["png", "jpg", "jpeg", "webp", "svg"]:
+		var p: String = "res://assets/events/%s.%s" % [String(event.id), ext]
+		if ResourceLoader.exists(p):
+			return load(p)
+	return null
+
+func _show_event() -> void:
+	var event: Dictionary = EVENTS[randi() % EVENTS.size()]
+	var overlay := Control.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(dim)
+	var panel := GREEK_PANEL.new()
+	panel.custom_minimum_size = Vector2(880, 0)
+	_greek_panel(panel, Color("#241d38"), Color("#9c7fc4"))
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 20)
+	panel.add_child(hbox)
+	var tex := _event_image(event)
+	if tex != null:
+		var art := TextureRect.new()
+		art.texture = tex
+		art.custom_minimum_size = Vector2(360, 380)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.clip_contents = true
+		hbox.add_child(art)
+	else:
+		var ph := PanelContainer.new()
+		ph.custom_minimum_size = Vector2(360, 380)
+		ph.add_theme_stylebox_override("panel", _panel_stylebox(Color("#171226"), Color("#9c7fc4"), 2, 10))
+		var phv := VBoxContainer.new()
+		phv.alignment = BoxContainer.ALIGNMENT_CENTER
+		ph.add_child(phv)
+		phv.add_child(_make_label("✦", 90, Color("#9c7fc4")))
+		phv.add_child(_make_label(String(event.name), 20, Color("#e9e2ff")))
+		hbox.add_child(ph)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 12)
+	hbox.add_child(right)
+	right.add_child(_make_label(String(event.name).to_upper(), 26, Color("#e9d5ff")))
+	right.add_child(_make_label(String(event.desc), 16, Color("#cbb9e8")))
+	for choice in event.choices:
+		var c: Dictionary = choice
+		var cost := int(c.get("cost_gold", 0))
+		var label_text: String = String(c.label)
+		if cost > 0:
+			label_text += "  (%d oro)" % cost
+		var btn := _make_button(label_text, func(): pass, Vector2(340, 46))
+		btn.add_theme_font_size_override("font_size", 16)
+		if cost > 0 and run_gold < cost:
+			btn.disabled = true
+		btn.pressed.connect(_on_event_choice.bind(overlay, c))
+		right.add_child(btn)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.add_child(panel)
+	overlay.add_child(center)
+	add_child(overlay)
+
+func _on_event_choice(overlay: Control, choice: Dictionary) -> void:
+	overlay.queue_free()
+	_show_event_result(_apply_event_fx(choice))
+
+func _apply_event_fx(choice: Dictionary) -> String:
+	var fx: Dictionary = choice.get("fx", {})
+	var cost := int(choice.get("cost_gold", 0))
+	if cost > 0:
+		run_gold -= cost
+	var parts: Array = []
+	if fx.has("max_hp"):
+		var m := int(fx.max_hp)
+		player_max_hp = maxi(1, player_max_hp + m)
+		player_hp = mini(player_hp, player_max_hp)
+		parts.append("%s%d vita massima" % ["+" if m >= 0 else "", m])
+	if fx.has("heal"):
+		player_hp = mini(player_max_hp, player_hp + int(fx.heal))
+		parts.append("+%d vita" % int(fx.heal))
+	if fx.has("damage"):
+		player_hp = maxi(1, player_hp - int(fx.damage))
+		parts.append("-%d vita" % int(fx.damage))
+	if fx.has("gold"):
+		var g := int(fx.gold)
+		run_gold += g
+		parts.append("%s%d oro" % ["+" if g >= 0 else "", g])
+	if fx.has("relic"):
+		var r := _grant_random_relic()
+		if r.is_empty():
+			parts.append("nessuna reliquia disponibile")
+		else:
+			parts.append("Reliquia: %s" % r.name)
+	if fx.has("card"):
+		var c := _roll_card_reward()
+		if c.is_empty():
+			parts.append("nessuna carta disponibile")
+		else:
+			run_bonus_card_ids.append(c.id)
+			parts.append("Carta: %s" % c.name)
+	_save_run()
+	var result := String(choice.get("result", "Nulla accade."))
+	if not parts.is_empty():
+		result += "\n" + ", ".join(parts)
+	return result
 
 func _show_event_result(text: String) -> void:
 	var overlay := Control.new()
@@ -2202,6 +2342,9 @@ func _end_turn() -> void:
 	if turn_number == 2 and player_relics.has("turno2"):
 		player_block += 15 + int(player_buffs.get("block_bonus", 0))
 		_add_log("L'Egida del Secondo Turno si attiva: +15 scudi.")
+	if player_relics.has("egida_ciclo") and turn_number % 3 == 0:
+		player_block += 15 + int(player_buffs.get("block_bonus", 0))
+		_add_log("L'Egida del Ciclo si attiva: +15 scudi.")
 	energy = 3
 	god_passive_used = false
 	for leftover in hand:
@@ -2221,13 +2364,13 @@ func _abandon_run() -> void:
 
 const REWARD_RARITY_WEIGHTS := {"common": 55, "rare": 32, "legendary": 13}
 
-func _roll_card_reward() -> Dictionary:
-	if randf() >= 0.5 or REWARD_POOL.is_empty():
+func _roll_card_reward(exclude: Array = []) -> Dictionary:
+	if REWARD_POOL.is_empty():
 		return {}
 	var pool: Array = []
 	for card in REWARD_POOL:
 		var gods: Array = card.get("gods", [])
-		if (gods.is_empty() or gods.has(selected_god)) and not run_bonus_card_ids.has(card.id):
+		if (gods.is_empty() or gods.has(selected_god)) and not run_bonus_card_ids.has(card.id) and not exclude.has(card.id):
 			pool.append(card)
 	if pool.is_empty():
 		return {}
@@ -2244,7 +2387,23 @@ func _roll_card_reward() -> Dictionary:
 		same = pool
 	return same[randi() % same.size()]
 
-func _show_battle_rewards(gold: int, card: Dictionary) -> void:
+func _roll_card_rewards() -> Array:
+	var cards: Array = []
+	var first := _roll_card_reward()
+	if first.is_empty():
+		return cards
+	cards.append(first)
+	if randf() < 0.35:
+		var second := _roll_card_reward([first.id])
+		if not second.is_empty():
+			cards.append(second)
+			if randf() < 0.15:
+				var third := _roll_card_reward([first.id, second.id])
+				if not third.is_empty():
+					cards.append(third)
+	return cards
+
+func _show_battle_rewards(gold: int, cards: Array) -> void:
 	var overlay := Control.new()
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
@@ -2270,35 +2429,18 @@ func _show_battle_rewards(gold: int, card: Dictionary) -> void:
 			gold_btn.disabled = true
 			gold_btn.text = "+%d oro  ✓" % gold)
 		vbox.add_child(gold_btn)
-	if not card.is_empty():
+	if not cards.is_empty():
 		var tip := PanelContainer.new()
 		tip.visible = false
 		tip.z_index = 40
 		tip.add_theme_stylebox_override("panel", _panel_stylebox(Color("#1c1430"), Color("#c4b07f"), 2, 10, Vector4(8, 8, 8, 8)))
-		var tip_card := Button.new()
-		tip_card.custom_minimum_size = CARD_SIZE
-		tip_card.size = CARD_SIZE
-		tip_card.text = ""
-		tip_card.disabled = true
-		var tip_theme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
-		_build_card_frame(tip_card, card, tip_theme)
-		for child in tip_card.get_children():
-			_ignore_mouse_deep(child)
-		tip.add_child(tip_card)
 		overlay.add_child(tip)
-		var card_btn := _make_button(card.name, func(): pass, Vector2(300, 46))
-		card_btn.pressed.connect(func():
-			if not run_bonus_card_ids.has(card.id):
-				run_bonus_card_ids.append(card.id)
-				_save_run()
-			card_btn.disabled = true
-			card_btn.text = card.name + "  ✓")
-		card_btn.mouse_entered.connect(func():
-			var gp: Vector2 = card_btn.get_global_position()
-			tip.position = Vector2(clampf(gp.x + 320, 10, 1080), clampf(gp.y - 120, 10, 620))
-			tip.visible = true)
-		card_btn.mouse_exited.connect(func(): tip.visible = false)
-		vbox.add_child(card_btn)
+		for card in cards:
+			var card_btn := _make_button(card.name, func(): pass, Vector2(300, 46))
+			card_btn.pressed.connect(_claim_reward_card.bind(card, card_btn))
+			card_btn.mouse_entered.connect(_show_reward_tip.bind(tip, card_btn, card))
+			card_btn.mouse_exited.connect(func(): tip.visible = false)
+			vbox.add_child(card_btn)
 	vbox.add_child(_make_button("Continua", func(): overlay.queue_free(); _show_map(), Vector2(220, 50)))
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -2306,6 +2448,30 @@ func _show_battle_rewards(gold: int, card: Dictionary) -> void:
 	overlay.add_child(center)
 	center.add_child(panel)
 	add_child(overlay)
+
+func _claim_reward_card(card: Dictionary, btn: Button) -> void:
+	if not run_bonus_card_ids.has(card.id):
+		run_bonus_card_ids.append(card.id)
+		_save_run()
+	btn.disabled = true
+	btn.text = card.name + "  ✓"
+
+func _show_reward_tip(tip: PanelContainer, card_btn: Button, card: Dictionary) -> void:
+	for ch in tip.get_children():
+		ch.queue_free()
+	var tip_card := Button.new()
+	tip_card.custom_minimum_size = CARD_SIZE
+	tip_card.size = CARD_SIZE
+	tip_card.text = ""
+	tip_card.disabled = true
+	var tip_theme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
+	_build_card_frame(tip_card, card, tip_theme)
+	for child in tip_card.get_children():
+		_ignore_mouse_deep(child)
+	tip.add_child(tip_card)
+	var gp: Vector2 = card_btn.get_global_position()
+	tip.position = Vector2(clampf(gp.x + 320, 10, 1080), clampf(gp.y - 120, 10, 620))
+	tip.visible = true
 
 func _show_debug_cards() -> void:
 	var overlay := Control.new()
@@ -2356,12 +2522,14 @@ func _finish_battle(victory: bool) -> void:
 		return
 	if in_run and current_node_type != "boss":
 		var reward_gold := 50 if current_node_type == "elite" else 30
+		if player_relics.has("borsa_car"):
+			reward_gold += 25
 		if current_node_idx >= 0 and current_node_idx < map_nodes.size():
 			map_nodes[current_node_idx].done = true
 		current_node_idx = -1
 		current_node_type = ""
 		_save_map()
-		_show_battle_rewards(reward_gold, _roll_card_reward())
+		_show_battle_rewards(reward_gold, _roll_card_rewards())
 		return
 	_clear_map()
 	in_run = false
