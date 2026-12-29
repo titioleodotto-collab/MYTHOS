@@ -884,7 +884,13 @@ func _show_map() -> void:
 		content.add_child(btn)
 	if first_btn != null:
 		first_btn.grab_focus()
-	scroll.set_deferred("scroll_vertical", MAP_CONTENT_H)
+	var cur := _current_node_idx()
+	var target_y := MAP_CONTENT_H
+	if cur >= 0:
+		var frontier_row: int = map_nodes[cur].row + 1
+		target_y = 60.0 + (12.0 - float(frontier_row)) * 103.0
+	var scroll_y := clampf(target_y - 300.0, 0.0, MAP_CONTENT_H - 600.0)
+	scroll.set_deferred("scroll_vertical", scroll_y)
 	scroll.set_deferred("scroll_horizontal", (MAP_CONTENT_W - 1280.0) * 0.5)
 	var hint := _make_label("Frecce: scorri — Tab: cambia nodo — Invio: seleziona. Partenza in basso, boss in cima.", 15, Color("#81758e"))
 	hint.position = Vector2(430, 690)
