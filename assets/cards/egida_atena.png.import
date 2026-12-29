@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://boljsfome31dk"
-path="res://.godot/imported/scudo_di_atena.png-33cfa7688228e9721151347397f84df7.ctex"
+uid="uid://66xlb7bfdyo5"
+path="res://.godot/imported/egida_atena.png-9631ddd4fb6e950f162f8dde7f67de80.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cards/scudo_di_atena.png"
-dest_files=["res://.godot/imported/scudo_di_atena.png-33cfa7688228e9721151347397f84df7.ctex"]
+source_file="res://assets/cards/egida_atena.png"
+dest_files=["res://.godot/imported/egida_atena.png-9631ddd4fb6e950f162f8dde7f67de80.ctex"]
 
 [params]
 
