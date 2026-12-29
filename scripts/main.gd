@@ -169,7 +169,7 @@ const REWARD_POOL := [
 	{"id": "lancia_perforante", "name": "Lancia Perforante", "cost": 1, "kind": "attack", "value": 5, "spike_value": 9, "rarity": "rare", "description": "Infligge 9 danni se hai Spike attivo, altrimenti 5.", "gods": ["Atena"]},
 	{"id": "scudo_spinato", "name": "Scudo Spinato", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "spike_last", "description": "Il tuo Spike dura un turno in più.", "gods": ["Atena"]},
 	{"id": "sfinimento", "name": "Sfinimento", "cost": 1, "kind": "skill", "rarity": "common", "effect": "fatigue_enemy", "value": 3, "description": "Applichi 3 Stanchezza a tutti.", "gods": ["Atena"]},
-	{"id": "catarsi", "name": "Catarsi", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "cleanse", "value": 4, "description": "Elimina un debuff a caso: Stanchezza (fino a 4) o una maledizione in mano.", "gods": ["Atena"]},
+	{"id": "catarsi", "name": "Catarsi", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "cleanse", "value": 4, "description": "Elimina un debuff a caso (fino a 4 Stanchezza).", "gods": ["Atena"]},
 	{"id": "saetta_di_minerva", "name": "Saetta di Minerva", "cost": 1, "kind": "attack", "value": 7, "fatigue": 2, "rarity": "rare", "description": "Infligge 7 danni e applica 2 Stanchezza.", "gods": ["Atena"]},
 	{"id": "partizione_equa", "name": "Partizione Equa", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "partizione", "description": "Spezza equamente buff e debuff tra te e il nemico.", "gods": ["Atena"]},
 	{"id": "fendente", "name": "Fendente", "cost": 1, "kind": "attack", "value": 8, "rarity": "common", "description": "Infligge 8 danni.", "gods": []},
@@ -2151,40 +2151,28 @@ func _play_card(index: int) -> void:
 					var options: Array = []
 					if player_fatigue > 0:
 						options.append("fatigue")
-					var curse_idxs: Array = []
-					for i in range(hand.size()):
-						if i != index and (hand[i].get("curse", false) or hand[i].kind == "curse"):
-							curse_idxs.append(i)
-					if not curse_idxs.is_empty():
-						options.append("curse")
 					if options.is_empty():
 						_add_log("%s: nessun debuff da eliminare." % card.name)
-					elif options[randi() % options.size()] == "fatigue":
+					else:
 						var removed := mini(int(card.get("value", 4)), player_fatigue)
 						player_fatigue -= removed
 						_add_log("%s: elimini %d Stanchezza." % [card.name, removed])
-					else:
-						var vi: int = curse_idxs[randi() % curse_idxs.size()]
-						var vc: Dictionary = hand[vi]
-						hand.remove_at(vi)
-						if vi < hand_buttons.size():
-							hand_buttons.remove_at(vi)
-						if vi < index:
-							index -= 1
-						_add_log("%s: elimini %s." % [card.name, vc.name])
 				"partizione":
-					var mine := int(player_buffs.get("block_bonus", 0)) + int(player_buffs.get("counterattack", 0)) + int(player_buffs.get("double_block", 0)) + int(player_buffs.get("spike_last", 0))
-					for b in ["keep_block", "reflect", "free_draw"]:
-						if player_buffs.get(b, false):
-							mine += 1
-							player_buffs.erase(b)
-					var foe := enemy_strength
-					var total_f := player_fatigue + enemy_fatigue + int(ceil(mine / 2.0)) + int(ceil(foe / 2.0))
-					player_fatigue = int(ceil(total_f / 2.0))
-					enemy_fatigue = int(floor(total_f / 2.0))
-					enemy_strength = int(floor(foe / 2.0))
+					var old_pf := player_fatigue
+					var old_ef := enemy_fatigue
+					var p_given := 0
+					var e_given := 0
 					for k in ["block_bonus", "counterattack", "double_block", "spike_last"]:
-						player_buffs[k] = int(floor(int(player_buffs.get(k, 0)) / 2.0))
+						var v := int(player_buffs.get(k, 0))
+						var keep := int(ceil(v / 2.0))
+						p_given += v - keep
+						player_buffs[k] = keep
+					var foe := enemy_strength
+					e_given = int(floor(foe / 2.0))
+					enemy_strength = int(ceil(foe / 2.0))
+					var total_old := old_pf + old_ef
+					player_fatigue = int(ceil(total_old / 2.0)) + e_given
+					enemy_fatigue = int(floor(total_old / 2.0)) + p_given
 					_add_log("%s: buff e debuff spartiti equamente." % card.name)
 	if selected_god == "Ade" and not god_passive_used:
 		player_hp = mini(player_max_hp, player_hp + 1)
