@@ -35,7 +35,8 @@ const FONT_SPARTACUS := preload("res://assets/fonts/spartacus.ttf")
 const TEX_RAYS := preload("res://assets/icons/rays.svg")
 const TEX_SPIKE_SHIELD := preload("res://assets/icons/spike_shield.svg")
 const TEX_GOLD := preload("res://assets/icons/gold.svg")
-const TEX_GREEK_FRAME := preload("res://assets/ui/greek_frame.svg")
+const GREEK_PANEL := preload("res://scripts/greek_frame.gd")
+const GREEK_OVERLAY := preload("res://scripts/greek_overlay.gd")
 const HAND_OVERLAP := 16
 const HAND_RAISE := 125.0
 
@@ -228,16 +229,24 @@ func _make_button(text_value: String, callback: Callable, min_size := Vector2(21
 	button.add_theme_stylebox_override("pressed", _menu_button_stylebox(true, true))
 	button.add_theme_stylebox_override("disabled", _menu_button_stylebox(false, false, true))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var frame := GREEK_OVERLAY.new()
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.frame_color = Color("#d4af37")
+	button.add_child(frame)
+	button.mouse_entered.connect(func(): frame.frame_color = Color("#f0c66b"))
+	button.mouse_exited.connect(func(): frame.frame_color = Color("#d4af37"))
 	button.pressed.connect(callback)
 	return button
 
-func _menu_button_stylebox(hover := false, pressed := false, disabled := false) -> StyleBox:
-	if not disabled:
-		return _greek_panel(Color("#f0c66b") if (hover or pressed) else Color("#d4af37"), Vector4(12, 8, 12, 8))
+func _menu_button_stylebox(hover := false, pressed := false, disabled := false) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#232030")
-	sb.border_color = Color("#4a4458")
-	sb.set_border_width_all(2)
+	if disabled:
+		sb.bg_color = Color("#232030")
+		sb.border_color = Color("#4a4458")
+	else:
+		sb.bg_color = Color("#3a3250") if (hover or pressed) else Color("#2a2438")
+		sb.border_color = Color.TRANSPARENT
+	sb.set_border_width_all(0)
 	sb.set_corner_radius_all(10)
 	sb.content_margin_left = 14
 	sb.content_margin_right = 14
@@ -508,9 +517,9 @@ func _show_god_selection() -> void:
 	box.add_child(row)
 	for god_name in GODS.keys():
 		var data: Dictionary = GODS[god_name]
-		var panel := PanelContainer.new()
+		var panel := GREEK_PANEL.new()
 		panel.custom_minimum_size = Vector2(260, 360)
-		panel.add_theme_stylebox_override("panel", _greek_panel(data.color, Vector4(16, 14, 16, 14)))
+		_greek_panel(panel, Color("#241d38"), data.color, Vector4(16, 14, 16, 14))
 		var content := VBoxContainer.new()
 		content.alignment = BoxContainer.ALIGNMENT_CENTER
 		content.add_theme_constant_override("separation", 12)
@@ -554,9 +563,9 @@ func _show_god_detail(god_name: String) -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 44)
 	center.add_child(row)
-	var sprite_panel := PanelContainer.new()
+	var sprite_panel := GREEK_PANEL.new()
 	sprite_panel.custom_minimum_size = Vector2(380, 392)
-	sprite_panel.add_theme_stylebox_override("panel", _greek_panel(data.color, Vector4(10, 10, 10, 10)))
+	_greek_panel(sprite_panel, Color("#171330"), data.color, Vector4(10, 10, 10, 10))
 	var sprite_margin := MarginContainer.new()
 	sprite_margin.add_theme_constant_override("margin_left", 8)
 	sprite_margin.add_theme_constant_override("margin_right", 8)
@@ -1075,9 +1084,9 @@ func _show_event_result(text: String) -> void:
 	dim.color = Color(0, 0, 0, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(dim)
-	var panel := PanelContainer.new()
+	var panel := GREEK_PANEL.new()
 	panel.custom_minimum_size = Vector2(460, 0)
-	panel.add_theme_stylebox_override("panel", _greek_panel(Color("#d4af37")))
+	_greek_panel(panel, Color("#241d38"), Color("#d4af37"))
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 16)
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1100,9 +1109,9 @@ func _show_shop() -> void:
 	dim.color = Color(0, 0, 0, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(dim)
-	var panel := PanelContainer.new()
+	var panel := GREEK_PANEL.new()
 	panel.custom_minimum_size = Vector2(480, 0)
-	panel.add_theme_stylebox_override("panel", _greek_panel(Color("#c4b07f")))
+	_greek_panel(panel, Color("#241d38"), Color("#c4b07f"))
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 12)
 	panel.add_child(vbox)
@@ -1316,10 +1325,10 @@ func _build_battle_ui() -> void:
 	var menu_button := _make_button("Menu", _toggle_battle_menu, Vector2(120, 40))
 	menu_button.position = Vector2(1140, 10)
 	box.add_child(menu_button)
-	var side_panel := PanelContainer.new()
+	var side_panel := GREEK_PANEL.new()
 	side_panel.position = Vector2(1024, 58)
 	side_panel.custom_minimum_size = Vector2(240, 0)
-	side_panel.add_theme_stylebox_override("panel", _greek_panel(Color("#8a8296"), Vector4(10, 8, 10, 8)))
+	_greek_panel(side_panel, Color("#1c1a26"), Color("#8a8296"), Vector4(10, 8, 10, 8))
 	var side_box := VBoxContainer.new()
 	side_box.add_theme_constant_override("separation", 6)
 	side_panel.add_child(side_box)
@@ -1537,9 +1546,9 @@ func _show_pile_viewer(title_text: String, cards: Array) -> void:
 	dim.color = Color(0, 0, 0, 0.65)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(dim)
-	var panel := PanelContainer.new()
+	var panel := GREEK_PANEL.new()
 	panel.custom_minimum_size = Vector2(980, 0)
-	panel.add_theme_stylebox_override("panel", _greek_panel(Color("#c4b07f"), Vector4(20, 16, 20, 16)))
+	_greek_panel(panel, Color("#241d38"), Color("#c4b07f"), Vector4(20, 16, 20, 16))
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 10)
 	panel.add_child(vbox)
@@ -1608,19 +1617,9 @@ func _panel_stylebox(bg: Color, border: Color, width: int, radius: int, margins 
 		sb.content_margin_bottom = margins.w
 	return sb
 
-func _greek_panel(border: Color, margins := Vector4(22, 18, 22, 18)) -> StyleBoxTexture:
-	var sb := StyleBoxTexture.new()
-	sb.texture = TEX_GREEK_FRAME
-	sb.texture_margin_left = 40
-	sb.texture_margin_top = 40
-	sb.texture_margin_right = 40
-	sb.texture_margin_bottom = 40
-	sb.modulate_color = border
-	sb.content_margin_left = margins.x
-	sb.content_margin_top = margins.y
-	sb.content_margin_right = margins.z
-	sb.content_margin_bottom = margins.w
-	return sb
+func _greek_panel(panel: PanelContainer, bg: Color, border: Color, margins := Vector4(20, 16, 20, 16)) -> void:
+	panel.add_theme_stylebox_override("panel", _panel_stylebox(bg, border, 2, 4, margins))
+	panel.set("frame_color", border)
 
 func _render_hand() -> void:
 	for child in hand_container.get_children():
@@ -2023,9 +2022,9 @@ func _show_battle_rewards(gold: int, card: Dictionary) -> void:
 	dim.color = Color(0, 0, 0, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(dim)
-	var panel := PanelContainer.new()
+	var panel := GREEK_PANEL.new()
 	panel.custom_minimum_size = Vector2(520, 0)
-	panel.add_theme_stylebox_override("panel", _greek_panel(Color("#d4af37")))
+	_greek_panel(panel, Color("#241d38"), Color("#d4af37"))
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 14)
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
