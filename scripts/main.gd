@@ -42,7 +42,7 @@ const CARD_THEMES := {
 }
 
 const KEYWORDS := {
-	"Ritorsione": "Quando una carta presenta questa parola chiave, il suo effetto negativo si attiva se la carta è ancora in mano quando finisce il turno."
+	"Ritorsione": "Si attiva se alla fine del turno è ancora in mano."
 }
 
 const GODS := {
@@ -1243,9 +1243,11 @@ func _build_battle_ui() -> void:
 	enemy_label.position = Vector2(730, 150)
 	enemy_label.size = Vector2(520, 30)
 	box.add_child(enemy_label)
-	var enemy_hp := _make_hp_bar(int(enemy_size.x) - 20)
+	var enemy_bar_w := int(enemy_size.x) - (60 if enemy_kind == "fauno" else 20)
+	var enemy_bar_y := 260.0 if enemy_kind == "fauno" else 184.0
+	var enemy_hp := _make_hp_bar(enemy_bar_w)
 	enemy_hp_bar = enemy_hp
-	enemy_hp.wrap.position = Vector2(enemy_art_wrap.position.x + 10, 184)
+	enemy_hp.wrap.position = Vector2(enemy_art_wrap.position.x + (enemy_size.x - enemy_bar_w) * 0.5, enemy_bar_y)
 	box.add_child(enemy_hp.wrap)
 	enemy_buff_badge = PanelContainer.new()
 	enemy_buff_badge.position = Vector2(1168, 150)
