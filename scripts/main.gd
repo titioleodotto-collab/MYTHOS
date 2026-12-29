@@ -80,6 +80,7 @@ var player_max_hp := 70
 var player_block := 0
 var player_buffs := {}
 var player_relics: Array = []
+var run_bonus_card_ids: Array = []
 var relic_tip: Control = null
 var energy := 3
 var enemy_hp := 55
@@ -144,8 +145,11 @@ const CARD_POOL := [
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
 	{"id": "egida_atena", "name": "Egida di Atena", "cost": 1, "kind": "block", "value": 9, "counter": 3, "description": "Ottieni 9 scudi e 3 contro-attacco solo per questo turno.", "gods": ["Atena"]},
-	{"id": "scudo_atena", "name": "Scudo di Atena", "cost": 1, "kind": "power", "value": 3, "keyword": "Unicità", "exhaust": true, "description": "Unicità: tutte le carte che applicano scudi danno +3.", "gods": ["Atena"]},
 	{"id": "ambrosia", "name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
+]
+
+const REWARD_POOL := [
+	{"id": "scudo_atena", "name": "Scudo di Atena", "cost": 1, "kind": "power", "value": 3, "rarity": "common", "keyword": "Unicità", "exhaust": true, "description": "Unicità: tutte le carte che applicano scudi danno +3.", "gods": ["Atena"]}
 ]
 
 const RELICS := {
@@ -356,6 +360,7 @@ func _save_run() -> void:
 	cfg.set_value("run", "node_type", current_node_type)
 	cfg.set_value("run", "node_idx", current_node_idx)
 	cfg.set_value("run", "relics", player_relics)
+	cfg.set_value("run", "bonus_cards", run_bonus_card_ids)
 	cfg.save(SAVE_PATH)
 	_refresh_has_run_save()
 
@@ -422,6 +427,7 @@ func _continue_run() -> void:
 		current_node_type = cfg.get_value("run", "node_type", "")
 		current_node_idx = cfg.get_value("run", "node_idx", -1)
 		player_relics = cfg.get_value("run", "relics", [])
+		run_bonus_card_ids = cfg.get_value("run", "bonus_cards", [])
 		enemy_kind = cfg.get_value("run", "enemy_kind", "minotaur" if current_node_type == "elite" else "guardian")
 		enemy_title = "MINOTAURO" if enemy_kind == "minotaur" else ("GUARDIANO DEL TEMPIO · ÉLITE" if current_node_type == "elite" else ("GUARDIANO DEL TEMPIO · SIGNORE" if current_node_type == "boss" else "GUARDIANO DEL TEMPIO"))
 		hand.clear()
@@ -648,6 +654,7 @@ func _begin_run(god_name: String) -> void:
 	player_block = 0
 	player_buffs.clear()
 	player_relics.clear()
+	run_bonus_card_ids.clear()
 	energy = 3
 	enemy_hp = 55
 	enemy_max_hp = 55
@@ -1164,6 +1171,12 @@ func _deck_pool(god_name: String) -> Array:
 		var gods: Array = card.get("gods", [])
 		if gods.is_empty() or gods.has(god_name):
 			pool.append(card)
+	for rid in run_bonus_card_ids:
+		for card in REWARD_POOL:
+			if card.id == rid:
+				var gods2: Array = card.get("gods", [])
+				if gods2.is_empty() or gods2.has(god_name):
+					pool.append(card)
 	return pool
 
 func _build_draw_pile() -> void:
@@ -1978,6 +1991,55 @@ func _abandon_run() -> void:
 	in_run = false
 	_show_menu()
 
+func _roll_card_reward() -> Dictionary:
+	if randf() >= 0.35 or REWARD_POOL.is_empty():
+		return {}
+	var pool: Array = []
+	for card in REWARD_POOL:
+		var gods: Array = card.get("gods", [])
+		if (gods.is_empty() or gods.has(selected_god)) and not run_bonus_card_ids.has(card.id):
+			pool.append(card)
+	if pool.is_empty():
+		return {}
+	var card: Dictionary = pool[randi() % pool.size()]
+	run_bonus_card_ids.append(card.id)
+	_save_run()
+	return card
+
+func _show_card_reward(card: Dictionary) -> void:
+	var overlay := Control.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(dim)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(460, 0)
+	var psb := StyleBoxFlat.new()
+	psb.bg_color = Color("#241d38")
+	psb.border_color = Color("#d4af37")
+	psb.set_border_width_all(2)
+	psb.set_corner_radius_all(14)
+	psb.content_margin_left = 24
+	psb.content_margin_right = 24
+	psb.content_margin_top = 20
+	psb.content_margin_bottom = 20
+	panel.add_theme_stylebox_override("panel", psb)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 16)
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(vbox)
+	vbox.add_child(_make_label("CARTA TROVATA", 24, Color("#f0c66b")))
+	vbox.add_child(_make_label(card.name, 20, Color("#f4e9d2")))
+	vbox.add_child(_make_label(card.description, 16))
+	vbox.add_child(_make_button("Continua", func(): overlay.queue_free(); _show_map(), Vector2(220, 50)))
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(center)
+	center.add_child(panel)
+	add_child(overlay)
+
 func _finish_battle(victory: bool) -> void:
 	battle_finished = true
 	_clear_run()
@@ -1999,7 +2061,11 @@ func _finish_battle(victory: bool) -> void:
 		current_node_idx = -1
 		current_node_type = ""
 		_save_map()
-		_show_map()
+		var drop := _roll_card_reward()
+		if drop.is_empty():
+			_show_map()
+		else:
+			_show_card_reward(drop)
 		return
 	_clear_map()
 	in_run = false
