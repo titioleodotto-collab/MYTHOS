@@ -51,7 +51,9 @@ const CARD_THEMES := {
 
 const KEYWORDS := {
 	"Ritorsione": "Si attiva se alla fine del turno è ancora in mano.",
-	"Unicità": "Dopo essere stata giocata, viene rimossa dallo scontro."
+	"Unicità": "Dopo essere stata giocata, viene rimossa dallo scontro.",
+	"Spike": "Quando il nemico attacca, subisce N danni (solo questo turno).",
+	"Riflesso": "La prossima volta che il nemico ti attacca, subisce il danno al posto tuo."
 }
 
 const GODS := {
@@ -151,14 +153,14 @@ const CARD_POOL := [
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 5, "description": "Ottieni 5 scudi."},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 5, "description": "Ottieni 5 scudi."},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 5, "description": "Ottieni 5 scudi."},
-	{"id": "egida_atena", "name": "Egida di Atena", "cost": 1, "kind": "block", "value": 9, "counter": 3, "description": "Ottieni 9 scudi e 3 contro-attacco solo per questo turno.", "gods": ["Atena"]}
+	{"id": "egida_atena", "name": "Egida di Atena", "cost": 1, "kind": "block", "value": 9, "counter": 3, "description": "Ottieni 9 scudi e 3 Spike solo per questo turno.", "gods": ["Atena"]}
 ]
 
 const REWARD_POOL := [
 	{"id": "luce_di_giustizia", "name": "Luce di Giustizia", "cost": 2, "kind": "power", "value": 3, "rarity": "common", "keyword": "Unicità", "exhaust": true, "description": "Unicità: tutte le carte che applicano scudi danno +3.", "gods": ["Atena"]},
 	{"id": "legge_di_pallade", "name": "Legge di Pallade", "cost": 2, "kind": "skill", "rarity": "rare", "exhaust": true, "effect": "keep_block", "description": "I tuoi scudi non si azzerano alla fine del turno, per il resto della battaglia.", "gods": ["Atena"]},
 	{"id": "previsione", "name": "Previsione", "cost": 1, "kind": "skill", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "free_draw", "description": "Unicità: la prima carta pescata ogni turno costa 0.", "gods": ["Atena"]},
-	{"id": "scudo_di_bronzo", "name": "Scudo di bronzo", "cost": 1, "kind": "block", "value": 8, "counter": 2, "rarity": "common", "description": "Ottieni 8 scudi e 2 contro-attacco.", "gods": ["Atena"]},
+	{"id": "scudo_di_bronzo", "name": "Scudo di bronzo", "cost": 1, "kind": "block", "value": 8, "counter": 2, "rarity": "common", "description": "Ottieni 8 scudi e 2 Spike.", "gods": ["Atena"]},
 	{"id": "riflesso", "name": "Riflesso", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "reflect", "description": "Riflesso: la prossima volta che il nemico ti attacca, subisce il danno al posto tuo.", "gods": ["Atena"]},
 	{"id": "equilibrio", "name": "Equilibrio", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "equilibrio", "description": "Scarti una carta a caso: la prossima carta che ti dà scudi li raddoppia.", "gods": ["Atena"]},
 	{"id": "dardo_di_minerva", "name": "Dardo di Minerva", "cost": 1, "kind": "attack", "value": 5, "spike_value": 9, "rarity": "rare", "description": "Infligge 9 danni se hai Spike attivo, altrimenti 5.", "gods": ["Atena"]},
@@ -1986,17 +1988,28 @@ func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary)
 	cost_orb.add_child(cost_center)
 	card_button.add_child(cost_orb)
 
+func _card_keyword(card: Dictionary) -> String:
+	var kw := String(card.get("keyword", ""))
+	if kw != "" and KEYWORDS.has(kw):
+		return kw
+	var text := String(card.get("name", "")) + " " + String(card.get("description", ""))
+	for k in KEYWORDS.keys():
+		if text.contains(k):
+			return k
+	return ""
+
 func _on_card_hover(card_button: Button, card: Dictionary, entered: bool) -> void:
 	if entered:
 		hand_container.move_child(card_button, hand_container.get_child_count() - 1)
-		if card.has("keyword") and KEYWORDS.has(card.keyword):
-			_show_keyword_tooltip(card, card_button)
+		var kw := _card_keyword(card)
+		if kw != "":
+			_show_keyword_tooltip(kw, card_button)
 	elif keyword_tooltip != null:
 		keyword_tooltip.visible = false
 	var tw := card_button.create_tween()
 	tw.tween_property(card_button, "position:y", -HAND_RAISE if entered else 0.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
-func _show_keyword_tooltip(card: Dictionary, card_button: Button) -> void:
+func _show_keyword_tooltip(keyword: String, card_button: Button) -> void:
 	if battle_box == null:
 		return
 	if keyword_tooltip == null or not is_instance_valid(keyword_tooltip):
@@ -2011,7 +2024,7 @@ func _show_keyword_tooltip(card: Dictionary, card_button: Button) -> void:
 		battle_box.add_child(panel)
 		keyword_tooltip = panel
 	var label := keyword_tooltip.get_child(0) as Label
-	label.text = "%s: %s" % [card.keyword, KEYWORDS[card.keyword]]
+	label.text = "%s: %s" % [keyword, KEYWORDS[keyword]]
 	var card_pos: Vector2 = card_button.position + hand_container.position
 	var tip_x := card_pos.x + CARD_SIZE.x + 10
 	if tip_x + 250 > 1280:
