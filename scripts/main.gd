@@ -2037,12 +2037,9 @@ func _roll_card_reward() -> Dictionary:
 			pool.append(card)
 	if pool.is_empty():
 		return {}
-	var card: Dictionary = pool[randi() % pool.size()]
-	run_bonus_card_ids.append(card.id)
-	_save_run()
-	return card
+	return pool[randi() % pool.size()]
 
-func _show_card_reward(card: Dictionary) -> void:
+func _show_battle_rewards(gold: int, card: Dictionary) -> void:
 	var overlay := Control.new()
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
@@ -2050,7 +2047,7 @@ func _show_card_reward(card: Dictionary) -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(dim)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(460, 0)
+	panel.custom_minimum_size = Vector2(520, 0)
 	var psb := StyleBoxFlat.new()
 	psb.bg_color = Color("#241d38")
 	psb.border_color = Color("#d4af37")
@@ -2062,12 +2059,47 @@ func _show_card_reward(card: Dictionary) -> void:
 	psb.content_margin_bottom = 20
 	panel.add_theme_stylebox_override("panel", psb)
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 16)
+	vbox.add_theme_constant_override("separation", 14)
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	panel.add_child(vbox)
-	vbox.add_child(_make_label("CARTA TROVATA", 24, Color("#f0c66b")))
-	vbox.add_child(_make_label(card.name, 20, Color("#f4e9d2")))
-	vbox.add_child(_make_label(card.description, 16))
+	vbox.add_child(_make_label("RICOMPENSE", 26, Color("#f0c66b")))
+	vbox.add_child(_make_label("Clicca sugli oggetti per prenderli — il resto sarà perduto.", 14, Color("#cbb9e8")))
+	var tip := PanelContainer.new()
+	tip.visible = false
+	tip.z_index = 40
+	var tip_label := _make_label("", 13, Color("#e9e2ff"))
+	tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tip_label.custom_minimum_size = Vector2(240, 0)
+	tip.add_child(tip_label)
+	tip.add_theme_stylebox_override("panel", _panel_stylebox(Color("#1c1430"), Color("#c4b07f"), 2, 10, Vector4(12, 8, 12, 8)))
+	overlay.add_child(tip)
+	if gold > 0:
+		var gold_btn := _make_button("Oro        +%d" % gold, func(): pass, Vector2(300, 46))
+		gold_btn.pressed.connect(func():
+			run_gold += gold
+			_save_run()
+			gold_btn.disabled = true
+			gold_btn.text = "Oro        +%d  ✓" % gold)
+		vbox.add_child(gold_btn)
+	if not card.is_empty():
+		var card_btn := _make_button("?      %s      [%s]" % [card.name, String(CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")].label)], func(): pass, Vector2(300, 46))
+		card_btn.pressed.connect(func():
+			if not run_bonus_card_ids.has(card.id):
+				run_bonus_card_ids.append(card.id)
+				_save_run()
+			card_btn.disabled = true
+			card_btn.text = card.name + "      ✓")
+		card_btn.mouse_entered.connect(func():
+			var kw_text := ""
+			if card.has("keyword") and KEYWORDS.has(card.keyword):
+				kw_text = "\n" + card.keyword + ": " + KEYWORDS[card.keyword]
+			tip_label.text = "%s\n%s%s" % [card.name, card.description, kw_text]
+			tip.size = tip_label.get_combined_minimum_size() + Vector2(24, 16)
+			var gp: Vector2 = card_btn.get_global_position()
+			tip.position = Vector2(clampf(gp.x + 320, 10, 1000), clampf(gp.y - 10, 10, 620))
+			tip.visible = true)
+		card_btn.mouse_exited.connect(func(): tip.visible = false)
+		vbox.add_child(card_btn)
 	vbox.add_child(_make_button("Continua", func(): overlay.queue_free(); _show_map(), Vector2(220, 50)))
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -2091,17 +2123,13 @@ func _finish_battle(victory: bool) -> void:
 		box.add_child(_make_button("Torna al menu", _show_menu, Vector2(300, 60)))
 		return
 	if in_run and current_node_type != "boss":
-		run_gold += 50 if current_node_type == "elite" else 30
+		var reward_gold := 50 if current_node_type == "elite" else 30
 		if current_node_idx >= 0 and current_node_idx < map_nodes.size():
 			map_nodes[current_node_idx].done = true
 		current_node_idx = -1
 		current_node_type = ""
 		_save_map()
-		var drop := _roll_card_reward()
-		if drop.is_empty():
-			_show_map()
-		else:
-			_show_card_reward(drop)
+		_show_battle_rewards(reward_gold, _roll_card_reward())
 		return
 	_clear_map()
 	in_run = false
