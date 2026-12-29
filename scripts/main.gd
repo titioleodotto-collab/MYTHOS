@@ -186,7 +186,7 @@ func _input(event: InputEvent) -> void:
 func _make_label(text_value: String, size: int = 20, color: Color = Color("#f4e9d2")) -> Label:
 	var label := Label.new()
 	label.text = text_value
-	label.add_theme_font_override("font", FONT_CINZEL)
+	label.add_theme_font_override("font", FONT_SPARTACUS)
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
@@ -198,7 +198,7 @@ func _make_button(text_value: String, callback: Callable, min_size := Vector2(21
 	var button := Button.new()
 	button.text = text_value
 	button.custom_minimum_size = min_size
-	button.add_theme_font_override("font", FONT_CINZEL)
+	button.add_theme_font_override("font", FONT_SPARTACUS)
 	button.add_theme_font_size_override("font_size", 19)
 	button.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
 	button.add_theme_constant_override("outline_size", 2)
