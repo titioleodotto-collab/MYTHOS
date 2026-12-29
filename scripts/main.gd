@@ -119,6 +119,7 @@ var enemy_fatigue := 0
 var player_fatigue := 0
 var enemy_counter := 0
 var enemy_block_bonus := 0
+var shield_cards_played := 0
 var enemy_action_count := 0
 var enemy_move_idx := 0
 var map_scroll: ScrollContainer = null
@@ -182,7 +183,14 @@ const REWARD_POOL := [
 	{"id": "oculatezza", "name": "Oculatezza", "cost": 2, "kind": "power", "value": 9, "rarity": "rare", "effect": "block_per_energy", "description": "Alla fine di ogni turno, ogni energia inutilizzata ti dà 9 scudi.", "gods": ["Atena"]},
 	{"id": "lungimiranza", "name": "Lungimiranza", "cost": 2, "kind": "power", "value": 1, "rarity": "rare", "effect": "draw_bonus", "description": "Peschi 1 carta extra a inizio turno.", "gods": ["Atena"]},
 	{"id": "inesaustibile", "name": "Inesaustibile", "cost": 2, "kind": "power", "value": 1, "rarity": "legendary", "effect": "energy_bonus", "description": "Ottieni 1 energia extra a ogni turno.", "gods": ["Atena"]},
-	{"id": "prevenzione", "name": "Prevenzione", "cost": 2, "kind": "power", "value": 2, "rarity": "rare", "effect": "fatigue_block", "description": "Ogni volta che applichi Stanchezza a un nemico, ottieni 2 scudi.", "gods": ["Atena"]}
+	{"id": "prevenzione", "name": "Prevenzione", "cost": 2, "kind": "power", "value": 2, "rarity": "rare", "effect": "fatigue_block", "description": "Ogni volta che applichi Stanchezza a un nemico, ottieni 2 scudi.", "gods": ["Atena"]},
+	{"id": "astuzia", "name": "Astuzia", "cost": 1, "kind": "power", "value": 1, "rarity": "rare", "effect": "spike_on_block", "description": "Ogni volta che ottieni scudi, ottieni anche 1 Spike.", "gods": ["Atena"]},
+	{"id": "fortezza_divina", "name": "Fortezza Divina", "cost": 1, "kind": "block", "value": 12, "bonus_block": 5, "bonus_block_req": 10, "rarity": "common", "description": "Ottieni 12 scudi. Se hai già almeno 10 scudi, ottieni altri 5 scudi.", "gods": ["Atena"]},
+	{"id": "falsa_ritirata", "name": "Falsa Ritirata", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "fatigue_cond", "value": 4, "bonus_fatigue": 2, "fatigue_req": 6, "description": "Applica 4 Stanchezza. Se il nemico ha almeno 6 Stanchezza, applicane altre 2.", "gods": ["Atena"]},
+	{"id": "analisi", "name": "Analisi", "cost": 0, "kind": "skill", "rarity": "common", "effect": "analisi", "description": "Guarda le prime 3 carte del mazzo. Scegline una da mettere in cima al mazzo. Le altre tornano in ordine casuale.", "gods": ["Atena"]},
+	{"id": "pioggia_di_lance", "name": "Pioggia di Lance", "cost": 2, "kind": "attack", "value": 0, "shield_dmg": 3, "rarity": "legendary", "description": "Infligge 3 danni per ogni carta Scudo giocata durante questo combattimento.", "gods": ["Atena"]},
+	{"id": "provocazione", "name": "Provocazione", "cost": 0, "kind": "skill", "rarity": "rare", "effect": "provocazione", "description": "Se non subisci danni in questo turno, il nemico ottiene 3 Stanchezza.", "gods": ["Atena"]},
+	{"id": "punizione_divina", "name": "Punizione Divina", "cost": 2, "kind": "attack", "value": 14, "fatigue_dmg": 3, "fatigue_per": 3, "rarity": "rare", "description": "Infligge 14 danni. Infligge 3 danni aggiuntivi per ogni 3 Stanchezza del nemico.", "gods": ["Atena"]}
 ]
 
 const RELICS := {
@@ -448,6 +456,7 @@ func _save_run() -> void:
 	cfg.set_value("run", "player_fatigue", player_fatigue)
 	cfg.set_value("run", "enemy_counter", enemy_counter)
 	cfg.set_value("run", "enemy_block_bonus", enemy_block_bonus)
+	cfg.set_value("run", "shield_cards_played", shield_cards_played)
 	cfg.set_value("run", "enemy_action_count", enemy_action_count)
 	cfg.set_value("run", "enemy_move_idx", enemy_move_idx)
 	cfg.set_value("run", "energy", energy)
@@ -528,6 +537,7 @@ func _continue_run() -> void:
 		player_fatigue = cfg.get_value("run", "player_fatigue", 0)
 		enemy_counter = cfg.get_value("run", "enemy_counter", 0)
 		enemy_block_bonus = cfg.get_value("run", "enemy_block_bonus", 0)
+		shield_cards_played = cfg.get_value("run", "shield_cards_played", 0)
 		enemy_action_count = cfg.get_value("run", "enemy_action_count", 0)
 		enemy_move_idx = cfg.get_value("run", "enemy_move_idx", 0)
 		energy = cfg.get_value("run", "energy", 3)
@@ -1206,6 +1216,7 @@ func _enter_node_battle(node: Dictionary) -> void:
 	player_fatigue = 0
 	enemy_counter = 0
 	enemy_block_bonus = 0
+	shield_cards_played = 0
 	enemy_action_count = 0
 	enemy_move_idx = 0
 	turn_number = 1
@@ -1741,6 +1752,9 @@ func _update_battle_ui() -> void:
 		var fb := int(player_buffs.get("fatigue_block", 0))
 		if fb > 0:
 			_make_buff_chip(player_counter_badge, TEX_FATIGUE, fb, "Prevenzione: ogni volta che applichi Stanchezza a un nemico, ottieni %d scudi." % fb)
+		var sob := int(player_buffs.get("spike_on_block", 0))
+		if sob > 0:
+			_make_buff_chip(player_counter_badge, TEX_SPIKE_SHIELD, sob, "Astuzia: ogni volta che ottieni scudi, ottieni anche %d Spike." % sob)
 	if enemy_buff_badge != null:
 		for ch in enemy_buff_badge.get_children():
 			ch.queue_free()
@@ -2134,6 +2148,10 @@ func _play_card(index: int) -> void:
 			if player_relics.has("fulmine"):
 				value += 2
 			value += int(player_buffs.get("strength", 0))
+			if card.has("fatigue_dmg"):
+				value += int(card.fatigue_dmg) * (enemy_fatigue / int(card.get("fatigue_per", 3)))
+			if card.has("shield_dmg"):
+				value += int(card.shield_dmg) * shield_cards_played
 			value = maxi(0, value - player_fatigue)
 			var hits := int(card.get("hits", 1))
 			var dealt := 0
@@ -2154,6 +2172,7 @@ func _play_card(index: int) -> void:
 			_add_log("%s: %d danni al Guardiano." % [card.name, dealt])
 			if selected_god == "Atena" and not god_passive_used:
 				player_block += 3
+				_on_block_gained()
 				god_passive_used = true
 			if card.has("fatigue"):
 				enemy_fatigue += int(card.fatigue)
@@ -2175,7 +2194,12 @@ func _play_card(index: int) -> void:
 			if dbl > 0:
 				value *= 2
 				player_buffs["double_block"] = dbl - 1
+			if card.has("bonus_block") and player_block >= int(card.get("bonus_block_req", 10)):
+				value += int(card.bonus_block)
+				_add_log("%s: i tuoi scudi precedenti alimentano la difesa!" % card.name)
 			player_block += value
+			shield_cards_played += 1
+			_on_block_gained()
 			if card.has("counter"):
 				player_buffs["counterattack"] = int(player_buffs.get("counterattack", 0)) + int(card.counter)
 			_add_log("%s: ottieni %d scudi." % [card.name, value])
@@ -2204,6 +2228,9 @@ func _play_card(index: int) -> void:
 				"fatigue_block":
 					player_buffs["fatigue_block"] = int(card.get("value", 2))
 					_add_log("%s: gli scudi ti proteggeranno dalla fatica." % card.name)
+				"spike_on_block":
+					player_buffs["spike_on_block"] = int(card.get("value", 1))
+					_add_log("%s: i tuoi scudi nutriranno il tuo Spike." % card.name)
 				_:
 					player_buffs["block_bonus"] = int(player_buffs.get("block_bonus", 0)) + value
 					_add_log("%s: i tuoi scudi aumentano di %d." % [card.name, value])
@@ -2282,6 +2309,22 @@ func _play_card(index: int) -> void:
 					player_fatigue = int(ceil(total_f / 2.0))
 					enemy_fatigue = int(floor(total_f / 2.0))
 					_add_log("%s: buff e debuff spartiti equamente." % card.name)
+				"fatigue_cond":
+					var f := int(card.get("value", 4))
+					enemy_fatigue += f
+					_add_log("%s: applica %d Stanchezza." % [card.name, f])
+					_enemy_fatigued()
+					if enemy_fatigue >= int(card.get("fatigue_req", 6)):
+						var f2 := int(card.get("bonus_fatigue", 2))
+						enemy_fatigue += f2
+						_add_log("%s: il nemico è stremato: altre %d Stanchezza!" % [card.name, f2])
+						_enemy_fatigued()
+				"analisi":
+					_show_analisi_picker()
+					_add_log("%s: osservi il fondale del mazzo." % card.name)
+				"provocazione":
+					player_buffs["provocazione"] = player_hp
+					_add_log("%s: il nemico vorrà sangue." % card.name)
 	if selected_god == "Ade" and not god_passive_used:
 		player_hp = mini(player_max_hp, player_hp + 1)
 		god_passive_used = true
@@ -2529,17 +2572,26 @@ func _end_turn() -> void:
 			return
 	if not player_buffs.get("keep_block", false):
 		player_block = 0
+	if player_buffs.has("provocazione"):
+		if player_hp >= int(player_buffs["provocazione"]):
+			enemy_fatigue += 3
+			_add_log("Provocazione: il nemico è stremato (+3 Stanchezza).")
+			_enemy_fatigued()
+		player_buffs.erase("provocazione")
 	turn_number += 1
 	if turn_number == 2 and player_relics.has("turno2"):
 		player_block += 15 + int(player_buffs.get("block_bonus", 0))
 		_add_log("L'Egida del Secondo Turno si attiva: +15 scudi.")
+		_on_block_gained()
 	if player_relics.has("egida_ciclo") and turn_number % 3 == 0:
 		player_block += 15 + int(player_buffs.get("block_bonus", 0))
 		_add_log("L'Egida del Ciclo si attiva: +15 scudi.")
+		_on_block_gained()
 	var bpe := int(player_buffs.get("block_per_energy", 0))
 	if bpe > 0 and energy > 0:
 		player_block += energy * bpe
 		_add_log("Oculatezza: %d energia inutilizzata diventano %d scudi." % [energy, energy * bpe])
+		_on_block_gained()
 	energy = 3 + int(player_buffs.get("energy_bonus", 0))
 	for rid in player_relics:
 		var rr: Dictionary = RELICS.get(rid, {})
@@ -2563,6 +2615,79 @@ func _enemy_fatigued() -> void:
 	if fb > 0:
 		player_block += fb
 		_add_log("Prevenzione: ottieni %d scudi." % fb)
+		_on_block_gained()
+
+func _on_block_gained() -> void:
+	var s := int(player_buffs.get("spike_on_block", 0))
+	if s > 0:
+		player_buffs["counterattack"] = int(player_buffs.get("counterattack", 0)) + s
+		_add_log("Astuzia: +%d Spike." % s)
+
+func _show_analisi_picker() -> void:
+	var overlay := Control.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.z_index = 60
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(dim)
+	var panel := GREEK_PANEL.new()
+	panel.custom_minimum_size = Vector2(720, 0)
+	_greek_panel(panel, Color("#241d38"), Color("#c4b07f"))
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 14)
+	panel.add_child(vbox)
+	vbox.add_child(_make_label("Analisi — scegli una carta da mettere in cima al mazzo", 20, Color("#f0c66b")))
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 18)
+	vbox.add_child(row)
+	var n := draw_pile.size()
+	var k := mini(3, n)
+	for j in range(k):
+		var card: Dictionary = draw_pile[n - 1 - j]
+		var cb := Button.new()
+		cb.custom_minimum_size = CARD_SIZE
+		cb.size = CARD_SIZE
+		cb.text = ""
+		var ctheme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
+		_build_card_frame(cb, card, ctheme)
+		for ch in cb.get_children():
+			_ignore_mouse_deep(ch)
+		cb.pressed.connect(_analisi_pick.bind(j, overlay))
+		row.add_child(cb)
+	if k == 0:
+		vbox.add_child(_make_label("Il mazzo è vuoto.", 16, Color("#e9e2ff")))
+	vbox.add_child(_make_button("Salta", func(): overlay.queue_free(), Vector2(200, 44)))
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.add_child(panel)
+	overlay.add_child(center)
+	add_child(overlay)
+
+func _analisi_pick(idx: int, overlay: Control) -> void:
+	var n := draw_pile.size()
+	var k := mini(3, n)
+	if idx < 0 or idx >= k:
+		return
+	var chosen_pos := n - 1 - idx
+	var chosen: Dictionary = draw_pile[chosen_pos]
+	var others: Array = []
+	for j in range(k):
+		var pos := n - 1 - j
+		if pos != chosen_pos:
+			others.append(draw_pile[pos])
+	for j in range(k):
+		draw_pile.remove_at(draw_pile.size() - 1)
+	others.shuffle()
+	for c in others:
+		draw_pile.append(c)
+	draw_pile.append(chosen)
+	_add_log("Analisi: %s va in cima al mazzo." % chosen.name)
+	if is_instance_valid(overlay):
+		overlay.queue_free()
+	if battle_ui_ready:
+		_update_battle_ui()
 
 func _abandon_run() -> void:
 	_clear_run()
