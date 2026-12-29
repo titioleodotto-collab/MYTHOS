@@ -886,6 +886,10 @@ func _show_map() -> void:
 	stats.position = Vector2(430, 50)
 	stats.size = Vector2(420, 26)
 	box.add_child(stats)
+	var debug_btn := _make_button("Debug", _show_debug_cards, Vector2(90, 34))
+	debug_btn.position = Vector2(1170, 10)
+	debug_btn.add_theme_font_size_override("font_size", 15)
+	box.add_child(debug_btn)
 	var positions := _node_positions()
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(0, 80)
@@ -2064,8 +2068,10 @@ func _abandon_run() -> void:
 	in_run = false
 	_show_menu()
 
+const REWARD_RARITY_WEIGHTS := {"common": 55, "rare": 32, "legendary": 13}
+
 func _roll_card_reward() -> Dictionary:
-	if randf() >= 0.35 or REWARD_POOL.is_empty():
+	if randf() >= 0.5 or REWARD_POOL.is_empty():
 		return {}
 	var pool: Array = []
 	for card in REWARD_POOL:
@@ -2074,7 +2080,18 @@ func _roll_card_reward() -> Dictionary:
 			pool.append(card)
 	if pool.is_empty():
 		return {}
-	return pool[randi() % pool.size()]
+	var roll := randi() % 100
+	var acc := 0
+	var picked := ""
+	for rarity in ["common", "rare", "legendary"]:
+		acc += int(REWARD_RARITY_WEIGHTS[rarity])
+		if roll < acc:
+			picked = rarity
+			break
+	var same: Array = pool.filter(func(c): return String(c.get("rarity", "common")) == picked)
+	if same.is_empty():
+		same = pool
+	return same[randi() % same.size()]
 
 func _show_battle_rewards(gold: int, card: Dictionary) -> void:
 	var overlay := Control.new()
@@ -2137,6 +2154,39 @@ func _show_battle_rewards(gold: int, card: Dictionary) -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(center)
 	center.add_child(panel)
+	add_child(overlay)
+
+func _show_debug_cards() -> void:
+	var overlay := Control.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(dim)
+	var panel := GREEK_PANEL.new()
+	panel.custom_minimum_size = Vector2(560, 0)
+	_greek_panel(panel, Color("#241d38"), Color("#d4af37"))
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(vbox)
+	vbox.add_child(_make_label("DEBUG — carte ricompensa", 24, Color("#f0c66b")))
+	for card in REWARD_POOL:
+		var owned := run_bonus_card_ids.has(card.id)
+		var btn := _make_button("%s  [%s]%s" % [card.name, String(card.get("rarity", "common")).to_upper(), "  ✓" if owned else ""], func(): pass, Vector2(400, 40))
+		btn.add_theme_font_size_override("font_size", 16)
+		btn.pressed.connect(func():
+			if not run_bonus_card_ids.has(card.id):
+				run_bonus_card_ids.append(card.id)
+				_save_run()
+			btn.disabled = true
+			btn.text = "%s  [%s]  ✓" % [card.name, String(card.get("rarity", "common")).to_upper()])
+		vbox.add_child(btn)
+	vbox.add_child(_make_button("Chiudi", func(): overlay.queue_free(), Vector2(200, 46)))
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.add_child(panel)
+	overlay.add_child(center)
 	add_child(overlay)
 
 func _finish_battle(victory: bool) -> void:
