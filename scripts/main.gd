@@ -140,7 +140,7 @@ const CARD_POOL := [
 	{"id": "ambrosia", "name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
 ]
 
-const FAUNO_CURSE := {"id": "maledizione_fauno", "name": "Ombra del Fauno", "cost": 1, "kind": "curse", "value": 7, "keyword": "Ritorsione", "description": "Ritorsione: se è ancora in mano alla fine del turno, subisci 7 danni.", "curse": true}
+const FAUNO_CURSE := {"id": "maledizione_fauno", "name": "Ombra del Fauno", "cost": 1, "kind": "curse", "value": 7, "keyword": "Ritorsione", "description": "Ritorsione: subisci 7 danni.", "curse": true}
 
 var discovered_cards := {}
 var has_run_save := false
@@ -1252,7 +1252,7 @@ func _build_battle_ui() -> void:
 	enemy_label.size = Vector2(label_w, 30)
 	box.add_child(enemy_label)
 	var enemy_bar_w := int(enemy_size.x) - (60 if enemy_kind == "fauno" else 20)
-	var enemy_bar_y := 272.0 if enemy_kind == "fauno" else 184.0
+	var enemy_bar_y := 262.0 if enemy_kind == "fauno" else 184.0
 	var enemy_hp := _make_hp_bar(enemy_bar_w)
 	enemy_hp_bar = enemy_hp
 	enemy_hp.wrap.position = Vector2(enemy_art_wrap.position.x + (enemy_size.x - enemy_bar_w) * 0.5, enemy_bar_y)
