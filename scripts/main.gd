@@ -1204,39 +1204,28 @@ func _show_event() -> void:
 	var event: Dictionary = EVENTS[randi() % EVENTS.size()]
 	var overlay := Control.new()
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var tex := _event_image(event)
+	var bg := TextureRect.new()
+	if tex != null:
+		bg.texture = tex
+	else:
+		bg.texture = TEX_BACKGROUND
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(bg)
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
+	dim.color = Color(0, 0, 0, 0.45)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(dim)
 	var panel := GREEK_PANEL.new()
-	panel.custom_minimum_size = Vector2(880, 0)
+	panel.custom_minimum_size = Vector2(560, 0)
 	_greek_panel(panel, Color("#241d38"), Color("#9c7fc4"))
-	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 20)
-	panel.add_child(hbox)
-	var tex := _event_image(event)
-	if tex != null:
-		var art := TextureRect.new()
-		art.texture = tex
-		art.custom_minimum_size = Vector2(360, 380)
-		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		art.clip_contents = true
-		hbox.add_child(art)
-	else:
-		var ph := PanelContainer.new()
-		ph.custom_minimum_size = Vector2(360, 380)
-		ph.add_theme_stylebox_override("panel", _panel_stylebox(Color("#171226"), Color("#9c7fc4"), 2, 10))
-		var phv := VBoxContainer.new()
-		phv.alignment = BoxContainer.ALIGNMENT_CENTER
-		ph.add_child(phv)
-		phv.add_child(_make_label("✦", 90, Color("#9c7fc4")))
-		phv.add_child(_make_label(String(event.name), 20, Color("#e9e2ff")))
-		hbox.add_child(ph)
 	var right := VBoxContainer.new()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 12)
-	hbox.add_child(right)
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(right)
 	right.add_child(_make_label(String(event.name).to_upper(), 26, Color("#e9d5ff")))
 	right.add_child(_make_label(String(event.desc), 16, Color("#cbb9e8")))
 	for choice in event.choices:
