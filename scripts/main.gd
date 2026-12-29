@@ -224,6 +224,8 @@ func _load_progress() -> void:
 	if cfg.load(SAVE_PATH) != OK:
 		return
 	for card_id in cfg.get_value("progress", "cards", []):
+		if card_id == "dardo_di_minerva":
+			card_id = "lancia_perforante"
 		discovered_cards[card_id] = true
 	has_run_save = cfg.has_section("run")
 
@@ -501,11 +503,16 @@ func _continue_run() -> void:
 		for i in range(run_bonus_card_ids.size()):
 			if run_bonus_card_ids[i] == "scudo_atena":
 				run_bonus_card_ids[i] = "luce_di_giustizia"
+			elif run_bonus_card_ids[i] == "dardo_di_minerva":
+				run_bonus_card_ids[i] = "lancia_perforante"
 		for pile in [hand, draw_pile, discard_pile]:
 			for card in pile:
 				if card.get("id", "") == "scudo_atena":
 					card["id"] = "luce_di_giustizia"
 					card["name"] = "Luce di Giustizia"
+				elif card.get("id", "") == "dardo_di_minerva":
+					card["id"] = "lancia_perforante"
+					card["name"] = "Lancia Perforante"
 		if draw_pile.is_empty() and discard_pile.is_empty() and not hand.is_empty():
 			_rebuild_piles_excluding_hand()
 		log_lines.clear()
