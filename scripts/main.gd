@@ -148,7 +148,7 @@ const CARD_POOL := [
 
 const RELICS := {
 	"amuleto": {"name": "Amuleto di Vitalità", "icon": "res://assets/icons/hp.svg", "desc": "+5 vita massima e recuperi 5 vita."},
-	"turno2": {"name": "Egida del Secondo Turno", "icon": "res://assets/icons/shield.svg", "desc": "All'inizio del secondo turno ottieni 15 scudi."},
+	"turno2": {"name": "Egida della Vigilia", "icon": "res://assets/icons/shield.svg", "desc": "All'inizio del secondo turno ottieni 15 scudi."},
 	"fulmine": {"name": "Folgore di Zeus", "icon": "res://assets/icons/sword.svg", "desc": "Le carte d'attacco infliggono +2 danni."}
 }
 
@@ -198,7 +198,7 @@ func _make_label(text_value: String, size: int = 20, color: Color = Color("#f4e9
 	var label := Label.new()
 	label.text = text_value
 	label.add_theme_font_override("font", FONT_SPARTACUS)
-	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_font_size_override("font_size", int(round(size * 1.18)))
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
 	label.add_theme_constant_override("outline_size", 2)
@@ -210,7 +210,7 @@ func _make_button(text_value: String, callback: Callable, min_size := Vector2(21
 	button.text = text_value
 	button.custom_minimum_size = min_size
 	button.add_theme_font_override("font", FONT_SPARTACUS)
-	button.add_theme_font_size_override("font_size", 19)
+	button.add_theme_font_size_override("font_size", 22)
 	button.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
 	button.add_theme_constant_override("outline_size", 2)
 	button.add_theme_stylebox_override("normal", _menu_button_stylebox(false))
@@ -1501,7 +1501,7 @@ func _show_relic_tip(rid: String, anchor: Control) -> void:
 	var label := relic_tip.get_child(0) as Label
 	label.text = "%s\n%s" % [r.name, r.desc]
 	var gp: Vector2 = anchor.get_global_position()
-	relic_tip.position = Vector2(clampf(gp.x - 100, 10, 1000), clampf(gp.y - 110, 10, 540))
+	relic_tip.position = Vector2(clampf(gp.x - 90, 10, 1000), clampf(gp.y + 44, 10, 560))
 	relic_tip.visible = true
 
 func _show_pile_viewer(title_text: String, cards: Array) -> void:
