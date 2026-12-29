@@ -41,6 +41,10 @@ const CARD_THEMES := {
 	"curse": {"outer": Color("#3b1d5e"), "border": Color("#8b7bb8"), "banner": Color("#2a1345"), "text_bg": Color("#efe9f7"), "text": Color("#241536"), "badge_bg": Color("#3b1d5e"), "badge_text": Color("#d8c8f5"), "energy": Color("#6d28d9"), "ring": Color("#a78bfa"), "label": "MALEDIZIONE"}
 }
 
+const KEYWORDS := {
+	"Ritorsione": "Quando una carta presenta questa parola chiave, il suo effetto negativo si attiva se la carta è ancora in mano quando finisce il turno."
+}
+
 const GODS := {
 	"Zeus": {
 		"subtitle": "Signore del fulmine",
@@ -110,6 +114,7 @@ var player_counter_badge: Control = null
 var player_counter_label: Label = null
 var enemy_buff_badge: Control = null
 var enemy_buff_label: Label = null
+var keyword_tooltip: Control = null
 var battle_menu_panel: Control = null
 var enemy_sprite_rect: TextureRect = null
 var battle_box: Control = null
@@ -135,7 +140,7 @@ const CARD_POOL := [
 	{"id": "ambrosia", "name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
 ]
 
-const FAUNO_CURSE := {"id": "maledizione_fauno", "name": "Ombra del Fauno", "cost": 1, "kind": "curse", "value": 7, "description": "Se resta in mano a fine turno, subisci 7 danni. Puoi scartarla spendendo 1 energia.", "curse": true}
+const FAUNO_CURSE := {"id": "maledizione_fauno", "name": "Ombra del Fauno", "cost": 1, "kind": "curse", "value": 7, "keyword": "Ritorsione", "description": "Ritorsione: alla fine del turno subisci 7 danni. Giocandola la scarti.", "curse": true}
 
 var discovered_cards := {}
 var has_run_save := false
@@ -1490,8 +1495,8 @@ func _render_hand() -> void:
 		for child in card_button.get_children():
 			_ignore_mouse_deep(child)
 		card_button.position = Vector2(index * (CARD_SIZE.x - HAND_OVERLAP), 0)
-		card_button.mouse_entered.connect(_on_card_hover.bind(card_button, true))
-		card_button.mouse_exited.connect(_on_card_hover.bind(card_button, false))
+		card_button.mouse_entered.connect(_on_card_hover.bind(card_button, card, true))
+		card_button.mouse_exited.connect(_on_card_hover.bind(card_button, card, false))
 		var is_new: bool = card.get("_new", false)
 		if is_new:
 			card.erase("_new")
@@ -1603,11 +1608,35 @@ func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary)
 	cost_orb.add_child(cost_center)
 	card_button.add_child(cost_orb)
 
-func _on_card_hover(card_button: Button, entered: bool) -> void:
+func _on_card_hover(card_button: Button, card: Dictionary, entered: bool) -> void:
 	if entered:
 		hand_container.move_child(card_button, hand_container.get_child_count() - 1)
+		if card.has("keyword") and KEYWORDS.has(card.keyword):
+			_show_keyword_tooltip(card, card_button)
+	elif keyword_tooltip != null:
+		keyword_tooltip.visible = false
 	var tw := card_button.create_tween()
 	tw.tween_property(card_button, "position:y", -HAND_RAISE if entered else 0.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+func _show_keyword_tooltip(card: Dictionary, card_button: Button) -> void:
+	if battle_box == null:
+		return
+	if keyword_tooltip == null or not is_instance_valid(keyword_tooltip):
+		keyword_tooltip = null
+		var panel := PanelContainer.new()
+		panel.add_theme_stylebox_override("panel", _panel_stylebox(Color("#1c1430"), Color("#a78bfa"), 2, 10, Vector4(12, 8, 12, 8)))
+		panel.z_index = 40
+		var label := _make_label("", 13, Color("#e9e2ff"))
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size = Vector2(220, 0)
+		panel.add_child(label)
+		battle_box.add_child(panel)
+		keyword_tooltip = panel
+	var label := keyword_tooltip.get_child(0) as Label
+	label.text = "%s\n%s" % [card.keyword, KEYWORDS[card.keyword]]
+	var card_pos: Vector2 = card_button.position + hand_container.position
+	keyword_tooltip.position = Vector2(clampf(card_pos.x - 60, 10, 1050), card_pos.y - 130)
+	keyword_tooltip.visible = true
 
 func _play_card(index: int) -> void:
 	if battle_finished or battle_busy or index < 0 or index >= hand.size():
