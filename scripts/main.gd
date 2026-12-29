@@ -32,6 +32,7 @@ const CARD_ART_WIDTH := 143.0
 const TEX_ENERGY_ICON := preload("res://assets/icons/energy.svg")
 const TEX_MEANDER := preload("res://assets/icons/meander.svg")
 const FONT_SPARTACUS := preload("res://assets/fonts/spartacus.ttf")
+const TEX_RAYS := preload("res://assets/icons/rays.svg")
 const HAND_OVERLAP := 16
 const HAND_RAISE := 125.0
 
@@ -118,6 +119,7 @@ var player_hp_bar: Dictionary = {}
 var enemy_hp_bar: Dictionary = {}
 var player_counter_badge: Control = null
 var player_counter_label: Label = null
+var player_counter_icon: TextureRect = null
 var enemy_buff_badge: Control = null
 var enemy_buff_label: Label = null
 var keyword_tooltip: Control = null
@@ -150,7 +152,7 @@ const CARD_POOL := [
 ]
 
 const REWARD_POOL := [
-	{"id": "luce_di_giustizia", "name": "Luce di Giustizia", "cost": 1, "kind": "power", "value": 3, "rarity": "common", "keyword": "Unicità", "exhaust": true, "description": "Unicità: tutte le carte che applicano scudi danno +3.", "gods": ["Atena"]}
+	{"id": "luce_di_giustizia", "name": "Luce di Giustizia", "cost": 2, "kind": "power", "value": 3, "rarity": "common", "keyword": "Unicità", "exhaust": true, "description": "Unicità: tutte le carte che applicano scudi danno +3.", "gods": ["Atena"]}
 ]
 
 const RELICS := {
@@ -1286,6 +1288,7 @@ func _build_battle_ui() -> void:
 	counter_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	counter_row.add_theme_constant_override("separation", 4)
 	var counter_icon := TextureRect.new()
+	counter_icon.name = "CounterIcon"
 	counter_icon.texture = CARD_KIND_ICONS["attack"]
 	counter_icon.custom_minimum_size = Vector2(16, 16)
 	counter_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1297,6 +1300,7 @@ func _build_battle_ui() -> void:
 	player_counter_badge.add_child(counter_row)
 	player_counter_badge.visible = false
 	box.add_child(player_counter_badge)
+	player_counter_icon = counter_icon
 	var player_art := _make_art(GOD_ART_FULL[selected_god], Vector2(310, 360))
 	player_art_wrap = player_art[0]
 	player_art_wrap.position = Vector2(30, 215)
@@ -1473,7 +1477,14 @@ func _update_battle_ui() -> void:
 		pile_discard_button.text = "Cimitero (%d)" % discard_pile.size()
 	if player_counter_badge != null:
 		player_counter_badge.visible = not player_buffs.is_empty()
-		player_counter_label.text = str(player_buffs.get("counterattack", 0))
+		var counterattack := int(player_buffs.get("counterattack", 0))
+		var block_bonus := int(player_buffs.get("block_bonus", 0))
+		if block_bonus > 0:
+			player_counter_icon.texture = TEX_RAYS
+			player_counter_label.text = str(block_bonus)
+		elif counterattack > 0:
+			player_counter_icon.texture = CARD_KIND_ICONS["attack"]
+			player_counter_label.text = str(counterattack)
 	if enemy_buff_badge != null:
 		enemy_buff_badge.visible = enemy_kind == "minotaur" and enemy_strength > 0
 		enemy_buff_label.text = str(enemy_strength)
