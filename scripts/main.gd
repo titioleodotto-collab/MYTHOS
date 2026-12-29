@@ -23,7 +23,8 @@ const CARD_KIND_ICONS := {
 	"block": preload("res://assets/icons/shield.svg"),
 	"heal": preload("res://assets/icons/heal.svg"),
 	"curse": preload("res://assets/icons/sword.svg"),
-	"power": preload("res://assets/icons/heal.svg")
+	"power": preload("res://assets/icons/heal.svg"),
+	"skill": preload("res://assets/icons/rays.svg")
 }
 const CARD_ART_DIR := "res://assets/cards/"
 const CARD_SIZE := Vector2(155, 235)
@@ -40,7 +41,7 @@ const GREEK_OVERLAY := preload("res://scripts/greek_overlay.gd")
 const HAND_OVERLAP := 16
 const HAND_RAISE := 125.0
 
-const CARD_KIND_MAP := {"attack": "attack", "block": "skill", "heal": "power", "power": "power", "curse": "curse"}
+const CARD_KIND_MAP := {"attack": "attack", "block": "skill", "heal": "power", "power": "power", "curse": "curse", "skill": "skill"}
 const CARD_THEMES := {
 	"attack": {"outer": Color("#7a271a"), "border": Color("#c2a878"), "banner": Color("#5e1d14"), "text_bg": Color("#f3ebd8"), "text": Color("#291e1a"), "badge_bg": Color("#7a271a"), "badge_text": Color("#fde68a"), "energy": Color("#b91c1c"), "ring": Color("#fcd34d"), "label": "ATTACCO"},
 	"skill": {"outer": Color("#1d4e6e"), "border": Color("#b8c0c8"), "banner": Color("#153952"), "text_bg": Color("#eef3f7"), "text": Color("#132635"), "badge_bg": Color("#1d4e6e"), "badge_text": Color("#e0f2fe"), "energy": Color("#0369a1"), "ring": Color("#fcd34d"), "label": "ABILITÀ"},
@@ -154,7 +155,12 @@ const CARD_POOL := [
 ]
 
 const REWARD_POOL := [
-	{"id": "luce_di_giustizia", "name": "Luce di Giustizia", "cost": 2, "kind": "power", "value": 3, "rarity": "common", "keyword": "Unicità", "exhaust": true, "description": "Unicità: tutte le carte che applicano scudi danno +3.", "gods": ["Atena"]}
+	{"id": "luce_di_giustizia", "name": "Luce di Giustizia", "cost": 2, "kind": "power", "value": 3, "rarity": "common", "keyword": "Unicità", "exhaust": true, "description": "Unicità: tutte le carte che applicano scudi danno +3.", "gods": ["Atena"]},
+	{"id": "legge_di_pallade", "name": "Legge di Pallade", "cost": 2, "kind": "skill", "rarity": "rare", "exhaust": true, "effect": "keep_block", "description": "I tuoi scudi non si azzerano alla fine del turno, per il resto della battaglia.", "gods": ["Atena"]},
+	{"id": "previsione", "name": "Previsione", "cost": 1, "kind": "skill", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "free_draw", "description": "Unicità: la prima carta pescata ogni turno costa 0.", "gods": ["Atena"]},
+	{"id": "scudo_di_bronzo", "name": "Scudo di bronzo", "cost": 1, "kind": "block", "value": 8, "counter": 2, "rarity": "common", "description": "Ottieni 8 scudi e 2 contro-attacco.", "gods": ["Atena"]},
+	{"id": "riflesso", "name": "Riflesso", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "reflect", "description": "Riflesso: questo turno il nemico subisce il danno che ti infligge.", "gods": ["Atena"]},
+	{"id": "equilibrio", "name": "Equilibrio", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "equilibrio", "description": "Scarti una carta a caso: la prossima carta che ti dà scudi li raddoppia.", "gods": ["Atena"]}
 ]
 
 const RELICS := {
@@ -1200,6 +1206,10 @@ func _draw_cards(amount: int) -> void:
 		var card: Dictionary = draw_pile.pop_back()
 		card["_new"] = true
 		hand.append(card)
+		if player_buffs.get("free_draw", false) and not card.get("free_cost", false):
+			card["free_cost"] = true
+			player_buffs.erase("free_draw")
+			_add_log("Previsione: %s costa 0 questo turno." % card.name)
 		if not discovered_cards.has(card.id):
 			discovered_cards[card.id] = true
 			_save_progress()
@@ -1430,6 +1440,15 @@ func _update_battle_ui() -> void:
 			_make_buff_chip(player_counter_badge, TEX_RAYS, bb, "Luce di Giustizia: le carte che applicano scudi danno +%d, per il resto della battaglia." % bb)
 		if ca > 0:
 			_make_buff_chip(player_counter_badge, TEX_SPIKE_SHIELD, ca, "Spike: quando il nemico attacca, subisce %d danni (solo questo turno)." % ca)
+		if player_buffs.get("keep_block", false):
+			_make_buff_chip(player_counter_badge, CARD_KIND_ICONS["block"], -1, "Legge di Pallade: i tuoi scudi non si azzerano a fine turno.")
+		if player_buffs.get("reflect", false):
+			_make_buff_chip(player_counter_badge, TEX_RAYS, -1, "Riflesso: il nemico subisce il danno che ti infligge (fino a fine turno).")
+		var db := int(player_buffs.get("double_block", 0))
+		if db > 0:
+			_make_buff_chip(player_counter_badge, TEX_RAYS, db, "Equilibrio: le prossime carte che danno scudi li raddoppiano.")
+		if player_buffs.get("free_draw", false):
+			_make_buff_chip(player_counter_badge, TEX_RAYS, -1, "Previsione: la prossima carta pescata costa 0.")
 	if enemy_buff_badge != null:
 		for ch in enemy_buff_badge.get_children():
 			ch.queue_free()
@@ -1500,8 +1519,9 @@ func _make_buff_chip(parent: Control, icon_tex: Texture2D, value: int, tip: Stri
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(tr)
-	var lb := _make_label(str(value), 12, Color("#7ee2a0"))
-	row.add_child(lb)
+	if value >= 0:
+		var lb := _make_label(str(value), 12, Color("#7ee2a0"))
+		row.add_child(lb)
 	chip.add_child(row)
 	_ignore_mouse_deep(row)
 	chip.mouse_entered.connect(func(): _show_buff_tip(tip, chip))
@@ -1786,9 +1806,12 @@ func _play_card(index: int) -> void:
 	if battle_finished or battle_busy or index < 0 or index >= hand.size():
 		return
 	var card: Dictionary = hand[index]
-	if energy < int(card.cost):
+	var cost := int(card.cost)
+	if card.get("free_cost", false):
+		cost = 0
+	if energy < cost:
 		return
-	energy -= int(card.cost)
+	energy -= cost
 	var value := int(card.value)
 	match card.kind:
 		"attack":
@@ -1819,6 +1842,10 @@ func _play_card(index: int) -> void:
 				value += 3
 				god_passive_used = true
 			value += int(player_buffs.get("block_bonus", 0))
+			var dbl := int(player_buffs.get("double_block", 0))
+			if dbl > 0:
+				value *= 2
+				player_buffs["double_block"] = dbl - 1
 			player_block += value
 			if card.has("counter"):
 				player_buffs["counterattack"] = int(player_buffs.get("counterattack", 0)) + int(card.counter)
@@ -1831,10 +1858,37 @@ func _play_card(index: int) -> void:
 		"power":
 			player_buffs["block_bonus"] = int(player_buffs.get("block_bonus", 0)) + value
 			_add_log("%s: i tuoi scudi aumentano di %d." % [card.name, value])
+		"skill":
+			match String(card.get("effect", "")):
+				"keep_block":
+					player_buffs["keep_block"] = true
+					_add_log("%s: i tuoi scudi non si azzerano più." % card.name)
+				"free_draw":
+					player_buffs["free_draw"] = true
+					_add_log("%s: la prossima carta pescata costerà 0." % card.name)
+				"reflect":
+					player_buffs["reflect"] = true
+					_add_log("%s: il nemico subirà il danno che ti infligge." % card.name)
+				"equilibrio":
+					var others: Array = []
+					for i in range(hand.size()):
+						if i != index:
+							others.append(i)
+					if not others.is_empty():
+						var victim: int = others[randi() % others.size()]
+						var victim_card: Dictionary = hand[victim]
+						hand.remove_at(victim)
+						if victim < index:
+							index -= 1
+						discard_pile.append(victim_card)
+						_add_log("%s: scarti una carta." % card.name)
+					player_buffs["double_block"] = int(player_buffs.get("double_block", 0)) + 1
+					_add_log("%s: la prossima carta che dà scudi li raddoppia." % card.name)
 	if selected_god == "Ade" and not god_passive_used:
 		player_hp = mini(player_max_hp, player_hp + 1)
 		god_passive_used = true
 	hand.remove_at(index)
+	card.erase("free_cost")
 	if not card.get("exhaust", false):
 		discard_pile.append(card)
 	if enemy_hp <= 0:
@@ -1928,17 +1982,28 @@ func _end_turn() -> void:
 	else:
 		for i in range(int(action.hits)):
 			var hit_value := int(action.dmg)
-			var absorbed_hit := mini(player_block, hit_value)
-			player_block -= absorbed_hit
-			var actual_hit := hit_value - absorbed_hit
-			player_hp -= actual_hit
-			total_incoming += actual_hit
-			_float_damage(Vector2(160, 330), actual_hit)
+			if player_buffs.get("reflect", false):
+				var rdmg := maxi(0, hit_value - enemy_block)
+				enemy_block = maxi(0, enemy_block - hit_value)
+				enemy_hp -= rdmg
+				_float_damage(Vector2(1010, 360), rdmg)
+			else:
+				var absorbed_hit := mini(player_block, hit_value)
+				player_block -= absorbed_hit
+				var actual_hit := hit_value - absorbed_hit
+				player_hp -= actual_hit
+				total_incoming += actual_hit
+				_float_damage(Vector2(160, 330), actual_hit)
 		_add_log("%s attacca: %d danni subiti." % [enemy_title, total_incoming])
 		if total_incoming > 0:
 			_screen_shake(9.0)
 		_play_enemy_attack_anim()
 	enemy_action_count += 1
+	player_buffs.erase("reflect")
+	if enemy_hp <= 0:
+		battle_busy = false
+		_finish_battle(true)
+		return
 	if action.type == "attack" and enemy_kind == "minotaur":
 		enemy_move_idx = (enemy_move_idx + 1) % 3
 	if action.get("curse", false):
@@ -1977,7 +2042,8 @@ func _end_turn() -> void:
 			battle_busy = false
 			_finish_battle(false)
 			return
-	player_block = 0
+	if not player_buffs.get("keep_block", false):
+		player_block = 0
 	turn_number += 1
 	if turn_number == 2 and player_relics.has("turno2"):
 		player_block += 15 + int(player_buffs.get("block_bonus", 0))
@@ -1985,6 +2051,7 @@ func _end_turn() -> void:
 	energy = 3
 	god_passive_used = false
 	for leftover in hand:
+		leftover.erase("free_cost")
 		discard_pile.append(leftover)
 	hand.clear()
 	_draw_cards(5)
