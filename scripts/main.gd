@@ -2535,15 +2535,14 @@ func _show_run_deck() -> void:
 		cb.disabled = true
 		var ctheme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
 		_build_card_frame(cb, card, ctheme)
+		for ch in cb.get_children():
+			_ignore_mouse_deep(ch)
 		if int(entry.n) > 1:
 			var count_lbl := _make_label("×%d" % int(entry.n), 18, Color("#f0c66b"))
 			count_lbl.position = Vector2(CARD_SIZE.x - 34, CARD_SIZE.y - 30)
 			count_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
 			count_lbl.add_theme_constant_override("outline_size", 4)
 			cb.add_child(count_lbl)
-		for ch in cb.get_children():
-			if ch != count_lbl:
-				_ignore_mouse_deep(ch)
 		flow.add_child(cb)
 	vbox.add_child(_make_button("Chiudi", func(): overlay.queue_free(), Vector2(200, 46)))
 	var center := CenterContainer.new()
