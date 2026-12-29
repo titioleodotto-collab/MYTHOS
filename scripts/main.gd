@@ -140,7 +140,7 @@ const CARD_POOL := [
 	{"id": "ambrosia", "name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
 ]
 
-const FAUNO_CURSE := {"id": "maledizione_fauno", "name": "Ombra del Fauno", "cost": 1, "kind": "curse", "value": 7, "keyword": "Ritorsione", "description": "Ritorsione: alla fine del turno subisci 7 danni. Giocandola la scarti.", "curse": true}
+const FAUNO_CURSE := {"id": "maledizione_fauno", "name": "Ombra del Fauno", "cost": 1, "kind": "curse", "value": 7, "keyword": "Ritorsione", "description": "Ritorsione: se è ancora in mano alla fine del turno, subisci 7 danni.", "curse": true}
 
 var discovered_cards := {}
 var has_run_save := false
@@ -1235,17 +1235,21 @@ func _build_battle_ui() -> void:
 	else:
 		intent_text = "Attacco %d%s" % [int(next_action.dmg), " + Maledizione" if next_action.get("curse", false) else ""]
 	var is_fauno := enemy_kind == "fauno"
+	var label_x := 735.0 if is_fauno else 730.0
+	var label_w := 410.0 if is_fauno else 520.0
 	intent_label = _make_label(intent_text, 15, Color("#ff5340"))
-	intent_label.position = Vector2(730, 222.0 if is_fauno else 118.0)
-	intent_label.size = Vector2(520, 24)
+	intent_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	intent_label.position = Vector2(label_x, 222.0 if is_fauno else 118.0)
+	intent_label.size = Vector2(label_w, 24)
 	box.add_child(intent_label)
 	enemy_label = _make_label("", 21)
+	enemy_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	enemy_label.add_theme_constant_override("outline_size", 6)
 	var greek_font := SystemFont.new()
 	greek_font.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"])
 	enemy_label.add_theme_font_override("font", greek_font)
-	enemy_label.position = Vector2(730, 248.0 if is_fauno else 150.0)
-	enemy_label.size = Vector2(520, 30)
+	enemy_label.position = Vector2(label_x, 248.0 if is_fauno else 150.0)
+	enemy_label.size = Vector2(label_w, 30)
 	box.add_child(enemy_label)
 	var enemy_bar_w := int(enemy_size.x) - (60 if enemy_kind == "fauno" else 20)
 	var enemy_bar_y := 272.0 if enemy_kind == "fauno" else 184.0
@@ -1639,9 +1643,12 @@ func _show_keyword_tooltip(card: Dictionary, card_button: Button) -> void:
 		battle_box.add_child(panel)
 		keyword_tooltip = panel
 	var label := keyword_tooltip.get_child(0) as Label
-	label.text = "%s\n%s" % [card.keyword, KEYWORDS[card.keyword]]
+	label.text = "%s: %s" % [card.keyword, KEYWORDS[card.keyword]]
 	var card_pos: Vector2 = card_button.position + hand_container.position
-	keyword_tooltip.position = Vector2(clampf(card_pos.x - 60, 10, 1050), card_pos.y - 130)
+	var tip_x := card_pos.x + CARD_SIZE.x + 10
+	if tip_x + 250 > 1280:
+		tip_x = card_pos.x - 260
+	keyword_tooltip.position = Vector2(clampf(tip_x, 10, 1050), clampf(card_pos.y - 40, 10, 560))
 	keyword_tooltip.visible = true
 
 func _play_card(index: int) -> void:
@@ -1683,6 +1690,8 @@ func _play_card(index: int) -> void:
 		"heal":
 			player_hp = mini(player_max_hp, player_hp + value)
 			_add_log("L'Ambrosia ti restituisce %d vita." % value)
+		"curse":
+			_add_log("Scarti l'Ombra del Fauno: avoids the Ritorsione.")
 	if selected_god == "Ade" and not god_passive_used:
 		player_hp = mini(player_max_hp, player_hp + 1)
 		god_passive_used = true
