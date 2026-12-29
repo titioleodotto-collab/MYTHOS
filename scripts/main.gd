@@ -117,6 +117,8 @@ var enemy_kind := "guardian"
 var enemy_strength := 0
 var enemy_fatigue := 0
 var player_fatigue := 0
+var enemy_counter := 0
+var enemy_block_bonus := 0
 var enemy_action_count := 0
 var enemy_move_idx := 0
 var map_scroll: ScrollContainer = null
@@ -172,6 +174,7 @@ const REWARD_POOL := [
 	{"id": "catarsi", "name": "Catarsi", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "cleanse", "value": 4, "description": "Elimina un debuff a caso (fino a 4 Stanchezza).", "gods": ["Atena"]},
 	{"id": "saetta_di_minerva", "name": "Saetta di Minerva", "cost": 1, "kind": "attack", "value": 7, "fatigue": 2, "rarity": "rare", "description": "Infligge 7 danni e applica 2 Stanchezza.", "gods": ["Atena"]},
 	{"id": "partizione_equa", "name": "Partizione Equa", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "partizione", "description": "Spezza equamente buff e debuff tra te e il nemico.", "gods": ["Atena"]},
+	{"id": "malocchio", "name": "Malocchio", "cost": 1, "kind": "power", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "fatigue_on_hit", "description": "Unicità: quando il nemico attacca, ottiene 1 Stanchezza.", "gods": ["Atena"]},
 	{"id": "fendente", "name": "Fendente", "cost": 1, "kind": "attack", "value": 8, "rarity": "common", "description": "Infligge 8 danni.", "gods": []},
 	{"id": "riparo_cuoio", "name": "Riparo di Cuoio", "cost": 1, "kind": "block", "value": 6, "rarity": "common", "description": "Ottieni 6 scudi.", "gods": []},
 	{"id": "pugno_di_ferro", "name": "Pugno di Ferro", "cost": 2, "kind": "attack", "value": 12, "rarity": "rare", "description": "Infligge 12 danni.", "gods": []}
@@ -413,6 +416,8 @@ func _save_run() -> void:
 	cfg.set_value("run", "enemy_strength", enemy_strength)
 	cfg.set_value("run", "enemy_fatigue", enemy_fatigue)
 	cfg.set_value("run", "player_fatigue", player_fatigue)
+	cfg.set_value("run", "enemy_counter", enemy_counter)
+	cfg.set_value("run", "enemy_block_bonus", enemy_block_bonus)
 	cfg.set_value("run", "enemy_action_count", enemy_action_count)
 	cfg.set_value("run", "enemy_move_idx", enemy_move_idx)
 	cfg.set_value("run", "energy", energy)
@@ -491,6 +496,8 @@ func _continue_run() -> void:
 		enemy_strength = cfg.get_value("run", "enemy_strength", 0)
 		enemy_fatigue = cfg.get_value("run", "enemy_fatigue", 0)
 		player_fatigue = cfg.get_value("run", "player_fatigue", 0)
+		enemy_counter = cfg.get_value("run", "enemy_counter", 0)
+		enemy_block_bonus = cfg.get_value("run", "enemy_block_bonus", 0)
 		enemy_action_count = cfg.get_value("run", "enemy_action_count", 0)
 		enemy_move_idx = cfg.get_value("run", "enemy_move_idx", 0)
 		energy = cfg.get_value("run", "energy", 3)
@@ -1159,6 +1166,8 @@ func _enter_node_battle(node: Dictionary) -> void:
 	enemy_strength = 0
 	enemy_fatigue = 0
 	player_fatigue = 0
+	enemy_counter = 0
+	enemy_block_bonus = 0
 	enemy_action_count = 0
 	enemy_move_idx = 0
 	turn_number = 1
@@ -1677,6 +1686,11 @@ func _update_battle_ui() -> void:
 			_make_buff_chip(player_counter_badge, TEX_RAYS, -1, "Previsione: la prossima carta pescata costa 0.")
 		if player_fatigue > 0:
 			_make_buff_chip(player_counter_badge, TEX_FATIGUE, player_fatigue, "Stanchezza: le tue carte d'attacco infliggono -%d danni." % player_fatigue, true)
+		var pstr := int(player_buffs.get("strength", 0))
+		if pstr > 0:
+			_make_buff_chip(player_counter_badge, CARD_KIND_ICONS["attack"], pstr, "Forza: le tue carte d'attacco infliggono +%d danni." % pstr)
+		if player_buffs.get("fatigue_on_hit", false):
+			_make_buff_chip(player_counter_badge, TEX_FATIGUE, -1, "Malocchio: quando il nemico attacca, ottiene 1 Stanchezza.")
 	if enemy_buff_badge != null:
 		for ch in enemy_buff_badge.get_children():
 			ch.queue_free()
@@ -1684,6 +1698,10 @@ func _update_battle_ui() -> void:
 			_make_buff_chip(enemy_buff_badge, CARD_KIND_ICONS["attack"], enemy_strength, "Forza del Minotauro: i suoi attacchi infliggono +%d danni." % enemy_strength)
 		if enemy_fatigue > 0:
 			_make_buff_chip(enemy_buff_badge, TEX_FATIGUE, enemy_fatigue, "Stanchezza: i suoi attacchi infliggono -%d danni." % enemy_fatigue, true)
+		if enemy_counter > 0:
+			_make_buff_chip(enemy_buff_badge, TEX_SPIKE_SHIELD, enemy_counter, "Spike: quando attacchi, subisci %d danni." % enemy_counter, true)
+		if enemy_block_bonus > 0:
+			_make_buff_chip(enemy_buff_badge, TEX_SHIELD, enemy_block_bonus, "Difesa: i suoi scudi aumentano di %d." % enemy_block_bonus)
 	_render_hand()
 	_save_run()
 
@@ -2065,6 +2083,7 @@ func _play_card(index: int) -> void:
 				value = int(card.spike_value)
 			if player_relics.has("fulmine"):
 				value += 2
+			value += int(player_buffs.get("strength", 0))
 			value = maxi(0, value - player_fatigue)
 			var hits := int(card.get("hits", 1))
 			var dealt := 0
@@ -2089,6 +2108,13 @@ func _play_card(index: int) -> void:
 			if card.has("fatigue"):
 				enemy_fatigue += int(card.fatigue)
 				_add_log("%s: applica %d Stanchezza." % [card.name, int(card.fatigue)])
+			if enemy_counter > 0:
+				var cdmg := maxi(0, enemy_counter - player_block)
+				player_block = maxi(0, player_block - enemy_counter)
+				player_hp -= cdmg
+				_float_damage(Vector2(160, 330), cdmg)
+				_add_log("Il nemico contrattacca: %d danni." % cdmg)
+				enemy_counter -= 1
 		"block":
 			if selected_god == "Poseidone" and not god_passive_used:
 				value += 3
@@ -2105,12 +2131,16 @@ func _play_card(index: int) -> void:
 		"curse":
 			_add_log("Scarti l'Ombra del Fauno: avoids the Ritorsione.")
 		"power":
-			if String(card.get("effect", "")) == "free_draw":
-				player_buffs["free_draw"] = true
-				_add_log("%s: la prossima carta pescata costerà 0." % card.name)
-			else:
-				player_buffs["block_bonus"] = int(player_buffs.get("block_bonus", 0)) + value
-				_add_log("%s: i tuoi scudi aumentano di %d." % [card.name, value])
+			match String(card.get("effect", "")):
+				"free_draw":
+					player_buffs["free_draw"] = true
+					_add_log("%s: la prossima carta pescata costerà 0." % card.name)
+				"fatigue_on_hit":
+					player_buffs["fatigue_on_hit"] = true
+					_add_log("%s: il nemico sarà affaticato ad ogni attacco." % card.name)
+				_:
+					player_buffs["block_bonus"] = int(player_buffs.get("block_bonus", 0)) + value
+					_add_log("%s: i tuoi scudi aumentano di %d." % [card.name, value])
 		"skill":
 			match String(card.get("effect", "")):
 				"keep_block":
@@ -2158,21 +2188,32 @@ func _play_card(index: int) -> void:
 						player_fatigue -= removed
 						_add_log("%s: elimini %d Stanchezza." % [card.name, removed])
 				"partizione":
-					var old_pf := player_fatigue
-					var old_ef := enemy_fatigue
-					var p_given := 0
-					var e_given := 0
-					for k in ["block_bonus", "counterattack", "double_block", "spike_last"]:
+					for k in ["block_bonus", "double_block"]:
 						var v := int(player_buffs.get(k, 0))
 						var keep := int(ceil(v / 2.0))
-						p_given += v - keep
 						player_buffs[k] = keep
+						enemy_block_bonus += v - keep
+					for k in ["counterattack", "spike_last"]:
+						var v := int(player_buffs.get(k, 0))
+						var keep := int(ceil(v / 2.0))
+						player_buffs[k] = keep
+						enemy_counter += v - keep
 					var foe := enemy_strength
-					e_given = int(floor(foe / 2.0))
-					enemy_strength = int(ceil(foe / 2.0))
-					var total_old := old_pf + old_ef
-					player_fatigue = int(ceil(total_old / 2.0)) + e_given
-					enemy_fatigue = int(floor(total_old / 2.0)) + p_given
+					var foe_keep := int(ceil(foe / 2.0))
+					enemy_strength = foe_keep
+					if foe - foe_keep > 0:
+						player_buffs["strength"] = int(player_buffs.get("strength", 0)) + (foe - foe_keep)
+					var ec := enemy_counter
+					var ec_keep := int(ceil(ec / 2.0))
+					enemy_counter = ec_keep
+					player_buffs["counterattack"] = int(player_buffs.get("counterattack", 0)) + (ec - ec_keep)
+					var eb := enemy_block_bonus
+					var eb_keep := int(ceil(eb / 2.0))
+					enemy_block_bonus = eb_keep
+					player_buffs["block_bonus"] = int(player_buffs.get("block_bonus", 0)) + (eb - eb_keep)
+					var total_f := player_fatigue + enemy_fatigue
+					player_fatigue = int(ceil(total_f / 2.0))
+					enemy_fatigue = int(floor(total_f / 2.0))
 					_add_log("%s: buff e debuff spartiti equamente." % card.name)
 	if selected_god == "Ade" and not god_passive_used:
 		player_hp = mini(player_max_hp, player_hp + 1)
@@ -2186,11 +2227,15 @@ func _play_card(index: int) -> void:
 	card.erase("free_cost")
 	if not card.get("exhaust", false):
 		discard_pile.append(card)
-	var finish_battle := enemy_hp <= 0
+	var finish_result := 0
+	if enemy_hp <= 0:
+		finish_result = 1
+	elif player_hp <= 0:
+		finish_result = -1
 	if played_button != null and is_instance_valid(played_button):
-		_animate_played_card(played_button, card, finish_battle)
-	elif finish_battle:
-		_finish_battle(true)
+		_animate_played_card(played_button, card, finish_result)
+	elif finish_result != 0:
+		_finish_battle(finish_result > 0)
 	else:
 		_update_battle_ui()
 
@@ -2201,10 +2246,10 @@ func _lock_battle_input() -> void:
 		if is_instance_valid(b):
 			b.disabled = true
 
-func _animate_played_card(card_button: Button, card: Dictionary, finish_battle: bool) -> void:
+func _animate_played_card(card_button: Button, card: Dictionary, finish_result: int) -> void:
 	if battle_box == null or not is_instance_valid(card_button):
-		if finish_battle:
-			_finish_battle(true)
+		if finish_result != 0:
+			_finish_battle(finish_result > 0)
 		else:
 			_update_battle_ui()
 		return
@@ -2220,11 +2265,11 @@ func _animate_played_card(card_button: Button, card: Dictionary, finish_battle: 
 	tw.set_parallel(true)
 	tw.tween_property(card_button, "position", center_pos, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(card_button, "scale", Vector2(1.12, 1.12), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.chain().tween_callback(_card_play_phase2.bind(card_button, card, finish_battle))
+	tw.chain().tween_callback(_card_play_phase2.bind(card_button, card, finish_result))
 
-func _card_play_phase2(card_button: Button, card: Dictionary, finish_battle: bool) -> void:
+func _card_play_phase2(card_button: Button, card: Dictionary, finish_result: int) -> void:
 	if not is_instance_valid(card_button):
-		_end_card_animation(null, finish_battle)
+		_end_card_animation(null, finish_result)
 		return
 	var tw := create_tween()
 	if card.get("exhaust", false):
@@ -2243,14 +2288,14 @@ func _card_play_phase2(card_button: Button, card: Dictionary, finish_battle: boo
 		tw.tween_property(card_button, "position", target_pos, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_property(card_button, "scale", Vector2(0.35, 0.35), 0.28)
 		tw.tween_property(card_button, "modulate:a", 0.0, 0.28)
-	tw.chain().tween_callback(_end_card_animation.bind(card_button, finish_battle))
+	tw.chain().tween_callback(_end_card_animation.bind(card_button, finish_result))
 
-func _end_card_animation(card_button: Button, finish_battle: bool) -> void:
+func _end_card_animation(card_button: Button, finish_result: int) -> void:
 	if card_button != null and is_instance_valid(card_button):
 		card_button.queue_free()
 	battle_busy = false
-	if finish_battle:
-		_finish_battle(true)
+	if finish_result != 0:
+		_finish_battle(finish_result > 0)
 	else:
 		_update_battle_ui()
 
@@ -2341,7 +2386,7 @@ func _end_turn() -> void:
 		_add_log("Il Fauno esegue una baldoria sfrenata: +10 vita.")
 		_play_enemy_attack_anim()
 	elif action.type == "block":
-		enemy_block += 10
+		enemy_block += 10 + enemy_block_bonus
 		_add_log("Il Fauno alza 10 scudi.")
 		_play_enemy_attack_anim()
 	else:
@@ -2364,6 +2409,9 @@ func _end_turn() -> void:
 			_screen_shake(9.0)
 		_play_enemy_attack_anim()
 		player_buffs.erase("reflect")
+		if player_buffs.get("fatigue_on_hit", false):
+			enemy_fatigue += 1
+			_add_log("Malocchio avvolge il nemico: +1 Stanchezza.")
 	enemy_action_count += 1
 	if enemy_hp <= 0:
 		battle_busy = false
@@ -2422,6 +2470,8 @@ func _end_turn() -> void:
 		_add_log("L'Egida del Ciclo si attiva: +15 scudi.")
 	energy = 3
 	god_passive_used = false
+	enemy_fatigue = maxi(0, enemy_fatigue - 1)
+	player_fatigue = maxi(0, player_fatigue - 1)
 	for leftover in hand:
 		leftover.erase("free_cost")
 		discard_pile.append(leftover)
