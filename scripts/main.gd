@@ -508,12 +508,20 @@ func _show_card_list() -> void:
 		scroll.position = Vector2(10, 56)
 		scroll.size = Vector2(1260, 640)
 		box.add_child(scroll)
+		var pad := MarginContainer.new()
+		pad.add_theme_constant_override("margin_left", 12)
+		pad.add_theme_constant_override("margin_top", 12)
+		pad.add_theme_constant_override("margin_right", 12)
+		pad.add_theme_constant_override("margin_bottom", 12)
+		pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pad.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		scroll.add_child(pad)
 		var list := HFlowContainer.new()
-		list.custom_minimum_size = Vector2(1240, 0)
+		list.custom_minimum_size = Vector2(1220, 0)
 		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		list.add_theme_constant_override("h_separation", 16)
 		list.add_theme_constant_override("v_separation", 16)
-		scroll.add_child(list)
+		pad.add_child(list)
 		for pool in [CARD_POOL, REWARD_POOL]:
 			for card in pool:
 				if discovered_cards.has(card.id):
