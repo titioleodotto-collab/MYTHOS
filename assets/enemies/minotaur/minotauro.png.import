@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://boaivgbb8vgdn"
-path="res://.godot/imported/minotauro_attacco.png-25afe92461504896fbc7e2cca33b1367.ctex"
+uid="uid://x3k5wopp1arn"
+path="res://.godot/imported/minotauro.png-fbdd30c96181d6b47ff8159dc0ff1ee4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/enemies/minotauro_attacco.png"
-dest_files=["res://.godot/imported/minotauro_attacco.png-25afe92461504896fbc7e2cca33b1367.ctex"]
+source_file="res://assets/enemies/minotaur/minotauro.png"
+dest_files=["res://.godot/imported/minotauro.png-fbdd30c96181d6b47ff8159dc0ff1ee4.ctex"]
 
 [params]
 

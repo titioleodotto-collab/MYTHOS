@@ -1649,25 +1649,30 @@ func _play_card(index: int) -> void:
 	else:
 		_update_battle_ui()
 
+func _enemy_kind_texture(want_attack: bool) -> Texture2D:
+	if enemy_kind == "guardian":
+		return null
+	var dir := DirAccess.open("res://assets/enemies/" + enemy_kind)
+	if dir == null:
+		return null
+	for f in dir.get_files():
+		var is_attack := f.get_basename().to_lower().contains("attacco")
+		if is_attack != want_attack:
+			continue
+		if ["png", "jpg", "jpeg", "webp"].has(f.get_extension().to_lower()):
+			return load("res://assets/enemies/%s/%s" % [enemy_kind, f])
+	return null
+
 func _enemy_texture() -> Texture2D:
-	if enemy_kind != "guardian":
-		for ext in ["png", "jpg", "jpeg", "webp"]:
-			var candidate: String = "res://assets/enemies/" + enemy_kind + "." + ext
-			if ResourceLoader.exists(candidate):
-				return load(candidate)
-	return TEX_ENEMY
+	var custom := _enemy_kind_texture(false)
+	return custom if custom != null else TEX_ENEMY
 
 func _toggle_battle_menu() -> void:
 	if battle_menu_panel != null:
 		battle_menu_panel.visible = not battle_menu_panel.visible
 
 func _enemy_attack_texture() -> Texture2D:
-	if enemy_kind != "guardian":
-		for ext in ["png", "jpg", "jpeg", "webp"]:
-			var candidate: String = "res://assets/enemies/" + enemy_kind + "_attacco." + ext
-			if ResourceLoader.exists(candidate):
-				return load(candidate)
-	return null
+	return _enemy_kind_texture(true)
 
 func _play_enemy_attack_anim() -> void:
 	if enemy_mover == null:
