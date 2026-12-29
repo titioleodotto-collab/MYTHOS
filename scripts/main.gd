@@ -958,7 +958,7 @@ func _show_map() -> void:
 		if icon_path != "":
 			var icon := TextureRect.new()
 			icon.texture = load(icon_path)
-			icon.custom_minimum_size = Vector2(30, 30)
+			icon.custom_minimum_size = Vector2(44, 44)
 			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
