@@ -38,7 +38,7 @@ const TEX_GOLD := preload("res://assets/icons/gold.svg")
 const HAND_OVERLAP := 16
 const HAND_RAISE := 125.0
 
-const CARD_KIND_MAP := {"attack": "attack", "block": "skill", "heal": "power", "curse": "curse"}
+const CARD_KIND_MAP := {"attack": "attack", "block": "skill", "heal": "power", "power": "power", "curse": "curse"}
 const CARD_THEMES := {
 	"attack": {"outer": Color("#7a271a"), "border": Color("#c2a878"), "banner": Color("#5e1d14"), "text_bg": Color("#f3ebd8"), "text": Color("#291e1a"), "badge_bg": Color("#7a271a"), "badge_text": Color("#fde68a"), "energy": Color("#b91c1c"), "ring": Color("#fcd34d"), "label": "ATTACCO"},
 	"skill": {"outer": Color("#1d4e6e"), "border": Color("#b8c0c8"), "banner": Color("#153952"), "text_bg": Color("#eef3f7"), "text": Color("#132635"), "badge_bg": Color("#1d4e6e"), "badge_text": Color("#e0f2fe"), "energy": Color("#0369a1"), "ring": Color("#fcd34d"), "label": "ABILITÀ"},
