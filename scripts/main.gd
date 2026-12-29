@@ -514,7 +514,7 @@ func _show_god_selection() -> void:
 		var data: Dictionary = GODS[god_name]
 		var panel := GREEK_PANEL.new()
 		panel.custom_minimum_size = Vector2(260, 360)
-		_greek_panel(panel, Color("#241d38"), data.color, Vector4(10, 8, 10, 8))
+		_greek_panel(panel, Color("#241d38"), data.color, Vector4(24, 24, 24, 24))
 		var portrait_bg := TextureRect.new()
 		portrait_bg.texture = _god_portrait(god_name)
 		portrait_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
