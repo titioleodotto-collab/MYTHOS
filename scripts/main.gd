@@ -169,7 +169,7 @@ const REWARD_POOL := [
 	{"id": "lancia_perforante", "name": "Lancia Perforante", "cost": 1, "kind": "attack", "value": 5, "spike_value": 9, "rarity": "rare", "description": "Infligge 9 danni se hai Spike attivo, altrimenti 5.", "gods": ["Atena"]},
 	{"id": "scudo_spinato", "name": "Scudo Spinato", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "spike_last", "description": "Il tuo Spike dura un turno in più.", "gods": ["Atena"]},
 	{"id": "sfinimento", "name": "Sfinimento", "cost": 1, "kind": "skill", "rarity": "common", "effect": "fatigue_enemy", "value": 3, "description": "Applichi 3 Stanchezza a tutti.", "gods": ["Atena"]},
-	{"id": "catarsi", "name": "Catarsi", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "cleanse", "description": "Elimini 1 debuff a caso (Stanchezza).", "gods": ["Atena"]},
+	{"id": "catarsi", "name": "Catarsi", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "cleanse", "value": 4, "description": "Elimini fino a 4 Stanchezza.", "gods": ["Atena"]},
 	{"id": "saetta_di_minerva", "name": "Saetta di Minerva", "cost": 1, "kind": "attack", "value": 7, "fatigue": 2, "rarity": "rare", "description": "Infligge 7 danni e applica 2 Stanchezza.", "gods": ["Atena"]},
 	{"id": "partizione_equa", "name": "Partizione Equa", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "partizione", "description": "Spezza equamente buff e debuff tra te e il nemico.", "gods": ["Atena"]},
 	{"id": "fendente", "name": "Fendente", "cost": 1, "kind": "attack", "value": 8, "rarity": "common", "description": "Infligge 8 danni.", "gods": []},
@@ -1676,14 +1676,14 @@ func _update_battle_ui() -> void:
 		if player_buffs.get("free_draw", false):
 			_make_buff_chip(player_counter_badge, TEX_RAYS, -1, "Previsione: la prossima carta pescata costa 0.")
 		if player_fatigue > 0:
-			_make_buff_chip(player_counter_badge, TEX_FATIGUE, player_fatigue, "Stanchezza: le tue carte d'attacco infliggono -%d danni." % player_fatigue)
+			_make_buff_chip(player_counter_badge, TEX_FATIGUE, player_fatigue, "Stanchezza: le tue carte d'attacco infliggono -%d danni." % player_fatigue, true)
 	if enemy_buff_badge != null:
 		for ch in enemy_buff_badge.get_children():
 			ch.queue_free()
 		if enemy_kind == "minotaur" and enemy_strength > 0:
 			_make_buff_chip(enemy_buff_badge, CARD_KIND_ICONS["attack"], enemy_strength, "Forza del Minotauro: i suoi attacchi infliggono +%d danni." % enemy_strength)
 		if enemy_fatigue > 0:
-			_make_buff_chip(enemy_buff_badge, TEX_FATIGUE, enemy_fatigue, "Stanchezza: i suoi attacchi infliggono -%d danni." % enemy_fatigue)
+			_make_buff_chip(enemy_buff_badge, TEX_FATIGUE, enemy_fatigue, "Stanchezza: i suoi attacchi infliggono -%d danni." % enemy_fatigue, true)
 	_render_hand()
 	_save_run()
 
@@ -1735,10 +1735,13 @@ func _show_relic_tip(rid: String, anchor: Control) -> void:
 	relic_tip.position = Vector2(clampf(gp.x - 90, 10, 1000), clampf(gp.y + 44, 10, 560))
 	relic_tip.visible = true
 
-func _make_buff_chip(parent: Control, icon_tex: Texture2D, value: int, tip: String) -> void:
+func _make_buff_chip(parent: Control, icon_tex: Texture2D, value: int, tip: String, debuff := false) -> void:
 	var chip := PanelContainer.new()
 	chip.custom_minimum_size = Vector2(46, 26)
-	chip.add_theme_stylebox_override("panel", _panel_stylebox(Color("#142a1e"), Color("#4fae62"), 1, 6, Vector4(4, 1, 4, 1)))
+	var chip_bg := Color("#2a1418") if debuff else Color("#142a1e")
+	var chip_border := Color("#c25b5b") if debuff else Color("#4fae62")
+	var chip_text := Color("#e2a07e") if debuff else Color("#7ee2a0")
+	chip.add_theme_stylebox_override("panel", _panel_stylebox(chip_bg, chip_border, 1, 6, Vector4(4, 1, 4, 1)))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 3)
@@ -1750,7 +1753,7 @@ func _make_buff_chip(parent: Control, icon_tex: Texture2D, value: int, tip: Stri
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(tr)
 	if value >= 0:
-		var lb := _make_label(str(value), 12, Color("#7ee2a0"))
+		var lb := _make_label(str(value), 12, chip_text)
 		row.add_child(lb)
 	chip.add_child(row)
 	_ignore_mouse_deep(row)
@@ -2145,9 +2148,11 @@ func _play_card(index: int) -> void:
 					player_fatigue += f
 					_add_log("%s: tutti subiscono %d Stanchezza." % [card.name, f])
 				"cleanse":
-					if player_fatigue > 0:
-						player_fatigue -= 1
-						_add_log("%s: elimini 1 Stanchezza." % card.name)
+					var n := int(card.get("value", 4))
+					var removed := mini(n, player_fatigue)
+					player_fatigue -= removed
+					if removed > 0:
+						_add_log("%s: elimini %d Stanchezza." % [card.name, removed])
 					else:
 						_add_log("%s: nessun debuff da eliminare." % card.name)
 				"partizione":
@@ -2157,8 +2162,9 @@ func _play_card(index: int) -> void:
 							mine += 1
 							player_buffs.erase(b)
 					var foe := enemy_strength
-					enemy_fatigue = int(floor(enemy_fatigue / 2.0)) + int(ceil(mine / 2.0))
-					player_fatigue = int(floor(player_fatigue / 2.0)) + int(ceil(foe / 2.0))
+					var total_f := player_fatigue + enemy_fatigue + int(ceil(mine / 2.0)) + int(ceil(foe / 2.0))
+					player_fatigue = int(ceil(total_f / 2.0))
+					enemy_fatigue = int(floor(total_f / 2.0))
 					enemy_strength = int(floor(foe / 2.0))
 					for k in ["block_bonus", "counterattack", "double_block", "spike_last"]:
 						player_buffs[k] = int(floor(int(player_buffs.get(k, 0)) / 2.0))
