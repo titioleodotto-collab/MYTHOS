@@ -127,9 +127,12 @@ var player_mover: Control
 var enemy_mover: Control
 
 const CARD_POOL := [
-	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Zeus", "Atena", "Ade"]},
-	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Zeus", "Atena", "Ade"]},
-	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Zeus", "Atena", "Ade"]},
+	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Zeus", "Ade"]},
+	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Zeus", "Ade"]},
+	{"id": "fendente_rapido", "name": "Fendente rapido", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Zeus", "Ade"]},
+	{"id": "lancia_di_atena", "name": "Lancia di Atena", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Atena"]},
+	{"id": "saetta_di_atena", "name": "Saetta di Atena", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Atena"]},
+	{"id": "giudizio_di_atena", "name": "Giudizio di Atena", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Atena"]},
 	{"id": "catena_fulmini", "name": "Catena di fulmini", "cost": 1, "kind": "attack", "value": 3, "hits": 3, "description": "Infligge 3 danni 3 volte.", "gods": ["Zeus"]},
 	{"id": "colpo_tridente", "name": "Colpo di tridente", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Poseidone"]},
 	{"id": "ondata_fragorosa", "name": "Ondata fragorosa", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Poseidone"]},
