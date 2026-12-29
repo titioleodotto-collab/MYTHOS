@@ -440,6 +440,14 @@ func _continue_run() -> void:
 		discard_pile.clear()
 		for card in cfg.get_value("run", "discard_pile", []):
 			discard_pile.append(card)
+		for i in range(run_bonus_card_ids.size()):
+			if run_bonus_card_ids[i] == "scudo_atena":
+				run_bonus_card_ids[i] = "luce_di_giustizia"
+		for pile in [hand, draw_pile, discard_pile]:
+			for card in pile:
+				if card.get("id", "") == "scudo_atena":
+					card["id"] = "luce_di_giustizia"
+					card["name"] = "Luce di Giustizia"
 		if draw_pile.is_empty() and discard_pile.is_empty() and not hand.is_empty():
 			_rebuild_piles_excluding_hand()
 		log_lines.clear()
