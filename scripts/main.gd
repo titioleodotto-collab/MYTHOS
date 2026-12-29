@@ -33,6 +33,7 @@ const TEX_ENERGY_ICON := preload("res://assets/icons/energy.svg")
 const TEX_MEANDER := preload("res://assets/icons/meander.svg")
 const FONT_SPARTACUS := preload("res://assets/fonts/spartacus.ttf")
 const TEX_RAYS := preload("res://assets/icons/rays.svg")
+const TEX_SPIKE_SHIELD := preload("res://assets/icons/spike_shield.svg")
 const HAND_OVERLAP := 16
 const HAND_RAISE := 125.0
 
@@ -123,6 +124,7 @@ var player_counter_icon: TextureRect = null
 var enemy_buff_badge: Control = null
 var enemy_buff_label: Label = null
 var keyword_tooltip: Control = null
+var buff_tip: Control = null
 var battle_menu_panel: Control = null
 var enemy_sprite_rect: TextureRect = null
 var battle_box: Control = null
@@ -1289,7 +1291,7 @@ func _build_battle_ui() -> void:
 	counter_row.add_theme_constant_override("separation", 4)
 	var counter_icon := TextureRect.new()
 	counter_icon.name = "CounterIcon"
-	counter_icon.texture = CARD_KIND_ICONS["attack"]
+	counter_icon.texture = TEX_SPIKE_SHIELD
 	counter_icon.custom_minimum_size = Vector2(16, 16)
 	counter_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	counter_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -1298,6 +1300,17 @@ func _build_battle_ui() -> void:
 	player_counter_label = _make_label("0", 15, Color("#7ee2a0"))
 	counter_row.add_child(player_counter_label)
 	player_counter_badge.add_child(counter_row)
+	_ignore_mouse_deep(counter_row)
+	player_counter_badge.mouse_entered.connect(func():
+		var bb := int(player_buffs.get("block_bonus", 0))
+		var ca := int(player_buffs.get("counterattack", 0))
+		if bb > 0:
+			_show_buff_tip("Luce di Giustizia: le carte che applicano scudi danno +%d, per il resto della battaglia." % bb, player_counter_badge)
+		elif ca > 0:
+			_show_buff_tip("Spike: quando il nemico attacca, subisce %d danni (solo questo turno)." % ca, player_counter_badge))
+	player_counter_badge.mouse_exited.connect(func():
+		if buff_tip != null and is_instance_valid(buff_tip):
+			buff_tip.visible = false)
 	player_counter_badge.visible = false
 	box.add_child(player_counter_badge)
 	player_counter_icon = counter_icon
@@ -1364,6 +1377,13 @@ func _build_battle_ui() -> void:
 	enemy_buff_label = _make_label("0", 15, Color("#7ee2a0"))
 	enemy_buff_row.add_child(enemy_buff_label)
 	enemy_buff_badge.add_child(enemy_buff_row)
+	_ignore_mouse_deep(enemy_buff_row)
+	enemy_buff_badge.mouse_entered.connect(func():
+		if enemy_strength > 0:
+			_show_buff_tip("Forza del Minotauro: i suoi attacchi infliggono +%d danni." % enemy_strength, enemy_buff_badge))
+	enemy_buff_badge.mouse_exited.connect(func():
+		if buff_tip != null and is_instance_valid(buff_tip):
+			buff_tip.visible = false)
 	enemy_buff_badge.visible = false
 	box.add_child(enemy_buff_badge)
 	hand_container = Control.new()
@@ -1483,7 +1503,7 @@ func _update_battle_ui() -> void:
 			player_counter_icon.texture = TEX_RAYS
 			player_counter_label.text = str(block_bonus)
 		elif counterattack > 0:
-			player_counter_icon.texture = CARD_KIND_ICONS["attack"]
+			player_counter_icon.texture = TEX_SPIKE_SHIELD
 			player_counter_label.text = str(counterattack)
 	if enemy_buff_badge != null:
 		enemy_buff_badge.visible = enemy_kind == "minotaur" and enemy_strength > 0
@@ -1538,6 +1558,26 @@ func _show_relic_tip(rid: String, anchor: Control) -> void:
 	var gp: Vector2 = anchor.get_global_position()
 	relic_tip.position = Vector2(clampf(gp.x - 90, 10, 1000), clampf(gp.y + 44, 10, 560))
 	relic_tip.visible = true
+
+func _show_buff_tip(text: String, anchor: Control) -> void:
+	if battle_box == null:
+		return
+	if buff_tip == null or not is_instance_valid(buff_tip):
+		buff_tip = null
+		var panel := PanelContainer.new()
+		panel.add_theme_stylebox_override("panel", _panel_stylebox(Color("#1c1430"), Color("#7ee2a0"), 2, 10, Vector4(12, 8, 12, 8)))
+		panel.z_index = 40
+		var label := _make_label("", 13, Color("#e9e2ff"))
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size = Vector2(240, 0)
+		panel.add_child(label)
+		battle_box.add_child(panel)
+		buff_tip = panel
+	var label := buff_tip.get_child(0) as Label
+	label.text = text
+	var gp: Vector2 = anchor.get_global_position()
+	buff_tip.position = Vector2(clampf(gp.x - 100, 10, 1000), clampf(gp.y + 40, 10, 560))
+	buff_tip.visible = true
 
 func _show_pile_viewer(title_text: String, cards: Array) -> void:
 	if battle_box == null:
