@@ -36,6 +36,7 @@ const FONT_SPARTACUS := preload("res://assets/fonts/spartacus.ttf")
 const TEX_RAYS := preload("res://assets/icons/rays.svg")
 const TEX_SPIKE_SHIELD := preload("res://assets/icons/spike_shield.svg")
 const TEX_GOLD := preload("res://assets/icons/gold.svg")
+const TEX_FATIGUE := preload("res://assets/icons/fatigue.svg")
 const GREEK_PANEL := preload("res://scripts/greek_frame.gd")
 const GREEK_OVERLAY := preload("res://scripts/greek_overlay.gd")
 const HAND_OVERLAP := 16
@@ -114,6 +115,8 @@ var current_node_type := ""
 var enemy_title := "GUARDIANO DEL TEMPIO"
 var enemy_kind := "guardian"
 var enemy_strength := 0
+var enemy_fatigue := 0
+var player_fatigue := 0
 var enemy_action_count := 0
 var enemy_move_idx := 0
 var map_scroll: ScrollContainer = null
@@ -165,6 +168,10 @@ const REWARD_POOL := [
 	{"id": "equilibrio", "name": "Equilibrio", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "equilibrio", "description": "Scarti una carta a caso: la prossima carta che ti dà scudi li raddoppia.", "gods": ["Atena"]},
 	{"id": "lancia_perforante", "name": "Lancia Perforante", "cost": 1, "kind": "attack", "value": 5, "spike_value": 9, "rarity": "rare", "description": "Infligge 9 danni se hai Spike attivo, altrimenti 5.", "gods": ["Atena"]},
 	{"id": "scudo_spinato", "name": "Scudo Spinato", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "spike_last", "description": "Il tuo Spike dura un turno in più.", "gods": ["Atena"]},
+	{"id": "sfinimento", "name": "Sfinimento", "cost": 1, "kind": "skill", "rarity": "common", "effect": "fatigue_enemy", "value": 3, "description": "Applichi 3 Stanchezza a tutti.", "gods": ["Atena"]},
+	{"id": "catarsi", "name": "Catarsi", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "cleanse", "description": "Elimini 1 debuff a caso (Stanchezza).", "gods": ["Atena"]},
+	{"id": "saetta_di_minerva", "name": "Saetta di Minerva", "cost": 1, "kind": "attack", "value": 7, "fatigue": 2, "rarity": "rare", "description": "Infligge 7 danni e applica 2 Stanchezza.", "gods": ["Atena"]},
+	{"id": "partizione_equa", "name": "Partizione Equa", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "partizione", "description": "Spezza equamente buff e debuff tra te e il nemico.", "gods": ["Atena"]},
 	{"id": "fendente", "name": "Fendente", "cost": 1, "kind": "attack", "value": 8, "rarity": "common", "description": "Infligge 8 danni.", "gods": []},
 	{"id": "riparo_cuoio", "name": "Riparo di Cuoio", "cost": 1, "kind": "block", "value": 6, "rarity": "common", "description": "Ottieni 6 scudi.", "gods": []},
 	{"id": "pugno_di_ferro", "name": "Pugno di Ferro", "cost": 2, "kind": "attack", "value": 12, "rarity": "rare", "description": "Infligge 12 danni.", "gods": []}
@@ -404,6 +411,8 @@ func _save_run() -> void:
 	cfg.set_value("run", "enemy_block", enemy_block)
 	cfg.set_value("run", "enemy_kind", enemy_kind)
 	cfg.set_value("run", "enemy_strength", enemy_strength)
+	cfg.set_value("run", "enemy_fatigue", enemy_fatigue)
+	cfg.set_value("run", "player_fatigue", player_fatigue)
 	cfg.set_value("run", "enemy_action_count", enemy_action_count)
 	cfg.set_value("run", "enemy_move_idx", enemy_move_idx)
 	cfg.set_value("run", "energy", energy)
@@ -480,6 +489,8 @@ func _continue_run() -> void:
 		enemy_hp = cfg.get_value("run", "enemy_hp", 55)
 		enemy_block = cfg.get_value("run", "enemy_block", 0)
 		enemy_strength = cfg.get_value("run", "enemy_strength", 0)
+		enemy_fatigue = cfg.get_value("run", "enemy_fatigue", 0)
+		player_fatigue = cfg.get_value("run", "player_fatigue", 0)
 		enemy_action_count = cfg.get_value("run", "enemy_action_count", 0)
 		enemy_move_idx = cfg.get_value("run", "enemy_move_idx", 0)
 		energy = cfg.get_value("run", "energy", 3)
@@ -1146,6 +1157,8 @@ func _enter_node_battle(node: Dictionary) -> void:
 	enemy_max_hp = enemy_hp
 	enemy_block = 0
 	enemy_strength = 0
+	enemy_fatigue = 0
+	player_fatigue = 0
 	enemy_action_count = 0
 	enemy_move_idx = 0
 	turn_number = 1
@@ -1662,11 +1675,15 @@ func _update_battle_ui() -> void:
 			_make_buff_chip(player_counter_badge, TEX_RAYS, db, "Equilibrio: le prossime carte che danno scudi li raddoppiano.")
 		if player_buffs.get("free_draw", false):
 			_make_buff_chip(player_counter_badge, TEX_RAYS, -1, "Previsione: la prossima carta pescata costa 0.")
+		if player_fatigue > 0:
+			_make_buff_chip(player_counter_badge, TEX_FATIGUE, player_fatigue, "Stanchezza: le tue carte d'attacco infliggono -%d danni." % player_fatigue)
 	if enemy_buff_badge != null:
 		for ch in enemy_buff_badge.get_children():
 			ch.queue_free()
 		if enemy_kind == "minotaur" and enemy_strength > 0:
 			_make_buff_chip(enemy_buff_badge, CARD_KIND_ICONS["attack"], enemy_strength, "Forza del Minotauro: i suoi attacchi infliggono +%d danni." % enemy_strength)
+		if enemy_fatigue > 0:
+			_make_buff_chip(enemy_buff_badge, TEX_FATIGUE, enemy_fatigue, "Stanchezza: i suoi attacchi infliggono -%d danni." % enemy_fatigue)
 	_render_hand()
 	_save_run()
 
@@ -2045,6 +2062,7 @@ func _play_card(index: int) -> void:
 				value = int(card.spike_value)
 			if player_relics.has("fulmine"):
 				value += 2
+			value = maxi(0, value - player_fatigue)
 			var hits := int(card.get("hits", 1))
 			var dealt := 0
 			for i in range(hits):
@@ -2065,6 +2083,9 @@ func _play_card(index: int) -> void:
 			if selected_god == "Atena" and not god_passive_used:
 				player_block += 3
 				god_passive_used = true
+			if card.has("fatigue"):
+				enemy_fatigue += int(card.fatigue)
+				_add_log("%s: applica %d Stanchezza." % [card.name, int(card.fatigue)])
 		"block":
 			if selected_god == "Poseidone" and not god_passive_used:
 				value += 3
@@ -2118,6 +2139,30 @@ func _play_card(index: int) -> void:
 				"spike_last":
 					player_buffs["spike_last"] = int(player_buffs.get("spike_last", 0)) + 1
 					_add_log("%s: il tuo Spike durerà un turno in più." % card.name)
+				"fatigue_enemy":
+					var f := int(card.get("value", 3))
+					enemy_fatigue += f
+					player_fatigue += f
+					_add_log("%s: tutti subiscono %d Stanchezza." % [card.name, f])
+				"cleanse":
+					if player_fatigue > 0:
+						player_fatigue -= 1
+						_add_log("%s: elimini 1 Stanchezza." % card.name)
+					else:
+						_add_log("%s: nessun debuff da eliminare." % card.name)
+				"partizione":
+					var mine := int(player_buffs.get("block_bonus", 0)) + int(player_buffs.get("counterattack", 0)) + int(player_buffs.get("double_block", 0)) + int(player_buffs.get("spike_last", 0))
+					for b in ["keep_block", "reflect", "free_draw"]:
+						if player_buffs.get(b, false):
+							mine += 1
+							player_buffs.erase(b)
+					var foe := enemy_strength
+					enemy_fatigue = int(floor(enemy_fatigue / 2.0)) + int(ceil(mine / 2.0))
+					player_fatigue = int(floor(player_fatigue / 2.0)) + int(ceil(foe / 2.0))
+					enemy_strength = int(floor(foe / 2.0))
+					for k in ["block_bonus", "counterattack", "double_block", "spike_last"]:
+						player_buffs[k] = int(floor(int(player_buffs.get(k, 0)) / 2.0))
+					_add_log("%s: buff e debuff spartiti equamente." % card.name)
 	if selected_god == "Ade" and not god_passive_used:
 		player_hp = mini(player_max_hp, player_hp + 1)
 		god_passive_used = true
@@ -2237,6 +2282,12 @@ func _play_enemy_attack_anim() -> void:
 		tw.tween_callback(func(): enemy_sprite_rect.texture = base_tex)
 
 func _enemy_next_action() -> Dictionary:
+	var action := _enemy_next_action_raw()
+	if action.has("dmg"):
+		action["dmg"] = maxi(0, int(action.dmg) - enemy_fatigue)
+	return action
+
+func _enemy_next_action_raw() -> Dictionary:
 	if enemy_kind == "minotaur":
 		if enemy_action_count % 3 == 2:
 			return {"type": "charge"}
