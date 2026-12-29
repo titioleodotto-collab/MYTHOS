@@ -34,6 +34,7 @@ const TEX_MEANDER := preload("res://assets/icons/meander.svg")
 const FONT_SPARTACUS := preload("res://assets/fonts/spartacus.ttf")
 const TEX_RAYS := preload("res://assets/icons/rays.svg")
 const TEX_SPIKE_SHIELD := preload("res://assets/icons/spike_shield.svg")
+const TEX_GOLD := preload("res://assets/icons/gold.svg")
 const HAND_OVERLAP := 16
 const HAND_RAISE := 125.0
 
@@ -2074,15 +2075,17 @@ func _show_battle_rewards(gold: int, card: Dictionary) -> void:
 	tip.add_theme_stylebox_override("panel", _panel_stylebox(Color("#1c1430"), Color("#c4b07f"), 2, 10, Vector4(12, 8, 12, 8)))
 	overlay.add_child(tip)
 	if gold > 0:
-		var gold_btn := _make_button("Oro        +%d" % gold, func(): pass, Vector2(300, 46))
+		var gold_btn := _make_button("+%d oro" % gold, func(): pass, Vector2(300, 46))
+		gold_btn.icon = TEX_GOLD
+		gold_btn.add_theme_constant_override("icon_max_width", 22)
 		gold_btn.pressed.connect(func():
 			run_gold += gold
 			_save_run()
 			gold_btn.disabled = true
-			gold_btn.text = "Oro        +%d  ✓" % gold)
+			gold_btn.text = "+%d oro  ✓" % gold)
 		vbox.add_child(gold_btn)
 	if not card.is_empty():
-		var card_btn := _make_button("?      %s      [%s]" % [card.name, String(CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")].label)], func(): pass, Vector2(300, 46))
+		var card_btn := _make_button("%s  [%s]" % [card.name, String(CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")].label)], func(): pass, Vector2(300, 46))
 		card_btn.pressed.connect(func():
 			if not run_bonus_card_ids.has(card.id):
 				run_bonus_card_ids.append(card.id)
