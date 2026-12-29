@@ -1190,7 +1190,8 @@ func _build_battle_ui() -> void:
 	player_art_wrap.position = Vector2(30, 215)
 	player_mover = player_art[1]
 	box.add_child(player_art_wrap)
-	var enemy_art := _make_art(TEX_ENEMY, Vector2(300, 290))
+	var enemy_texture := _enemy_texture()
+	var enemy_art := _make_art(enemy_texture, Vector2(300, 290))
 	enemy_art_wrap = enemy_art[0]
 	enemy_art_wrap.position = Vector2(940, 285)
 	enemy_mover = enemy_art[1]
@@ -1219,6 +1220,7 @@ func _build_battle_ui() -> void:
 	end_turn_button = _make_button("Termina turno", _end_turn, Vector2(176, 44))
 	actions.add_child(end_turn_button)
 	actions.add_child(_make_button("Abbandona", _abandon_run, Vector2(176, 44)))
+	actions.add_child(_make_button("Vinci", func(): _finish_battle(true), Vector2(176, 36)))
 
 func _make_hp_bar(bar_width: int) -> Dictionary:
 	var wrap := Control.new()
@@ -1586,6 +1588,14 @@ func _play_card(index: int) -> void:
 		_finish_battle(true)
 	else:
 		_update_battle_ui()
+
+func _enemy_texture() -> Texture2D:
+	if enemy_kind == "minotaur":
+		for ext in ["png", "jpg", "jpeg", "webp"]:
+			var candidate: String = "res://assets/enemies/minotauro." + ext
+			if ResourceLoader.exists(candidate):
+				return load(candidate)
+	return TEX_ENEMY
 
 func _enemy_next_action() -> Dictionary:
 	if enemy_kind == "minotaur":
