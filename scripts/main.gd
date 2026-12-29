@@ -162,11 +162,11 @@ const CARD_POOL := [
 ]
 
 const REWARD_POOL := [
-	{"id": "luce_di_giustizia", "name": "Luce di Giustizia", "cost": 2, "kind": "power", "value": 3, "rarity": "common", "keyword": "Unicità", "exhaust": true, "description": "Unicità: tutte le carte che applicano scudi danno +3.", "gods": ["Atena"]},
+	{"id": "luce_di_giustizia", "name": "Luce di Giustizia", "cost": 2, "kind": "power", "value": 3, "rarity": "common", "keyword": "Unicità", "exhaust": true, "description": "Unicità. \nTutte le carte che applicano scudi danno +3.", "gods": ["Atena"]},
 	{"id": "legge_di_pallade", "name": "Legge di Pallade", "cost": 2, "kind": "skill", "rarity": "rare", "exhaust": true, "effect": "keep_block", "description": "I tuoi scudi non si azzerano alla fine del turno, per il resto della battaglia.", "gods": ["Atena"]},
-	{"id": "previsione", "name": "Previsione", "cost": 2, "kind": "power", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "free_draw", "description": "Unicità: la prima carta pescata ogni turno costa 0.", "gods": ["Atena"]},
+	{"id": "previsione", "name": "Previsione", "cost": 2, "kind": "power", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "free_draw", "description": "Unicità. \nLa prima carta pescata ogni turno costa 0.", "gods": ["Atena"]},
 	{"id": "scudo_di_bronzo", "name": "Scudo di bronzo", "cost": 1, "kind": "block", "value": 8, "counter": 2, "rarity": "common", "description": "Ottieni 8 scudi e 2 Spike.", "gods": ["Atena"]},
-	{"id": "riflesso", "name": "Riflesso", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "reflect", "description": "Riflesso: la prossima volta che il nemico ti attacca, subisce il danno al posto tuo.", "gods": ["Atena"]},
+	{"id": "riflesso", "name": "Riflesso", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "reflect", "description": "La prossima volta che il nemico ti attacca, subisce il danno al posto tuo.", "gods": ["Atena"]},
 	{"id": "equilibrio", "name": "Equilibrio", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "equilibrio", "description": "Scarti una carta a caso: la prossima carta che ti dà scudi li raddoppia.", "gods": ["Atena"]},
 	{"id": "lancia_perforante", "name": "Lancia Perforante", "cost": 1, "kind": "attack", "value": 5, "spike_value": 9, "rarity": "rare", "description": "Infligge 9 danni se hai Spike attivo, altrimenti 5.", "gods": ["Atena"]},
 	{"id": "scudo_spinato", "name": "Scudo Spinato", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "spike_last", "description": "Il tuo Spike dura un turno in più.", "gods": ["Atena"]},
@@ -174,14 +174,15 @@ const REWARD_POOL := [
 	{"id": "catarsi", "name": "Catarsi", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "cleanse", "value": 4, "description": "Elimina un debuff a caso (fino a 4 Stanchezza).", "gods": ["Atena"]},
 	{"id": "saetta_di_minerva", "name": "Saetta di Minerva", "cost": 1, "kind": "attack", "value": 7, "fatigue": 2, "rarity": "rare", "description": "Infligge 7 danni e applica 2 Stanchezza.", "gods": ["Atena"]},
 	{"id": "partizione_equa", "name": "Partizione Equa", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "partizione", "description": "Spezza equamente buff e debuff tra te e il nemico.", "gods": ["Atena"]},
-	{"id": "malocchio", "name": "Difesa Pesante", "cost": 1, "kind": "power", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "fatigue_on_hit", "description": "Unicità: quando il nemico attacca, ottiene 1 Stanchezza.", "gods": ["Atena"]},
+	{"id": "malocchio", "name": "Difesa Pesante", "cost": 1, "kind": "power", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "fatigue_on_hit", "description": "Unicità. \nQuando il nemico attacca, ottiene 1 Stanchezza.", "gods": ["Atena"]},
 	{"id": "fendente", "name": "Fendente", "cost": 1, "kind": "attack", "value": 8, "rarity": "common", "description": "Infligge 8 danni.", "gods": []},
 	{"id": "riparo_cuoio", "name": "Riparo di Cuoio", "cost": 1, "kind": "block", "value": 6, "rarity": "common", "description": "Ottieni 6 scudi.", "gods": []},
 	{"id": "pugno_di_ferro", "name": "Pugno di Ferro", "cost": 2, "kind": "attack", "value": 12, "rarity": "rare", "description": "Infligge 12 danni.", "gods": []},
-	{"id": "munificenza", "name": "Munificenza", "cost": 1, "kind": "power", "value": 2, "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "energy_gain", "description": "Unicità: ottieni 2 energia.", "gods": ["Atena"]},
-	{"id": "oculatezza", "name": "Oculatezza", "cost": 2, "kind": "power", "value": 9, "rarity": "rare", "effect": "block_per_energy", "description": "Potere: alla fine di ogni turno, ogni energia inutilizzata ti dà 9 scudi.", "gods": ["Atena"]},
-	{"id": "lungimiranza", "name": "Lungimiranza", "cost": 2, "kind": "power", "value": 1, "rarity": "rare", "effect": "draw_bonus", "description": "Potere: peschi 1 carta extra a inizio turno.", "gods": ["Atena"]},
-	{"id": "inesaustibile", "name": "Inesaustibile", "cost": 2, "kind": "power", "value": 1, "rarity": "legendary", "effect": "energy_bonus", "description": "Potere: ottieni 1 energia extra a ogni turno.", "gods": ["Atena"]}
+	{"id": "munificenza", "name": "Munificenza", "cost": 1, "kind": "power", "value": 2, "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "energy_gain", "description": "Unicità. \nOttieni 2 energia.", "gods": ["Atena"]},
+	{"id": "oculatezza", "name": "Oculatezza", "cost": 2, "kind": "power", "value": 9, "rarity": "rare", "effect": "block_per_energy", "description": "Alla fine di ogni turno, ogni energia inutilizzata ti dà 9 scudi.", "gods": ["Atena"]},
+	{"id": "lungimiranza", "name": "Lungimiranza", "cost": 2, "kind": "power", "value": 1, "rarity": "rare", "effect": "draw_bonus", "description": "Peschi 1 carta extra a inizio turno.", "gods": ["Atena"]},
+	{"id": "inesaustibile", "name": "Inesaustibile", "cost": 2, "kind": "power", "value": 1, "rarity": "legendary", "effect": "energy_bonus", "description": "Ottieni 1 energia extra a ogni turno.", "gods": ["Atena"]},
+	{"id": "prevenzione", "name": "Prevenzione", "cost": 2, "kind": "power", "value": 2, "rarity": "rare", "effect": "fatigue_block", "description": "Ogni volta che applichi Stanchezza a un nemico, ottieni 2 scudi.", "gods": ["Atena"]}
 ]
 
 const RELICS := {
@@ -1737,6 +1738,9 @@ func _update_battle_ui() -> void:
 		var eb := int(player_buffs.get("energy_bonus", 0))
 		if eb > 0:
 			_make_buff_chip(player_counter_badge, TEX_ENERGY_ICON, eb, "Inesaustibile: ottieni %d energia extra a ogni turno." % eb)
+		var fb := int(player_buffs.get("fatigue_block", 0))
+		if fb > 0:
+			_make_buff_chip(player_counter_badge, TEX_FATIGUE, fb, "Prevenzione: ogni volta che applichi Stanchezza a un nemico, ottieni %d scudi." % fb)
 	if enemy_buff_badge != null:
 		for ch in enemy_buff_badge.get_children():
 			ch.queue_free()
@@ -2154,6 +2158,7 @@ func _play_card(index: int) -> void:
 			if card.has("fatigue"):
 				enemy_fatigue += int(card.fatigue)
 				_add_log("%s: applica %d Stanchezza." % [card.name, int(card.fatigue)])
+				_enemy_fatigued()
 			if enemy_counter > 0:
 				var cdmg := maxi(0, enemy_counter - player_block)
 				player_block = maxi(0, player_block - enemy_counter)
@@ -2196,6 +2201,9 @@ func _play_card(index: int) -> void:
 				"energy_bonus":
 					player_buffs["energy_bonus"] = int(player_buffs.get("energy_bonus", 0)) + int(card.get("value", 1))
 					_add_log("%s: avrai energia extra a ogni turno." % card.name)
+				"fatigue_block":
+					player_buffs["fatigue_block"] = int(card.get("value", 2))
+					_add_log("%s: gli scudi ti proteggeranno dalla fatica." % card.name)
 				_:
 					player_buffs["block_bonus"] = int(player_buffs.get("block_bonus", 0)) + value
 					_add_log("%s: i tuoi scudi aumentano di %d." % [card.name, value])
@@ -2235,6 +2243,7 @@ func _play_card(index: int) -> void:
 					enemy_fatigue += f
 					player_fatigue += f
 					_add_log("%s: tutti subiscono %d Stanchezza." % [card.name, f])
+					_enemy_fatigued()
 				"cleanse":
 					var options: Array = []
 					if player_fatigue > 0:
@@ -2470,6 +2479,7 @@ func _end_turn() -> void:
 		if player_buffs.get("fatigue_on_hit", false):
 			enemy_fatigue += 1
 			_add_log("Difesa Pesante avvolge il nemico: +1 Stanchezza.")
+			_enemy_fatigued()
 	enemy_action_count += 1
 	if enemy_hp <= 0:
 		battle_busy = false
@@ -2547,6 +2557,12 @@ func _end_turn() -> void:
 	await get_tree().create_timer(0.5).timeout
 	battle_busy = false
 	_update_battle_ui()
+
+func _enemy_fatigued() -> void:
+	var fb := int(player_buffs.get("fatigue_block", 0))
+	if fb > 0:
+		player_block += fb
+		_add_log("Prevenzione: ottieni %d scudi." % fb)
 
 func _abandon_run() -> void:
 	_clear_run()
