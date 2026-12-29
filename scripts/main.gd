@@ -159,7 +159,7 @@ const CARD_POOL := [
 const REWARD_POOL := [
 	{"id": "luce_di_giustizia", "name": "Luce di Giustizia", "cost": 2, "kind": "power", "value": 3, "rarity": "common", "keyword": "Unicità", "exhaust": true, "description": "Unicità: tutte le carte che applicano scudi danno +3.", "gods": ["Atena"]},
 	{"id": "legge_di_pallade", "name": "Legge di Pallade", "cost": 2, "kind": "skill", "rarity": "rare", "exhaust": true, "effect": "keep_block", "description": "I tuoi scudi non si azzerano alla fine del turno, per il resto della battaglia.", "gods": ["Atena"]},
-	{"id": "previsione", "name": "Previsione", "cost": 1, "kind": "skill", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "free_draw", "description": "Unicità: la prima carta pescata ogni turno costa 0.", "gods": ["Atena"]},
+	{"id": "previsione", "name": "Previsione", "cost": 2, "kind": "power", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "free_draw", "description": "Unicità: la prima carta pescata ogni turno costa 0.", "gods": ["Atena"]},
 	{"id": "scudo_di_bronzo", "name": "Scudo di bronzo", "cost": 1, "kind": "block", "value": 8, "counter": 2, "rarity": "common", "description": "Ottieni 8 scudi e 2 Spike.", "gods": ["Atena"]},
 	{"id": "riflesso", "name": "Riflesso", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "reflect", "description": "Riflesso: la prossima volta che il nemico ti attacca, subisce il danno al posto tuo.", "gods": ["Atena"]},
 	{"id": "equilibrio", "name": "Equilibrio", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "equilibrio", "description": "Scarti una carta a caso: la prossima carta che ti dà scudi li raddoppia.", "gods": ["Atena"]},
@@ -2081,8 +2081,12 @@ func _play_card(index: int) -> void:
 		"curse":
 			_add_log("Scarti l'Ombra del Fauno: avoids the Ritorsione.")
 		"power":
-			player_buffs["block_bonus"] = int(player_buffs.get("block_bonus", 0)) + value
-			_add_log("%s: i tuoi scudi aumentano di %d." % [card.name, value])
+			if String(card.get("effect", "")) == "free_draw":
+				player_buffs["free_draw"] = true
+				_add_log("%s: la prossima carta pescata costerà 0." % card.name)
+			else:
+				player_buffs["block_bonus"] = int(player_buffs.get("block_bonus", 0)) + value
+				_add_log("%s: i tuoi scudi aumentano di %d." % [card.name, value])
 		"skill":
 			match String(card.get("effect", "")):
 				"keep_block":
