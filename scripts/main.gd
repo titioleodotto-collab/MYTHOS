@@ -1731,9 +1731,9 @@ func _update_battle_ui() -> void:
 		var bpe := int(player_buffs.get("block_per_energy", 0))
 		if bpe > 0:
 			_make_buff_chip(player_counter_badge, TEX_SHIELD, bpe, "Oculatezza: alla fine del turno, ogni energia inutilizzata dà %d scudi." % bpe)
-		var db := int(player_buffs.get("draw_bonus", 0))
-		if db > 0:
-			_make_buff_chip(player_counter_badge, CARD_KIND_ICONS["block"], db, "Lungimiranza: peschi %d carte extra a inizio turno." % db)
+		var drawb := int(player_buffs.get("draw_bonus", 0))
+		if drawb > 0:
+			_make_buff_chip(player_counter_badge, CARD_KIND_ICONS["block"], drawb, "Lungimiranza: peschi %d carte extra a inizio turno." % drawb)
 		var eb := int(player_buffs.get("energy_bonus", 0))
 		if eb > 0:
 			_make_buff_chip(player_counter_badge, TEX_ENERGY_ICON, eb, "Inesaustibile: ottieni %d energia extra a ogni turno." % eb)
