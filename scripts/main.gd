@@ -150,7 +150,7 @@ const CARD_POOL := [
 ]
 
 const REWARD_POOL := [
-	{"id": "scudo_atena", "name": "Scudo di Atena", "cost": 1, "kind": "power", "value": 3, "rarity": "common", "keyword": "Unicità", "exhaust": true, "description": "Unicità: tutte le carte che applicano scudi danno +3.", "gods": ["Atena"]}
+	{"id": "luce_di_giustizia", "name": "Luce di Giustizia", "cost": 1, "kind": "power", "value": 3, "rarity": "common", "keyword": "Unicità", "exhaust": true, "description": "Unicità: tutte le carte che applicano scudi danno +3.", "gods": ["Atena"]}
 ]
 
 const RELICS := {

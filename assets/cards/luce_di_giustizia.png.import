@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://3jto1u01gmx7"
-path="res://.godot/imported/scudo_atena.png-27f6daae215b506d9672eea93f758fc2.ctex"
+path="res://.godot/imported/luce_di_giustizia.png-6b246518cf3c53dfb43905ca7bbfb7da.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cards/scudo_atena.png"
-dest_files=["res://.godot/imported/scudo_atena.png-27f6daae215b506d9672eea93f758fc2.ctex"]
+source_file="res://assets/cards/luce_di_giustizia.png"
+dest_files=["res://.godot/imported/luce_di_giustizia.png-6b246518cf3c53dfb43905ca7bbfb7da.ctex"]
 
 [params]
 
