@@ -174,7 +174,7 @@ const REWARD_POOL := [
 	{"id": "catarsi", "name": "Catarsi", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "cleanse", "value": 4, "description": "Elimina un debuff a caso (fino a 4 Stanchezza).", "gods": ["Atena"]},
 	{"id": "saetta_di_minerva", "name": "Saetta di Minerva", "cost": 1, "kind": "attack", "value": 7, "fatigue": 2, "rarity": "rare", "description": "Infligge 7 danni e applica 2 Stanchezza.", "gods": ["Atena"]},
 	{"id": "partizione_equa", "name": "Partizione Equa", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "partizione", "description": "Spezza equamente buff e debuff tra te e il nemico.", "gods": ["Atena"]},
-	{"id": "malocchio", "name": "Malocchio", "cost": 1, "kind": "power", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "fatigue_on_hit", "description": "Unicità: quando il nemico attacca, ottiene 1 Stanchezza.", "gods": ["Atena"]},
+	{"id": "malocchio", "name": "Difesa Pesante", "cost": 1, "kind": "power", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "fatigue_on_hit", "description": "Unicità: quando il nemico attacca, ottiene 1 Stanchezza.", "gods": ["Atena"]},
 	{"id": "fendente", "name": "Fendente", "cost": 1, "kind": "attack", "value": 8, "rarity": "common", "description": "Infligge 8 danni.", "gods": []},
 	{"id": "riparo_cuoio", "name": "Riparo di Cuoio", "cost": 1, "kind": "block", "value": 6, "rarity": "common", "description": "Ottieni 6 scudi.", "gods": []},
 	{"id": "pugno_di_ferro", "name": "Pugno di Ferro", "cost": 2, "kind": "attack", "value": 12, "rarity": "rare", "description": "Infligge 12 danni.", "gods": []}
@@ -1698,7 +1698,7 @@ func _update_battle_ui() -> void:
 		if pstr > 0:
 			_make_buff_chip(player_counter_badge, CARD_KIND_ICONS["attack"], pstr, "Forza: le tue carte d'attacco infliggono +%d danni." % pstr)
 		if player_buffs.get("fatigue_on_hit", false):
-			_make_buff_chip(player_counter_badge, TEX_FATIGUE, -1, "Malocchio: quando il nemico attacca, ottiene 1 Stanchezza.")
+			_make_buff_chip(player_counter_badge, TEX_FATIGUE, -1, "Difesa Pesante: quando il nemico attacca, ottiene 1 Stanchezza.")
 	if enemy_buff_badge != null:
 		for ch in enemy_buff_badge.get_children():
 			ch.queue_free()
@@ -2419,7 +2419,7 @@ func _end_turn() -> void:
 		player_buffs.erase("reflect")
 		if player_buffs.get("fatigue_on_hit", false):
 			enemy_fatigue += 1
-			_add_log("Malocchio avvolge il nemico: +1 Stanchezza.")
+			_add_log("Difesa Pesante avvolge il nemico: +1 Stanchezza.")
 	enemy_action_count += 1
 	if enemy_hp <= 0:
 		battle_busy = false
@@ -2513,11 +2513,19 @@ func _show_run_deck() -> void:
 	scroll.custom_minimum_size = Vector2(880, 480)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	vbox.add_child(scroll)
+	var pad := MarginContainer.new()
+	pad.add_theme_constant_override("margin_left", 12)
+	pad.add_theme_constant_override("margin_top", 12)
+	pad.add_theme_constant_override("margin_right", 12)
+	pad.add_theme_constant_override("margin_bottom", 12)
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(pad)
 	var flow := HFlowContainer.new()
 	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	flow.add_theme_constant_override("h_separation", 10)
 	flow.add_theme_constant_override("v_separation", 10)
-	scroll.add_child(flow)
+	pad.add_child(flow)
 	var counts := {}
 	var order: Array = []
 	for card in _deck_pool(selected_god):
