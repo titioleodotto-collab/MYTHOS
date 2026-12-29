@@ -159,7 +159,7 @@ const REWARD_POOL := [
 	{"id": "legge_di_pallade", "name": "Legge di Pallade", "cost": 2, "kind": "skill", "rarity": "rare", "exhaust": true, "effect": "keep_block", "description": "I tuoi scudi non si azzerano alla fine del turno, per il resto della battaglia.", "gods": ["Atena"]},
 	{"id": "previsione", "name": "Previsione", "cost": 1, "kind": "skill", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "free_draw", "description": "Unicità: la prima carta pescata ogni turno costa 0.", "gods": ["Atena"]},
 	{"id": "scudo_di_bronzo", "name": "Scudo di bronzo", "cost": 1, "kind": "block", "value": 8, "counter": 2, "rarity": "common", "description": "Ottieni 8 scudi e 2 contro-attacco.", "gods": ["Atena"]},
-	{"id": "riflesso", "name": "Riflesso", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "reflect", "description": "Riflesso: questo turno il nemico subisce il danno che ti infligge.", "gods": ["Atena"]},
+	{"id": "riflesso", "name": "Riflesso", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "reflect", "description": "Riflesso: la prossima volta che il nemico ti attacca, subisce il danno al posto tuo.", "gods": ["Atena"]},
 	{"id": "equilibrio", "name": "Equilibrio", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "equilibrio", "description": "Scarti una carta a caso: la prossima carta che ti dà scudi li raddoppia.", "gods": ["Atena"]},
 	{"id": "dardo_di_minerva", "name": "Dardo di Minerva", "cost": 1, "kind": "attack", "value": 5, "spike_value": 9, "rarity": "rare", "description": "Infligge 9 danni se hai Spike attivo, altrimenti 5.", "gods": ["Atena"]},
 	{"id": "scudo_spinato", "name": "Scudo Spinato", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "spike_last", "description": "Il tuo Spike dura un turno in più.", "gods": ["Atena"]}
@@ -488,23 +488,30 @@ func _show_card_list() -> void:
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 		box.add_child(scroll)
-		var list := VBoxContainer.new()
+		var list := HFlowContainer.new()
 		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		list.add_theme_constant_override("separation", 4)
+		list.add_theme_constant_override("h_separation", 10)
+		list.add_theme_constant_override("v_separation", 10)
 		scroll.add_child(list)
 		for pool in [CARD_POOL, REWARD_POOL]:
 			for card in pool:
 				if discovered_cards.has(card.id):
-					_add_card_row(list, card)
+					var cb := Button.new()
+					cb.custom_minimum_size = CARD_SIZE
+					cb.disabled = true
+					cb.text = ""
+					var ctheme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
+					_build_card_frame(cb, card, ctheme)
+					for ch in cb.get_children():
+						_ignore_mouse_deep(ch)
+					list.add_child(cb)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
 	box.add_child(_make_button("Indietro", _show_menu, Vector2(240, 54)))
 
 func _add_card_row(list: VBoxContainer, card: Dictionary) -> void:
-	var name_label := _make_label("• " + card.name, 18, Color("#f4e9d2"))
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	list.add_child(name_label)
+	pass
 
 func _god_portrait(god_name: String) -> Texture2D:
 	var god_dir := "res://assets/characters/%s/" % god_name.to_snake_case()
@@ -2034,8 +2041,8 @@ func _end_turn() -> void:
 		if total_incoming > 0:
 			_screen_shake(9.0)
 		_play_enemy_attack_anim()
+		player_buffs.erase("reflect")
 	enemy_action_count += 1
-	player_buffs.erase("reflect")
 	if enemy_hp <= 0:
 		battle_busy = false
 		_finish_battle(true)
