@@ -226,8 +226,30 @@ var discovered_cards := {}
 var has_run_save := false
 
 func _ready() -> void:
+	theme = _make_scroll_theme()
 	_load_progress()
 	_show_menu()
+
+func _make_scroll_theme() -> Theme:
+	var t := Theme.new()
+	var grabber: Texture2D = load("res://assets/icons/scroll_grabber.svg")
+	for sb_type in ["VScrollBar", "HScrollBar"]:
+		t.set_icon("grabber", sb_type, grabber)
+		t.set_icon("grabber_highlight", sb_type, grabber)
+		t.set_icon("grabber_pressed", sb_type, grabber)
+		t.set_icon("grabber_disabled", sb_type, grabber)
+		var track := StyleBoxFlat.new()
+		track.bg_color = Color("#171226")
+		track.border_color = Color("#c4b07f")
+		track.set_border_width_all(1)
+		track.set_corner_radius_all(4)
+		track.content_margin_left = 2
+		track.content_margin_right = 2
+		track.content_margin_top = 2
+		track.content_margin_bottom = 2
+		t.set_stylebox("scroll", sb_type, track)
+		t.set_stylebox("scroll_focus", sb_type, StyleBoxEmpty.new())
+	return t
 
 func _load_progress() -> void:
 	var cfg := ConfigFile.new()
