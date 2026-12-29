@@ -147,9 +147,9 @@ const CARD_POOL := [
 	{"id": "colpo_tridente", "name": "Colpo di tridente", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Poseidone"]},
 	{"id": "ondata_fragorosa", "name": "Ondata fragorosa", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Poseidone"]},
 	{"id": "lancia_degli_abissi", "name": "Lancia degli abissi", "cost": 1, "kind": "attack", "value": 7, "description": "Infligge 7 danni.", "gods": ["Poseidone"]},
-	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
-	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
-	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
+	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 5, "description": "Ottieni 5 scudi."},
+	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 5, "description": "Ottieni 5 scudi."},
+	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 5, "description": "Ottieni 5 scudi."},
 	{"id": "egida_atena", "name": "Egida di Atena", "cost": 1, "kind": "block", "value": 9, "counter": 3, "description": "Ottieni 9 scudi e 3 contro-attacco solo per questo turno.", "gods": ["Atena"]},
 	{"id": "ambrosia", "name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
 ]
@@ -160,7 +160,9 @@ const REWARD_POOL := [
 	{"id": "previsione", "name": "Previsione", "cost": 1, "kind": "skill", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "free_draw", "description": "Unicità: la prima carta pescata ogni turno costa 0.", "gods": ["Atena"]},
 	{"id": "scudo_di_bronzo", "name": "Scudo di bronzo", "cost": 1, "kind": "block", "value": 8, "counter": 2, "rarity": "common", "description": "Ottieni 8 scudi e 2 contro-attacco.", "gods": ["Atena"]},
 	{"id": "riflesso", "name": "Riflesso", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "reflect", "description": "Riflesso: questo turno il nemico subisce il danno che ti infligge.", "gods": ["Atena"]},
-	{"id": "equilibrio", "name": "Equilibrio", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "equilibrio", "description": "Scarti una carta a caso: la prossima carta che ti dà scudi li raddoppia.", "gods": ["Atena"]}
+	{"id": "equilibrio", "name": "Equilibrio", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "equilibrio", "description": "Scarti una carta a caso: la prossima carta che ti dà scudi li raddoppia.", "gods": ["Atena"]},
+	{"id": "dardo_di_minerva", "name": "Dardo di Minerva", "cost": 1, "kind": "attack", "value": 5, "spike_value": 9, "rarity": "rare", "description": "Infligge 9 danni se hai Spike attivo, altrimenti 5.", "gods": ["Atena"]},
+	{"id": "scudo_spinato", "name": "Scudo Spinato", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "spike_last", "description": "Il tuo Spike dura un turno in più.", "gods": ["Atena"]}
 ]
 
 const RELICS := {
@@ -1842,6 +1844,8 @@ func _play_card(index: int) -> void:
 	var value := int(card.value)
 	match card.kind:
 		"attack":
+			if player_buffs.get("counterattack", 0) > 0 and card.has("spike_value"):
+				value = int(card.spike_value)
 			if player_relics.has("fulmine"):
 				value += 2
 			var hits := int(card.get("hits", 1))
@@ -1911,6 +1915,9 @@ func _play_card(index: int) -> void:
 						_add_log("%s: scarti una carta." % card.name)
 					player_buffs["double_block"] = int(player_buffs.get("double_block", 0)) + 1
 					_add_log("%s: la prossima carta che dà scudi li raddoppia." % card.name)
+				"spike_last":
+					player_buffs["spike_last"] = int(player_buffs.get("spike_last", 0)) + 1
+					_add_log("%s: il tuo Spike durerà un turno in più." % card.name)
 	if selected_god == "Ade" and not god_passive_used:
 		player_hp = mini(player_max_hp, player_hp + 1)
 		god_passive_used = true
@@ -2049,7 +2056,11 @@ func _end_turn() -> void:
 		enemy_hp -= counter_damage
 		_add_log("La Egida di Atena trafigge il nemico: %d danni." % counter_damage)
 		_float_damage(Vector2(1010, 360), counter_damage)
-		player_buffs.erase("counterattack")
+		if int(player_buffs.get("counterattack", 0)) > 0:
+			if int(player_buffs.get("spike_last", 0)) > 0:
+				player_buffs["spike_last"] = int(player_buffs["spike_last"]) - 1
+			else:
+				player_buffs.erase("counterattack")
 		if enemy_hp <= 0:
 			battle_busy = false
 			_finish_battle(true)
