@@ -1309,12 +1309,18 @@ func _show_pile_viewer(title_text: String, cards: Array) -> void:
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		vbox.add_child(scroll)
+		var pile_margin := MarginContainer.new()
+		pile_margin.add_theme_constant_override("margin_top", 10)
+		pile_margin.add_theme_constant_override("margin_bottom", 8)
+		pile_margin.add_theme_constant_override("margin_left", 10)
+		pile_margin.add_theme_constant_override("margin_right", 10)
+		scroll.add_child(pile_margin)
 		var row := HBoxContainer.new()
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
 		row.add_theme_constant_override("separation", 10)
 		for card in cards:
 			row.add_child(_make_static_card(card))
-		scroll.add_child(row)
+		pile_margin.add_child(row)
 	vbox.add_child(_make_button("Chiudi", func(): overlay.queue_free(), Vector2(200, 46)))
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
