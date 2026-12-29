@@ -246,7 +246,7 @@ func _menu_button_stylebox(hover := false, pressed := false, disabled := false) 
 func _build_base(title_text: String, title_size := 42, margin := 28, bg_texture := TEX_BACKGROUND, bg_path := "") -> VBoxContainer:
 	_clear_screen()
 	var bg := TextureRect.new()
-	if bg_path != "" and ResourceLoader.exists(bg_path):
+	if bg_path != "" and (ResourceLoader.exists(bg_path) or FileAccess.file_exists(bg_path)):
 		bg.texture = load(bg_path)
 	else:
 		bg.texture = bg_texture
@@ -481,7 +481,7 @@ func _god_portrait(god_name: String) -> Texture2D:
 	var god_dir := "res://assets/characters/%s/" % god_name.to_snake_case()
 	for ext in ["png", "jpg", "jpeg", "webp"]:
 		var candidate: String = god_dir + god_name.to_snake_case() + "_portrait." + ext
-		if ResourceLoader.exists(candidate):
+		if ResourceLoader.exists(candidate) or FileAccess.file_exists(candidate):
 			return load(candidate)
 	var full_art: Texture2D = GOD_ART_FULL[god_name]
 	var head_tex := AtlasTexture.new()
@@ -535,7 +535,7 @@ func _show_god_detail(god_name: String) -> void:
 	for suffix in ["_bg", "_bp"]:
 		for ext in ["png", "jpg", "jpeg", "webp"]:
 			var candidate: String = god_dir + god_name.to_snake_case() + suffix + "." + ext
-			if ResourceLoader.exists(candidate):
+			if ResourceLoader.exists(candidate) or FileAccess.file_exists(candidate):
 				god_bg_path = candidate
 				break
 		if god_bg_path != "":
@@ -1671,7 +1671,7 @@ func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary)
 	var art_path := ""
 	for ext in ["png", "jpg", "jpeg", "webp"]:
 		var candidate: String = CARD_ART_DIR + card_slug + "." + ext
-		if ResourceLoader.exists(candidate):
+		if ResourceLoader.exists(candidate) or FileAccess.file_exists(candidate) or FileAccess.file_exists(candidate):
 			art_path = candidate
 			break
 	if art_path != "":
