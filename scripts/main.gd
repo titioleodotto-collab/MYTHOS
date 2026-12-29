@@ -1644,8 +1644,8 @@ func _play_enemy_attack_anim() -> void:
 	if attack_tex != null and enemy_sprite_rect != null:
 		enemy_sprite_rect.texture = attack_tex
 	var tw := enemy_mover.create_tween()
-	tw.tween_property(enemy_mover, "position:x", -70.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(enemy_mover, "position:x", 0.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(enemy_mover, "position:x", -110.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(enemy_mover, "position:x", 0.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if attack_tex != null and enemy_sprite_rect != null:
 		tw.tween_callback(func(): enemy_sprite_rect.texture = base_tex)
 
