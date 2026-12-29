@@ -1197,22 +1197,22 @@ func _build_battle_ui() -> void:
 	player_mover = player_art[1]
 	box.add_child(player_art_wrap)
 	var enemy_texture := _enemy_texture()
-	var enemy_art := _make_art(enemy_texture, Vector2(340, 345))
+	var enemy_art := _make_art(enemy_texture, Vector2(360, 340))
 	enemy_art_wrap = enemy_art[0]
-	enemy_art_wrap.position = Vector2(915, 230)
+	enemy_art_wrap.position = Vector2(895, 235)
 	enemy_mover = enemy_art[1]
 	box.add_child(enemy_art_wrap)
 	enemy_label = _make_label("", 21)
 	enemy_label.add_theme_constant_override("outline_size", 6)
-	enemy_label.position = Vector2(915, 192)
+	enemy_label.position = Vector2(905, 158)
 	enemy_label.size = Vector2(340, 30)
 	box.add_child(enemy_label)
 	var enemy_hp := _make_hp_bar(340)
 	enemy_hp_bar = enemy_hp
-	enemy_hp.wrap.position = Vector2(915, 226)
+	enemy_hp.wrap.position = Vector2(905, 192)
 	box.add_child(enemy_hp.wrap)
 	intent_label = _make_label("", 13, Color("#e5a18b"))
-	intent_label.position = Vector2(915, 262)
+	intent_label.position = Vector2(905, 228)
 	intent_label.size = Vector2(340, 22)
 	box.add_child(intent_label)
 	hand_container = Control.new()

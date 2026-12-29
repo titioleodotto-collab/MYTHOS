@@ -9,7 +9,6 @@ func _init() -> void:
 		quit()
 		return
 	img.convert(Image.FORMAT_RGBA8)
-	img.rotate_90(0)
 	var w := img.get_width()
 	var h := img.get_height()
 	var mask := Image.create(w, h, false, Image.FORMAT_L8)
