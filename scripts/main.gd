@@ -502,12 +502,7 @@ func _god_portrait(god_name: String) -> Texture2D:
 		var candidate: String = god_dir + god_name.to_snake_case() + "_portrait." + ext
 		if ResourceLoader.exists(candidate) or FileAccess.file_exists(candidate):
 			return load(candidate)
-	var full_art: Texture2D = GOD_ART_FULL[god_name]
-	var head_tex := AtlasTexture.new()
-	head_tex.atlas = full_art
-	var art_size := full_art.get_size()
-	head_tex.region = Rect2(0, 0, art_size.x, art_size.y * 0.30)
-	return head_tex
+	return GOD_ART_FULL[god_name]
 
 func _show_god_selection() -> void:
 	var box := _build_base("SCEGLI LA TUA DIVINITÀ", 40)
@@ -519,18 +514,17 @@ func _show_god_selection() -> void:
 		var data: Dictionary = GODS[god_name]
 		var panel := GREEK_PANEL.new()
 		panel.custom_minimum_size = Vector2(260, 360)
-		_greek_panel(panel, Color("#241d38"), data.color, Vector4(16, 14, 16, 14))
+		_greek_panel(panel, Color("#241d38"), data.color, Vector4(10, 8, 10, 8))
+		var portrait_bg := TextureRect.new()
+		portrait_bg.texture = _god_portrait(god_name)
+		portrait_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		portrait_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_child(portrait_bg)
 		var content := VBoxContainer.new()
 		content.alignment = BoxContainer.ALIGNMENT_CENTER
 		content.add_theme_constant_override("separation", 12)
 		panel.add_child(content)
-		var portrait := TextureRect.new()
-		portrait.texture = _god_portrait(god_name)
-		portrait.custom_minimum_size = Vector2(120, 120)
-		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.add_child(portrait)
 		var panel_name := _make_label(god_name, 30, data.color)
 		panel_name.add_theme_font_override("font", FONT_SPARTACUS)
 		panel_name.add_theme_constant_override("outline_size", 6)
