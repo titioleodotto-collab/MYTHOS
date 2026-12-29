@@ -91,6 +91,10 @@ var in_run := false
 var current_node_idx := -1
 var current_node_type := ""
 var enemy_title := "GUARDIANO DEL TEMPIO"
+var enemy_kind := "guardian"
+var enemy_strength := 0
+var enemy_action_count := 0
+var enemy_move_idx := 0
 var map_scroll: ScrollContainer = null
 var root: VBoxContainer
 var status_label: Label
@@ -298,6 +302,10 @@ func _save_run() -> void:
 	cfg.set_value("run", "player_block", player_block)
 	cfg.set_value("run", "enemy_hp", enemy_hp)
 	cfg.set_value("run", "enemy_block", enemy_block)
+	cfg.set_value("run", "enemy_kind", enemy_kind)
+	cfg.set_value("run", "enemy_strength", enemy_strength)
+	cfg.set_value("run", "enemy_action_count", enemy_action_count)
+	cfg.set_value("run", "enemy_move_idx", enemy_move_idx)
 	cfg.set_value("run", "energy", energy)
 	cfg.set_value("run", "turn", turn_number)
 	cfg.set_value("run", "hand", hand_data)
@@ -369,12 +377,16 @@ func _continue_run() -> void:
 		player_block = cfg.get_value("run", "player_block", 0)
 		enemy_hp = cfg.get_value("run", "enemy_hp", 55)
 		enemy_block = cfg.get_value("run", "enemy_block", 0)
+		enemy_strength = cfg.get_value("run", "enemy_strength", 0)
+		enemy_action_count = cfg.get_value("run", "enemy_action_count", 0)
+		enemy_move_idx = cfg.get_value("run", "enemy_move_idx", 0)
 		energy = cfg.get_value("run", "energy", 3)
 		turn_number = cfg.get_value("run", "turn", 1)
 		god_passive_used = cfg.get_value("run", "passive_used", false)
 		current_node_type = cfg.get_value("run", "node_type", "")
 		current_node_idx = cfg.get_value("run", "node_idx", -1)
-		enemy_title = "GUARDIANO DEL TEMPIO · ÉLITE" if current_node_type == "elite" else ("GUARDIANO DEL TEMPIO · SIGNORE" if current_node_type == "boss" else "GUARDIANO DEL TEMPIO")
+		enemy_kind = cfg.get_value("run", "enemy_kind", "minotaur" if current_node_type == "elite" else "guardian")
+		enemy_title = "MINOTAURO" if enemy_kind == "minotaur" else ("GUARDIANO DEL TEMPIO · ÉLITE" if current_node_type == "elite" else ("GUARDIANO DEL TEMPIO · SIGNORE" if current_node_type == "boss" else "GUARDIANO DEL TEMPIO"))
 		hand.clear()
 		for card in cfg.get_value("run", "hand", []):
 			hand.append(card)
@@ -908,10 +920,23 @@ func _finish_node() -> void:
 	_show_map()
 
 func _enter_node_battle(node: Dictionary) -> void:
-	enemy_title = "GUARDIANO DEL TEMPIO · ÉLITE" if node.type == "elite" else ("GUARDIANO DEL TEMPIO · SIGNORE" if node.type == "boss" else "GUARDIANO DEL TEMPIO")
-	enemy_hp = 85 if node.type == "elite" else (90 if node.type == "boss" else 55)
+	if node.type == "elite":
+		enemy_kind = "minotaur"
+		enemy_title = "MINOTAURO"
+		enemy_hp = 80
+	elif node.type == "boss":
+		enemy_kind = "guardian"
+		enemy_title = "GUARDIANO DEL TEMPIO · SIGNORE"
+		enemy_hp = 90
+	else:
+		enemy_kind = "guardian"
+		enemy_title = "GUARDIANO DEL TEMPIO"
+		enemy_hp = 55
 	enemy_max_hp = enemy_hp
 	enemy_block = 0
+	enemy_strength = 0
+	enemy_action_count = 0
+	enemy_move_idx = 0
 	turn_number = 1
 	energy = 3
 	player_block = 0
@@ -1264,7 +1289,15 @@ func _update_battle_ui() -> void:
 	_update_hp_bar(player_hp_bar, player_hp, player_max_hp, player_block)
 	_update_hp_bar(enemy_hp_bar, enemy_hp, enemy_max_hp, enemy_block)
 	enemy_label.text = enemy_title
-	intent_label.text = "Intenzione: " + ("Attacco 8" if turn_number % 2 == 1 else "Attacco 12")
+	var next_action := _enemy_next_action()
+	var intent_text := ""
+	if next_action.type == "charge":
+		intent_text = "Intenzione: Caricamento (+1 forza)"
+	elif int(next_action.hits) > 1:
+		intent_text = "Intenzione: Attacco %d x%d" % [int(next_action.dmg), int(next_action.hits)]
+	else:
+		intent_text = "Intenzione: Attacco %d" % int(next_action.dmg)
+	intent_label.text = intent_text
 	status_label.text = "Turno %d     Energia: %d / 3" % [turn_number, energy]
 	if pile_draw_button != null:
 		pile_draw_button.text = "Mazzo (%d)" % draw_pile.size()
@@ -1554,17 +1587,37 @@ func _play_card(index: int) -> void:
 	else:
 		_update_battle_ui()
 
+func _enemy_next_action() -> Dictionary:
+	if enemy_kind == "minotaur":
+		if enemy_action_count % 3 == 2:
+			return {"type": "charge"}
+		var moves := [{"dmg": 9, "hits": 1}, {"dmg": 14, "hits": 1}, {"dmg": 3, "hits": 3}]
+		var move: Dictionary = moves[enemy_move_idx]
+		return {"type": "attack", "dmg": int(move.dmg) + enemy_strength, "hits": int(move.hits)}
+	return {"type": "attack", "dmg": 8 if turn_number % 2 == 1 else 12, "hits": 1}
+
 func _end_turn() -> void:
 	if battle_finished or battle_busy:
 		return
 	battle_busy = true
-	var incoming := 8 if turn_number % 2 == 1 else 12
-	var absorbed := mini(player_block, incoming)
-	var actual_damage := incoming - absorbed
-	_add_log("Il Guardiano attacca: %d danni subiti." % actual_damage)
-	player_block -= absorbed
-	player_hp -= actual_damage
-	_float_damage(Vector2(160, 330), actual_damage)
+	var action := _enemy_next_action()
+	var total_incoming := 0
+	if action.type == "charge":
+		enemy_strength += 1
+		_add_log("Il Minotauro prende slancio: +1 forza.")
+	else:
+		for i in range(int(action.hits)):
+			var hit_value := int(action.dmg)
+			var absorbed_hit := mini(player_block, hit_value)
+			player_block -= absorbed_hit
+			var actual_hit := hit_value - absorbed_hit
+			player_hp -= actual_hit
+			total_incoming += actual_hit
+			_float_damage(Vector2(160, 330), actual_hit)
+		_add_log("%s attacca: %d danni subiti." % [enemy_title, total_incoming])
+	enemy_action_count += 1
+	if action.type == "attack" and enemy_kind == "minotaur":
+		enemy_move_idx = (enemy_move_idx + 1) % 3
 	if player_hp <= 0:
 		battle_busy = false
 		_finish_battle(false)
