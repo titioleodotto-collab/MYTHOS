@@ -1197,36 +1197,49 @@ func _build_battle_ui() -> void:
 	player_mover = player_art[1]
 	box.add_child(player_art_wrap)
 	var enemy_texture := _enemy_texture()
-	var enemy_art := _make_art(enemy_texture, Vector2(360, 340))
+	var enemy_art := _make_art(enemy_texture, Vector2(540, 360))
 	enemy_art_wrap = enemy_art[0]
-	enemy_art_wrap.position = Vector2(895, 235)
+	enemy_art_wrap.position = Vector2(720, 230)
 	enemy_mover = enemy_art[1]
 	box.add_child(enemy_art_wrap)
+	var next_action := _enemy_next_action()
+	var intent_text := ""
+	if next_action.type == "charge":
+		intent_text = "Intenzione: Caricamento (+1 forza)"
+	elif int(next_action.hits) > 1:
+		intent_text = "Intenzione: Attacco %d x%d" % [int(next_action.dmg), int(next_action.hits)]
+	else:
+		intent_text = "Intenzione: Attacco %d" % int(next_action.dmg)
+	intent_label = _make_label(intent_text, 13, Color("#e5a18b"))
+	intent_label.position = Vector2(730, 118)
+	intent_label.size = Vector2(520, 22)
+	box.add_child(intent_label)
 	enemy_label = _make_label("", 21)
 	enemy_label.add_theme_constant_override("outline_size", 6)
-	enemy_label.position = Vector2(905, 158)
-	enemy_label.size = Vector2(340, 30)
+	enemy_label.position = Vector2(730, 150)
+	enemy_label.size = Vector2(520, 30)
 	box.add_child(enemy_label)
-	var enemy_hp := _make_hp_bar(340)
+	var enemy_hp := _make_hp_bar(520)
 	enemy_hp_bar = enemy_hp
-	enemy_hp.wrap.position = Vector2(905, 192)
+	enemy_hp.wrap.position = Vector2(730, 184)
 	box.add_child(enemy_hp.wrap)
-	intent_label = _make_label("", 13, Color("#e5a18b"))
-	intent_label.position = Vector2(905, 228)
-	intent_label.size = Vector2(340, 22)
-	box.add_child(intent_label)
 	hand_container = Control.new()
 	hand_container.position = Vector2(284, 600)
 	hand_container.size = Vector2(711, 235)
 	box.add_child(hand_container)
-	var actions := VBoxContainer.new()
-	actions.position = Vector2(1088, 12)
-	actions.add_theme_constant_override("separation", 8)
-	box.add_child(actions)
-	end_turn_button = _make_button("Termina turno", _end_turn, Vector2(176, 44))
-	actions.add_child(end_turn_button)
-	actions.add_child(_make_button("Abbandona", _abandon_run, Vector2(176, 44)))
-	actions.add_child(_make_button("Vinci", func(): _finish_battle(true), Vector2(176, 36)))
+	var side_panel := PanelContainer.new()
+	side_panel.position = Vector2(1024, 10)
+	side_panel.custom_minimum_size = Vector2(240, 0)
+	side_panel.add_theme_stylebox_override("panel", _panel_stylebox(Color("#1c1a26"), Color("#4a4458"), 1, 10, Vector4(8, 8, 8, 8)))
+	var side_box := VBoxContainer.new()
+	side_box.add_theme_constant_override("separation", 6)
+	side_panel.add_child(side_box)
+	side_box.add_child(_make_button("Abbandona", _abandon_run, Vector2(224, 36)))
+	side_box.add_child(_make_button("Vinci", func(): _finish_battle(true), Vector2(224, 36)))
+	box.add_child(side_panel)
+	end_turn_button = _make_button("Termina turno", _end_turn, Vector2(250, 52))
+	end_turn_button.position = Vector2(1000, 636)
+	box.add_child(end_turn_button)
 
 func _make_hp_bar(bar_width: int) -> Dictionary:
 	var wrap := Control.new()
