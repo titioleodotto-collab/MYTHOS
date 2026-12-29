@@ -1225,26 +1225,30 @@ func _build_battle_ui() -> void:
 	var next_action := _enemy_next_action()
 	var intent_text := ""
 	if next_action.type == "charge":
-		intent_text = "Intenzione: Caricamento (+1 forza)"
+		intent_text = "Caricamento +1"
 	elif next_action.type == "heal":
-		intent_text = "Intenzione: Baldoria (cura 10)"
+		intent_text = "Baldoria +10"
 	elif next_action.type == "block":
-		intent_text = "Intenzione: Difesa (10 scudi)"
+		intent_text = "Difesa +10"
 	elif int(next_action.hits) > 1:
-		intent_text = "Intenzione: Attacco %d x%d%s" % [int(next_action.dmg), int(next_action.hits), " + Maledizione" if next_action.get("curse", false) else ""]
+		intent_text = "Attacco %d x%d%s" % [int(next_action.dmg), int(next_action.hits), " + Maledizione" if next_action.get("curse", false) else ""]
 	else:
-		intent_text = "Intenzione: Attacco %d%s" % [int(next_action.dmg), " + Maledizione" if next_action.get("curse", false) else ""]
-	intent_label = _make_label(intent_text, 13, Color("#e5a18b"))
-	intent_label.position = Vector2(730, 118)
-	intent_label.size = Vector2(520, 22)
+		intent_text = "Attacco %d%s" % [int(next_action.dmg), " + Maledizione" if next_action.get("curse", false) else ""]
+	var is_fauno := enemy_kind == "fauno"
+	intent_label = _make_label(intent_text, 15, Color("#ff5340"))
+	intent_label.position = Vector2(730, 222.0 if is_fauno else 118.0)
+	intent_label.size = Vector2(520, 24)
 	box.add_child(intent_label)
 	enemy_label = _make_label("", 21)
 	enemy_label.add_theme_constant_override("outline_size", 6)
-	enemy_label.position = Vector2(730, 150)
+	var greek_font := SystemFont.new()
+	greek_font.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"])
+	enemy_label.add_theme_font_override("font", greek_font)
+	enemy_label.position = Vector2(730, 248.0 if is_fauno else 150.0)
 	enemy_label.size = Vector2(520, 30)
 	box.add_child(enemy_label)
 	var enemy_bar_w := int(enemy_size.x) - (60 if enemy_kind == "fauno" else 20)
-	var enemy_bar_y := 260.0 if enemy_kind == "fauno" else 184.0
+	var enemy_bar_y := 272.0 if enemy_kind == "fauno" else 184.0
 	var enemy_hp := _make_hp_bar(enemy_bar_w)
 	enemy_hp_bar = enemy_hp
 	enemy_hp.wrap.position = Vector2(enemy_art_wrap.position.x + (enemy_size.x - enemy_bar_w) * 0.5, enemy_bar_y)
@@ -1363,15 +1367,15 @@ func _update_battle_ui() -> void:
 	var next_action := _enemy_next_action()
 	var intent_text := ""
 	if next_action.type == "charge":
-		intent_text = "Intenzione: Caricamento (+1 forza)"
+		intent_text = "Caricamento +1"
 	elif next_action.type == "heal":
-		intent_text = "Intenzione: Baldoria (cura 10)"
+		intent_text = "Baldoria +10"
 	elif next_action.type == "block":
-		intent_text = "Intenzione: Difesa (10 scudi)"
+		intent_text = "Difesa +10"
 	elif int(next_action.hits) > 1:
-		intent_text = "Intenzione: Attacco %d x%d%s" % [int(next_action.dmg), int(next_action.hits), " + Maledizione" if next_action.get("curse", false) else ""]
+		intent_text = "Attacco %d x%d%s" % [int(next_action.dmg), int(next_action.hits), " + Maledizione" if next_action.get("curse", false) else ""]
 	else:
-		intent_text = "Intenzione: Attacco %d%s" % [int(next_action.dmg), " + Maledizione" if next_action.get("curse", false) else ""]
+		intent_text = "Attacco %d%s" % [int(next_action.dmg), " + Maledizione" if next_action.get("curse", false) else ""]
 	intent_label.text = intent_text
 	status_label.text = "Turno %d     Energia: %d / 3" % [turn_number, energy]
 	if pile_draw_button != null:
