@@ -102,6 +102,7 @@ var god_passive_used := false
 var battle_finished := false
 var battle_busy := false
 var battle_ui_ready := false
+var hand_buttons: Array = []
 var run_gold := 0
 var map_seed := 0
 var map_nodes: Array = []
@@ -1708,6 +1709,7 @@ func _greek_panel(panel: PanelContainer, bg: Color, border: Color, margins := Ve
 	panel.set("frame_color", border)
 
 func _render_hand() -> void:
+	hand_buttons.clear()
 	for child in hand_container.get_children():
 		child.queue_free()
 	for index in range(hand.size()):
@@ -1736,6 +1738,7 @@ func _render_hand() -> void:
 			card_button.modulate.a = 0.0
 			card_button.position.y += 110
 		hand_container.add_child(card_button)
+		hand_buttons.append(card_button)
 		if is_new:
 			var draw_tween := card_button.create_tween()
 			draw_tween.set_parallel(true)
@@ -1949,6 +1952,8 @@ func _play_card(index: int) -> void:
 						var victim: int = others[randi() % others.size()]
 						var victim_card: Dictionary = hand[victim]
 						hand.remove_at(victim)
+						if victim < hand_buttons.size():
+							hand_buttons.remove_at(victim)
 						if victim < index:
 							index -= 1
 						discard_pile.append(victim_card)
@@ -1961,11 +1966,71 @@ func _play_card(index: int) -> void:
 	if selected_god == "Ade" and not god_passive_used:
 		player_hp = mini(player_max_hp, player_hp + 1)
 		god_passive_used = true
+	var played_button: Button = null
+	if index < hand_buttons.size():
+		played_button = hand_buttons[index]
 	hand.remove_at(index)
+	if index < hand_buttons.size():
+		hand_buttons.remove_at(index)
 	card.erase("free_cost")
 	if not card.get("exhaust", false):
 		discard_pile.append(card)
-	if enemy_hp <= 0:
+	var finish_battle := enemy_hp <= 0
+	if played_button != null and is_instance_valid(played_button):
+		_animate_played_card(played_button, card, finish_battle)
+	elif finish_battle:
+		_finish_battle(true)
+	else:
+		_update_battle_ui()
+
+func _animate_played_card(card_button: Button, card: Dictionary, finish_battle: bool) -> void:
+	if battle_box == null or not is_instance_valid(card_button):
+		if finish_battle:
+			_finish_battle(true)
+		else:
+			_update_battle_ui()
+		return
+	battle_busy = true
+	card_button.disabled = true
+	card_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_button.pivot_offset = card_button.size * 0.5
+	card_button.reparent(battle_box)
+	var center_local: Vector2 = battle_box.get_global_transform_with_canvas().affine_inverse() * Vector2(640, 360)
+	var center_pos := center_local - card_button.size * 0.5
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(card_button, "position", center_pos, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(card_button, "scale", Vector2(1.12, 1.12), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.chain().tween_callback(_card_play_phase2.bind(card_button, card, finish_battle))
+
+func _card_play_phase2(card_button: Button, card: Dictionary, finish_battle: bool) -> void:
+	if not is_instance_valid(card_button):
+		_end_card_animation(null, finish_battle)
+		return
+	var tw := create_tween()
+	if card.get("exhaust", false):
+		var burn_pos: Vector2 = card_button.position + Vector2(0, -140)
+		tw.set_parallel(true)
+		tw.tween_property(card_button, "position", burn_pos, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(card_button, "modulate", Color(1.0, 0.35, 0.15, 0.0), 0.4)
+		tw.tween_property(card_button, "scale", Vector2(0.7, 0.7), 0.4)
+	else:
+		var target_global := Vector2(1150, 640)
+		if pile_discard_button != null and is_instance_valid(pile_discard_button):
+			target_global = pile_discard_button.get_global_rect().get_center()
+		var target_local: Vector2 = battle_box.get_global_transform_with_canvas().affine_inverse() * target_global
+		var target_pos := target_local - card_button.size * 0.175
+		tw.set_parallel(true)
+		tw.tween_property(card_button, "position", target_pos, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(card_button, "scale", Vector2(0.35, 0.35), 0.28)
+		tw.tween_property(card_button, "modulate:a", 0.0, 0.28)
+	tw.chain().tween_callback(_end_card_animation.bind(card_button, finish_battle))
+
+func _end_card_animation(card_button: Button, finish_battle: bool) -> void:
+	if card_button != null and is_instance_valid(card_button):
+		card_button.queue_free()
+	battle_busy = false
+	if finish_battle:
 		_finish_battle(true)
 	else:
 		_update_battle_ui()
