@@ -478,7 +478,7 @@ func _continue_run() -> void:
 	elif in_run:
 		_show_map()
 
-func _show_card_list() -> void:
+func _show_card_list(god_filter := "") -> void:
 	_clear_screen()
 	var bg := TextureRect.new()
 	bg.texture = TEX_BACKGROUND
@@ -498,6 +498,17 @@ func _show_card_list() -> void:
 	back_btn.position = Vector2(1080, 10)
 	back_btn.add_theme_font_size_override("font_size", 17)
 	box.add_child(back_btn)
+	var filter_row := HBoxContainer.new()
+	filter_row.position = Vector2(340, 58)
+	filter_row.add_theme_constant_override("separation", 10)
+	box.add_child(filter_row)
+	for god_name in ["Tutti", "Atena", "Zeus", "Poseidone", "Ade"]:
+		var god_key := "" if god_name == "Tutti" else god_name
+		var god_btn := _make_button(god_name, _show_card_list.bind(god_key), Vector2(120, 36))
+		god_btn.add_theme_font_size_override("font_size", 15)
+		if god_key == god_filter:
+			god_btn.modulate = Color(1.35, 1.25, 0.7)
+		filter_row.add_child(god_btn)
 	if discovered_cards.is_empty():
 		var empty := _make_label("Nessuna carta scoperta. Inizia una partita per rivelarle.", 20, Color("#b9adc9"))
 		empty.position = Vector2(340, 340)
@@ -505,8 +516,8 @@ func _show_card_list() -> void:
 		box.add_child(empty)
 	else:
 		var scroll := ScrollContainer.new()
-		scroll.position = Vector2(10, 56)
-		scroll.size = Vector2(1260, 640)
+		scroll.position = Vector2(10, 108)
+		scroll.size = Vector2(1260, 588)
 		box.add_child(scroll)
 		var pad := MarginContainer.new()
 		pad.add_theme_constant_override("margin_left", 12)
@@ -522,18 +533,23 @@ func _show_card_list() -> void:
 		list.add_theme_constant_override("h_separation", 16)
 		list.add_theme_constant_override("v_separation", 16)
 		pad.add_child(list)
+		var shown_ids := {}
 		for pool in [CARD_POOL, REWARD_POOL]:
 			for card in pool:
-				if discovered_cards.has(card.id):
-					var cb := Button.new()
-					cb.custom_minimum_size = CARD_SIZE
-					cb.disabled = true
-					cb.text = ""
-					var ctheme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
-					_build_card_frame(cb, card, ctheme)
-					for ch in cb.get_children():
-						_ignore_mouse_deep(ch)
-					list.add_child(cb)
+				if shown_ids.has(card.id) or not discovered_cards.has(card.id):
+					continue
+				if god_filter != "" and not card.get("gods", []).has(god_filter):
+					continue
+				shown_ids[card.id] = true
+				var cb := Button.new()
+				cb.custom_minimum_size = CARD_SIZE
+				cb.disabled = true
+				cb.text = ""
+				var ctheme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
+				_build_card_frame(cb, card, ctheme)
+				for ch in cb.get_children():
+					_ignore_mouse_deep(ch)
+				list.add_child(cb)
 		var bottom_pad := Control.new()
 		bottom_pad.custom_minimum_size = Vector2(0, 30)
 		list.add_child(bottom_pad)
