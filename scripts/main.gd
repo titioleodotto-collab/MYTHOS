@@ -863,7 +863,6 @@ func _node_glyph(node: Dictionary) -> String:
 		"event": return "?"
 		"start": return "★"
 		"boss": return "♛"
-		"treasure": return "◆"
 		"chest": return "▣"
 	return ""
 
@@ -941,7 +940,7 @@ func _show_map() -> void:
 				"battle", "elite", "boss": icon_path = "res://assets/icons/sword.svg"
 				"rest": icon_path = "res://assets/icons/heal.svg"
 				"shop": icon_path = "res://assets/icons/energy.svg"
-				"treasure": icon_path = "res://assets/icons/shield.svg"
+				"treasure": icon_path = "res://assets/icons/tesoro.png"
 			if icon_path != "":
 				var icon := TextureRect.new()
 				icon.texture = load(icon_path)
