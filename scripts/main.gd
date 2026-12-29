@@ -503,7 +503,7 @@ func _show_card_list(god_filter := "") -> void:
 	filter_row.add_theme_constant_override("separation", 10)
 	box.add_child(filter_row)
 	for god_name in ["Tutti", "Atena", "Zeus", "Poseidone", "Ade"]:
-		var god_key := "" if god_name == "Tutti" else god_name
+		var god_key: String = "" if god_name == "Tutti" else god_name
 		var god_btn := _make_button(god_name, _show_card_list.bind(god_key), Vector2(120, 36))
 		god_btn.add_theme_font_size_override("font_size", 15)
 		if god_key == god_filter:
