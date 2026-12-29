@@ -939,9 +939,14 @@ func _enter_node_battle(node: Dictionary) -> void:
 		enemy_title = "GUARDIANO DEL TEMPIO · SIGNORE"
 		enemy_hp = 90
 	else:
-		enemy_kind = "guardian"
-		enemy_title = "GUARDIANO DEL TEMPIO"
-		enemy_hp = 55
+		if randf() < 0.5:
+			enemy_kind = "fauno"
+			enemy_title = "FAUNO"
+			enemy_hp = 45
+		else:
+			enemy_kind = "guardian"
+			enemy_title = "GUARDIANO DEL TEMPIO"
+			enemy_hp = 55
 	enemy_max_hp = enemy_hp
 	enemy_block = 0
 	enemy_strength = 0
@@ -1211,6 +1216,8 @@ func _build_battle_ui() -> void:
 	var intent_text := ""
 	if next_action.type == "charge":
 		intent_text = "Intenzione: Caricamento (+1 forza)"
+	elif next_action.type == "heal":
+		intent_text = "Intenzione: Baldoria (cura 8)"
 	elif int(next_action.hits) > 1:
 		intent_text = "Intenzione: Attacco %d x%d" % [int(next_action.dmg), int(next_action.hits)]
 	else:
@@ -1343,6 +1350,8 @@ func _update_battle_ui() -> void:
 	var intent_text := ""
 	if next_action.type == "charge":
 		intent_text = "Intenzione: Caricamento (+1 forza)"
+	elif next_action.type == "heal":
+		intent_text = "Intenzione: Baldoria (cura 8)"
 	elif int(next_action.hits) > 1:
 		intent_text = "Intenzione: Attacco %d x%d" % [int(next_action.dmg), int(next_action.hits)]
 	else:
@@ -1641,9 +1650,9 @@ func _play_card(index: int) -> void:
 		_update_battle_ui()
 
 func _enemy_texture() -> Texture2D:
-	if enemy_kind == "minotaur":
+	if enemy_kind != "guardian":
 		for ext in ["png", "jpg", "jpeg", "webp"]:
-			var candidate: String = "res://assets/enemies/minotauro." + ext
+			var candidate: String = "res://assets/enemies/" + enemy_kind + "." + ext
 			if ResourceLoader.exists(candidate):
 				return load(candidate)
 	return TEX_ENEMY
@@ -1653,9 +1662,9 @@ func _toggle_battle_menu() -> void:
 		battle_menu_panel.visible = not battle_menu_panel.visible
 
 func _enemy_attack_texture() -> Texture2D:
-	if enemy_kind == "minotaur":
+	if enemy_kind != "guardian":
 		for ext in ["png", "jpg", "jpeg", "webp"]:
-			var candidate: String = "res://assets/enemies/minotauro_attacco." + ext
+			var candidate: String = "res://assets/enemies/" + enemy_kind + "_attacco." + ext
 			if ResourceLoader.exists(candidate):
 				return load(candidate)
 	return null
@@ -1680,6 +1689,12 @@ func _enemy_next_action() -> Dictionary:
 		var moves := [{"dmg": 9, "hits": 1}, {"dmg": 14, "hits": 1}, {"dmg": 3, "hits": 3}]
 		var move: Dictionary = moves[enemy_move_idx]
 		return {"type": "attack", "dmg": int(move.dmg) + enemy_strength, "hits": int(move.hits)}
+	if enemy_kind == "fauno":
+		if enemy_action_count % 4 == 3:
+			return {"type": "heal"}
+		var fauno_moves := [{"dmg": 6, "hits": 1}, {"dmg": 3, "hits": 3}, {"dmg": 10, "hits": 1}]
+		var fauno_move: Dictionary = fauno_moves[enemy_move_idx]
+		return {"type": "attack", "dmg": int(fauno_move.dmg), "hits": int(fauno_move.hits)}
 	return {"type": "attack", "dmg": 8 if turn_number % 2 == 1 else 12, "hits": 1}
 
 func _end_turn() -> void:
@@ -1691,6 +1706,10 @@ func _end_turn() -> void:
 	if action.type == "charge":
 		enemy_strength += 1
 		_add_log("Il Minotauro prende slancio: +1 forza.")
+	elif action.type == "heal":
+		enemy_hp = mini(enemy_max_hp, enemy_hp + 8)
+		_add_log("Il Fauno esegue una baldoria sfrenata: +8 vita.")
+		_play_enemy_attack_anim()
 	else:
 		for i in range(int(action.hits)):
 			var hit_value := int(action.dmg)
@@ -1704,6 +1723,8 @@ func _end_turn() -> void:
 		_play_enemy_attack_anim()
 	enemy_action_count += 1
 	if action.type == "attack" and enemy_kind == "minotaur":
+		enemy_move_idx = (enemy_move_idx + 1) % 3
+	if action.type == "attack" and enemy_kind == "fauno":
 		enemy_move_idx = (enemy_move_idx + 1) % 3
 	if player_hp <= 0:
 		battle_busy = false
