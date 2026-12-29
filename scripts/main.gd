@@ -1239,7 +1239,7 @@ func _build_battle_ui() -> void:
 	var label_w := 410.0 if is_fauno else 520.0
 	intent_label = _make_label(intent_text, 15, Color("#ff5340"))
 	intent_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	intent_label.position = Vector2(label_x, 222.0 if is_fauno else 118.0)
+	intent_label.position = Vector2(label_x, 204.0 if is_fauno else 118.0)
 	intent_label.size = Vector2(label_w, 24)
 	box.add_child(intent_label)
 	enemy_label = _make_label("", 21)
@@ -1248,7 +1248,7 @@ func _build_battle_ui() -> void:
 	var greek_font := SystemFont.new()
 	greek_font.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"])
 	enemy_label.add_theme_font_override("font", greek_font)
-	enemy_label.position = Vector2(label_x, 248.0 if is_fauno else 150.0)
+	enemy_label.position = Vector2(label_x, 230.0 if is_fauno else 150.0)
 	enemy_label.size = Vector2(label_w, 30)
 	box.add_child(enemy_label)
 	var enemy_bar_w := int(enemy_size.x) - (60 if enemy_kind == "fauno" else 20)
