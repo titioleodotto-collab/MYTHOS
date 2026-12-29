@@ -881,7 +881,7 @@ func _node_glyph(node: Dictionary) -> String:
 
 func _node_icon_path(node_type: String) -> String:
 	for ext in ["png", "jpg", "jpeg", "webp", "svg"]:
-		var candidate := "res://assets/icons/node_" + node_type + "." + ext
+		var candidate: String = "res://assets/icons/node_" + node_type + "." + ext
 		if ResourceLoader.exists(candidate) or FileAccess.file_exists(candidate):
 			return candidate
 	match node_type:
