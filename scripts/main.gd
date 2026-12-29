@@ -2065,15 +2065,6 @@ func _show_battle_rewards(gold: int, card: Dictionary) -> void:
 	panel.add_child(vbox)
 	vbox.add_child(_make_label("RICOMPENSE", 26, Color("#f0c66b")))
 	vbox.add_child(_make_label("Clicca sugli oggetti per prenderli — il resto sarà perduto.", 14, Color("#cbb9e8")))
-	var tip := PanelContainer.new()
-	tip.visible = false
-	tip.z_index = 40
-	var tip_label := _make_label("", 13, Color("#e9e2ff"))
-	tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tip_label.custom_minimum_size = Vector2(240, 0)
-	tip.add_child(tip_label)
-	tip.add_theme_stylebox_override("panel", _panel_stylebox(Color("#1c1430"), Color("#c4b07f"), 2, 10, Vector4(12, 8, 12, 8)))
-	overlay.add_child(tip)
 	if gold > 0:
 		var gold_btn := _make_button("+%d oro" % gold, func(): pass, Vector2(300, 46))
 		gold_btn.icon = TEX_GOLD
@@ -2085,21 +2076,31 @@ func _show_battle_rewards(gold: int, card: Dictionary) -> void:
 			gold_btn.text = "+%d oro  ✓" % gold)
 		vbox.add_child(gold_btn)
 	if not card.is_empty():
-		var card_btn := _make_button("%s  [%s]" % [card.name, String(CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")].label)], func(): pass, Vector2(300, 46))
+		var tip := PanelContainer.new()
+		tip.visible = false
+		tip.z_index = 40
+		tip.add_theme_stylebox_override("panel", _panel_stylebox(Color("#1c1430"), Color("#c4b07f"), 2, 10, Vector4(8, 8, 8, 8)))
+		var tip_card := Button.new()
+		tip_card.custom_minimum_size = CARD_SIZE
+		tip_card.size = CARD_SIZE
+		tip_card.text = ""
+		tip_card.disabled = true
+		var tip_theme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
+		_build_card_frame(tip_card, card, tip_theme)
+		for child in tip_card.get_children():
+			_ignore_mouse_deep(child)
+		tip.add_child(tip_card)
+		overlay.add_child(tip)
+		var card_btn := _make_button(card.name, func(): pass, Vector2(300, 46))
 		card_btn.pressed.connect(func():
 			if not run_bonus_card_ids.has(card.id):
 				run_bonus_card_ids.append(card.id)
 				_save_run()
 			card_btn.disabled = true
-			card_btn.text = card.name + "      ✓")
+			card_btn.text = card.name + "  ✓")
 		card_btn.mouse_entered.connect(func():
-			var kw_text := ""
-			if card.has("keyword") and KEYWORDS.has(card.keyword):
-				kw_text = "\n" + card.keyword + ": " + KEYWORDS[card.keyword]
-			tip_label.text = "%s\n%s%s" % [card.name, card.description, kw_text]
-			tip.size = tip_label.get_combined_minimum_size() + Vector2(24, 16)
 			var gp: Vector2 = card_btn.get_global_position()
-			tip.position = Vector2(clampf(gp.x + 320, 10, 1000), clampf(gp.y - 10, 10, 620))
+			tip.position = Vector2(clampf(gp.x + 320, 10, 1080), clampf(gp.y - 120, 10, 620))
 			tip.visible = true)
 		card_btn.mouse_exited.connect(func(): tip.visible = false)
 		vbox.add_child(card_btn)
