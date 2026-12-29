@@ -2113,7 +2113,7 @@ func _end_turn() -> void:
 		return
 	battle_busy = true
 	_lock_battle_input()
-	await get_tree().create_timer(0.2).timeout
+	await get_tree().create_timer(0.35).timeout
 	if battle_finished:
 		return
 	var action := _enemy_next_action()
@@ -2209,6 +2209,7 @@ func _end_turn() -> void:
 		discard_pile.append(leftover)
 	hand.clear()
 	_draw_cards(5)
+	await get_tree().create_timer(0.5).timeout
 	battle_busy = false
 	_update_battle_ui()
 
