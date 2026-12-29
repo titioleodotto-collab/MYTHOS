@@ -35,6 +35,7 @@ const FONT_SPARTACUS := preload("res://assets/fonts/spartacus.ttf")
 const TEX_RAYS := preload("res://assets/icons/rays.svg")
 const TEX_SPIKE_SHIELD := preload("res://assets/icons/spike_shield.svg")
 const TEX_GOLD := preload("res://assets/icons/gold.svg")
+const TEX_GREEK_FRAME := preload("res://assets/ui/greek_frame.svg")
 const HAND_OVERLAP := 16
 const HAND_RAISE := 125.0
 
@@ -511,12 +512,7 @@ func _show_god_selection() -> void:
 		var data: Dictionary = GODS[god_name]
 		var panel := PanelContainer.new()
 		panel.custom_minimum_size = Vector2(260, 360)
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color("#241d38")
-		sb.border_color = data.color
-		sb.set_border_width_all(2)
-		sb.set_corner_radius_all(14)
-		panel.add_theme_stylebox_override("panel", sb)
+		panel.add_theme_stylebox_override("panel", _greek_panel(data.color, Vector4(16, 14, 16, 14)))
 		var content := VBoxContainer.new()
 		content.alignment = BoxContainer.ALIGNMENT_CENTER
 		content.add_theme_constant_override("separation", 12)
@@ -562,12 +558,7 @@ func _show_god_detail(god_name: String) -> void:
 	center.add_child(row)
 	var sprite_panel := PanelContainer.new()
 	sprite_panel.custom_minimum_size = Vector2(380, 392)
-	var sprite_sb := StyleBoxFlat.new()
-	sprite_sb.bg_color = Color("#171330")
-	sprite_sb.border_color = data.color
-	sprite_sb.set_border_width_all(3)
-	sprite_sb.set_corner_radius_all(16)
-	sprite_panel.add_theme_stylebox_override("panel", sprite_sb)
+	sprite_panel.add_theme_stylebox_override("panel", _greek_panel(data.color, Vector4(10, 10, 10, 10)))
 	var sprite_margin := MarginContainer.new()
 	sprite_margin.add_theme_constant_override("margin_left", 8)
 	sprite_margin.add_theme_constant_override("margin_right", 8)
@@ -1088,16 +1079,7 @@ func _show_event_result(text: String) -> void:
 	overlay.add_child(dim)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(460, 0)
-	var psb := StyleBoxFlat.new()
-	psb.bg_color = Color("#241d38")
-	psb.border_color = Color("#d4af37")
-	psb.set_border_width_all(2)
-	psb.set_corner_radius_all(14)
-	psb.content_margin_left = 24
-	psb.content_margin_right = 24
-	psb.content_margin_top = 20
-	psb.content_margin_bottom = 20
-	panel.add_theme_stylebox_override("panel", psb)
+	panel.add_theme_stylebox_override("panel", _greek_panel(Color("#d4af37")))
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 16)
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1122,16 +1104,7 @@ func _show_shop() -> void:
 	overlay.add_child(dim)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(480, 0)
-	var psb := StyleBoxFlat.new()
-	psb.bg_color = Color("#241d38")
-	psb.border_color = Color("#c4b07f")
-	psb.set_border_width_all(2)
-	psb.set_corner_radius_all(14)
-	psb.content_margin_left = 24
-	psb.content_margin_right = 24
-	psb.content_margin_top = 20
-	psb.content_margin_bottom = 20
-	panel.add_theme_stylebox_override("panel", psb)
+	panel.add_theme_stylebox_override("panel", _greek_panel(Color("#c4b07f")))
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 12)
 	panel.add_child(vbox)
@@ -1348,7 +1321,7 @@ func _build_battle_ui() -> void:
 	var side_panel := PanelContainer.new()
 	side_panel.position = Vector2(1024, 58)
 	side_panel.custom_minimum_size = Vector2(240, 0)
-	side_panel.add_theme_stylebox_override("panel", _panel_stylebox(Color("#1c1a26"), Color("#4a4458"), 1, 10, Vector4(8, 8, 8, 8)))
+	side_panel.add_theme_stylebox_override("panel", _greek_panel(Color("#8a8296"), Vector4(10, 8, 10, 8)))
 	var side_box := VBoxContainer.new()
 	side_box.add_theme_constant_override("separation", 6)
 	side_panel.add_child(side_box)
@@ -1568,16 +1541,7 @@ func _show_pile_viewer(title_text: String, cards: Array) -> void:
 	overlay.add_child(dim)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(980, 0)
-	var psb := StyleBoxFlat.new()
-	psb.bg_color = Color("#241d38")
-	psb.border_color = Color("#c4b07f")
-	psb.set_border_width_all(2)
-	psb.set_corner_radius_all(14)
-	psb.content_margin_left = 20
-	psb.content_margin_right = 20
-	psb.content_margin_top = 16
-	psb.content_margin_bottom = 16
-	panel.add_theme_stylebox_override("panel", psb)
+	panel.add_theme_stylebox_override("panel", _greek_panel(Color("#c4b07f"), Vector4(20, 16, 20, 16)))
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 10)
 	panel.add_child(vbox)
@@ -1644,6 +1608,20 @@ func _panel_stylebox(bg: Color, border: Color, width: int, radius: int, margins 
 		sb.content_margin_top = margins.y
 		sb.content_margin_right = margins.z
 		sb.content_margin_bottom = margins.w
+	return sb
+
+func _greek_panel(border: Color, margins := Vector4(22, 18, 22, 18)) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = TEX_GREEK_FRAME
+	sb.texture_margin_left = 40
+	sb.texture_margin_top = 40
+	sb.texture_margin_right = 40
+	sb.texture_margin_bottom = 40
+	sb.modulate_color = border
+	sb.content_margin_left = margins.x
+	sb.content_margin_top = margins.y
+	sb.content_margin_right = margins.z
+	sb.content_margin_bottom = margins.w
 	return sb
 
 func _render_hand() -> void:
@@ -2049,16 +2027,7 @@ func _show_battle_rewards(gold: int, card: Dictionary) -> void:
 	overlay.add_child(dim)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(520, 0)
-	var psb := StyleBoxFlat.new()
-	psb.bg_color = Color("#241d38")
-	psb.border_color = Color("#d4af37")
-	psb.set_border_width_all(2)
-	psb.set_corner_radius_all(14)
-	psb.content_margin_left = 24
-	psb.content_margin_right = 24
-	psb.content_margin_top = 20
-	psb.content_margin_bottom = 20
-	panel.add_theme_stylebox_override("panel", psb)
+	panel.add_theme_stylebox_override("panel", _greek_panel(Color("#d4af37")))
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 14)
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
