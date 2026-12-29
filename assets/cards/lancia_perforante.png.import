@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1vrfqxbmrvyo"
-path="res://.godot/imported/scudo_spinato.png-e53e3a9534f083cf60ea90819a7c2480.ctex"
+path="res://.godot/imported/lancia_perforante.png-6e9a253fb8848e7bdce0532681148726.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cards/scudo_spinato.png"
-dest_files=["res://.godot/imported/scudo_spinato.png-e53e3a9534f083cf60ea90819a7c2480.ctex"]
+source_file="res://assets/cards/lancia_perforante.png"
+dest_files=["res://.godot/imported/lancia_perforante.png-6e9a253fb8848e7bdce0532681148726.ctex"]
 
 [params]
 
