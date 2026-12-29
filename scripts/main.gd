@@ -43,7 +43,8 @@ const CARD_THEMES := {
 }
 
 const KEYWORDS := {
-	"Ritorsione": "Si attiva se alla fine del turno è ancora in mano."
+	"Ritorsione": "Si attiva se alla fine del turno è ancora in mano.",
+	"Unicità": "Dopo essere stata giocata, viene rimossa dallo scontro."
 }
 
 const GODS := {
@@ -143,6 +144,7 @@ const CARD_POOL := [
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
 	{"id": "guardia", "name": "Guardia", "cost": 1, "kind": "block", "value": 7, "description": "Ottieni 7 scudi."},
 	{"id": "egida_atena", "name": "Egida di Atena", "cost": 1, "kind": "block", "value": 9, "counter": 3, "description": "Ottieni 9 scudi e 3 contro-attacco solo per questo turno.", "gods": ["Atena"]},
+	{"id": "scudo_atena", "name": "Scudo di Atena", "cost": 1, "kind": "power", "value": 3, "keyword": "Unicità", "exhaust": true, "description": "Unicità: tutte le carte che applicano scudi danno +3.", "gods": ["Atena"]},
 	{"id": "ambrosia", "name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
 ]
 
@@ -1797,6 +1799,7 @@ func _play_card(index: int) -> void:
 			if selected_god == "Poseidone" and not god_passive_used:
 				value += 3
 				god_passive_used = true
+			value += int(player_buffs.get("block_bonus", 0))
 			player_block += value
 			if card.has("counter"):
 				player_buffs["counterattack"] = int(player_buffs.get("counterattack", 0)) + int(card.counter)
@@ -1806,11 +1809,15 @@ func _play_card(index: int) -> void:
 			_add_log("L'Ambrosia ti restituisce %d vita." % value)
 		"curse":
 			_add_log("Scarti l'Ombra del Fauno: avoids the Ritorsione.")
+		"power":
+			player_buffs["block_bonus"] = int(player_buffs.get("block_bonus", 0)) + value
+			_add_log("%s: i tuoi scudi aumentano di %d." % [card.name, value])
 	if selected_god == "Ade" and not god_passive_used:
 		player_hp = mini(player_max_hp, player_hp + 1)
 		god_passive_used = true
 	hand.remove_at(index)
-	discard_pile.append(card)
+	if not card.get("exhaust", false):
+		discard_pile.append(card)
 	if enemy_hp <= 0:
 		_finish_battle(true)
 	else:
@@ -1954,7 +1961,7 @@ func _end_turn() -> void:
 	player_block = 0
 	turn_number += 1
 	if turn_number == 2 and player_relics.has("turno2"):
-		player_block += 15
+		player_block += 15 + int(player_buffs.get("block_bonus", 0))
 		_add_log("L'Egida del Secondo Turno si attiva: +15 scudi.")
 	energy = 3
 	god_passive_used = false
