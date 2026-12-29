@@ -1028,8 +1028,16 @@ func _show_map() -> void:
 	stats.position = Vector2(430, 50)
 	stats.size = Vector2(420, 26)
 	box.add_child(stats)
+	var abandon_btn := _make_button("Abbandona", _abandon_run, Vector2(100, 34))
+	abandon_btn.position = Vector2(950, 10)
+	abandon_btn.add_theme_font_size_override("font_size", 15)
+	box.add_child(abandon_btn)
+	var deck_btn := _make_button("Mazzo", _show_run_deck, Vector2(80, 34))
+	deck_btn.position = Vector2(1040, 10)
+	deck_btn.add_theme_font_size_override("font_size", 15)
+	box.add_child(deck_btn)
 	var debug_btn := _make_button("Debug", _show_debug_cards, Vector2(90, 34))
-	debug_btn.position = Vector2(1170, 10)
+	debug_btn.position = Vector2(1130, 10)
 	debug_btn.add_theme_font_size_override("font_size", 15)
 	box.add_child(debug_btn)
 	var positions := _node_positions()
@@ -2487,6 +2495,63 @@ func _abandon_run() -> void:
 	in_run = false
 	_show_menu()
 
+func _show_run_deck() -> void:
+	var overlay := Control.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(dim)
+	var panel := GREEK_PANEL.new()
+	panel.custom_minimum_size = Vector2(920, 0)
+	_greek_panel(panel, Color("#241d38"), Color("#c4b07f"))
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	panel.add_child(vbox)
+	vbox.add_child(_make_label("IL TUO MAZZO", 24, Color("#f0c66b")))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(880, 480)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vbox.add_child(scroll)
+	var flow := HFlowContainer.new()
+	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	flow.add_theme_constant_override("h_separation", 10)
+	flow.add_theme_constant_override("v_separation", 10)
+	scroll.add_child(flow)
+	var counts := {}
+	var order: Array = []
+	for card in _deck_pool(selected_god):
+		if not counts.has(card.id):
+			counts[card.id] = {"card": card, "n": 0}
+			order.append(card.id)
+		counts[card.id].n += 1
+	for cid in order:
+		var entry: Dictionary = counts[cid]
+		var card: Dictionary = entry.card
+		var cb := Button.new()
+		cb.custom_minimum_size = CARD_SIZE
+		cb.size = CARD_SIZE
+		cb.text = ""
+		cb.disabled = true
+		var ctheme: Dictionary = CARD_THEMES[CARD_KIND_MAP.get(card.kind, "attack")]
+		_build_card_frame(cb, card, ctheme)
+		if int(entry.n) > 1:
+			var count_lbl := _make_label("×%d" % int(entry.n), 18, Color("#f0c66b"))
+			count_lbl.position = Vector2(CARD_SIZE.x - 34, CARD_SIZE.y - 30)
+			count_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+			count_lbl.add_theme_constant_override("outline_size", 4)
+			cb.add_child(count_lbl)
+		for ch in cb.get_children():
+			if ch != count_lbl:
+				_ignore_mouse_deep(ch)
+		flow.add_child(cb)
+	vbox.add_child(_make_button("Chiudi", func(): overlay.queue_free(), Vector2(200, 46)))
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.add_child(panel)
+	overlay.add_child(center)
+	add_child(overlay)
+
 const REWARD_RARITY_WEIGHTS := {"common": 55, "rare": 32, "legendary": 13}
 
 func _roll_card_reward(exclude: Array = []) -> Dictionary:
@@ -2613,9 +2678,17 @@ func _show_debug_cards() -> void:
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	panel.add_child(vbox)
 	vbox.add_child(_make_label("DEBUG — carte ricompensa", 24, Color("#f0c66b")))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(520, 400)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 8)
+	scroll.add_child(list)
 	for card in REWARD_POOL:
 		var owned := run_bonus_card_ids.has(card.id)
-		var btn := _make_button("%s  [%s]%s" % [card.name, String(card.get("rarity", "common")).to_upper(), "  ✓" if owned else ""], func(): pass, Vector2(400, 40))
+		var btn := _make_button("%s  [%s]%s" % [card.name, String(card.get("rarity", "common")).to_upper(), "  ✓" if owned else ""], func(): pass, Vector2(480, 40))
 		btn.add_theme_font_size_override("font_size", 16)
 		btn.pressed.connect(func():
 			if not run_bonus_card_ids.has(card.id):
@@ -2623,7 +2696,7 @@ func _show_debug_cards() -> void:
 				_save_run()
 			btn.disabled = true
 			btn.text = "%s  [%s]  ✓" % [card.name, String(card.get("rarity", "common")).to_upper()])
-		vbox.add_child(btn)
+		list.add_child(btn)
 	vbox.add_child(_make_button("Chiudi", func(): overlay.queue_free(), Vector2(200, 46)))
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
