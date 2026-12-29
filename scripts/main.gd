@@ -876,6 +876,18 @@ func _node_glyph(node: Dictionary) -> String:
 		"start": return "★"
 		"boss": return "♛"
 		"chest": return "▣"
+		"shop": return "¤"
+	return ""
+
+func _node_icon_path(node_type: String) -> String:
+	for ext in ["png", "jpg", "jpeg", "webp", "svg"]:
+		var candidate := "res://assets/icons/node_" + node_type + "." + ext
+		if ResourceLoader.exists(candidate) or FileAccess.file_exists(candidate):
+			return candidate
+	match node_type:
+		"battle", "elite", "boss": return "res://assets/icons/sword.svg"
+		"rest": return "res://assets/icons/heal.svg"
+		"treasure": return "res://assets/icons/tesoro.png"
 	return ""
 
 func _show_map() -> void:
@@ -942,25 +954,20 @@ func _show_map() -> void:
 		var center := CenterContainer.new()
 		center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		btn.add_child(center)
-		var glyph := _node_glyph(node)
-		if glyph != "":
-			var gl := _make_label(glyph, 24, Color("#f4e9d2"))
-			center.add_child(gl)
+		var icon_path := _node_icon_path(node.type)
+		if icon_path != "":
+			var icon := TextureRect.new()
+			icon.texture = load(icon_path)
+			icon.custom_minimum_size = Vector2(30, 30)
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			center.add_child(icon)
 		else:
-			var icon_path := ""
-			match node.type:
-				"battle", "elite", "boss": icon_path = "res://assets/icons/sword.svg"
-				"rest": icon_path = "res://assets/icons/heal.svg"
-				"shop": icon_path = "res://assets/icons/energy.svg"
-				"treasure": icon_path = "res://assets/icons/tesoro.png"
-			if icon_path != "":
-				var icon := TextureRect.new()
-				icon.texture = load(icon_path)
-				icon.custom_minimum_size = Vector2(30, 30)
-				icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				center.add_child(icon)
+			var glyph := _node_glyph(node)
+			if glyph != "":
+				var gl := _make_label(glyph, 24, Color("#f4e9d2"))
+				center.add_child(gl)
 		_ignore_mouse_deep(center)
 		var frame := GREEK_OVERLAY.new()
 		frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
