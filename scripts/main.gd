@@ -1504,6 +1504,8 @@ func _update_battle_ui() -> void:
 	if pile_draw_button != null:
 		pile_draw_button.text = "Mazzo (%d)" % draw_pile.size()
 		pile_discard_button.text = "Cimitero (%d)" % discard_pile.size()
+	if end_turn_button != null:
+		end_turn_button.disabled = battle_finished or battle_busy
 	if player_counter_badge != null:
 		for ch in player_counter_badge.get_children():
 			ch.queue_free()
@@ -1983,6 +1985,13 @@ func _play_card(index: int) -> void:
 	else:
 		_update_battle_ui()
 
+func _lock_battle_input() -> void:
+	if end_turn_button != null:
+		end_turn_button.disabled = true
+	for b in hand_buttons:
+		if is_instance_valid(b):
+			b.disabled = true
+
 func _animate_played_card(card_button: Button, card: Dictionary, finish_battle: bool) -> void:
 	if battle_box == null or not is_instance_valid(card_button):
 		if finish_battle:
@@ -1991,6 +2000,7 @@ func _animate_played_card(card_button: Button, card: Dictionary, finish_battle: 
 			_update_battle_ui()
 		return
 	battle_busy = true
+	_lock_battle_input()
 	card_button.disabled = true
 	card_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card_button.pivot_offset = card_button.size * 0.5
@@ -2102,7 +2112,8 @@ func _end_turn() -> void:
 	if battle_finished or battle_busy:
 		return
 	battle_busy = true
-	await get_tree().create_timer(0.45).timeout
+	_lock_battle_input()
+	await get_tree().create_timer(0.2).timeout
 	if battle_finished:
 		return
 	var action := _enemy_next_action()
