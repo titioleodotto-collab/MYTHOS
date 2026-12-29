@@ -106,6 +106,8 @@ var player_hp_bar: Dictionary = {}
 var enemy_hp_bar: Dictionary = {}
 var player_counter_badge: Control = null
 var player_counter_label: Label = null
+var enemy_buff_badge: Control = null
+var enemy_buff_label: Label = null
 var battle_menu_panel: Control = null
 var enemy_sprite_rect: TextureRect = null
 var battle_box: Control = null
@@ -1226,6 +1228,25 @@ func _build_battle_ui() -> void:
 	enemy_hp_bar = enemy_hp
 	enemy_hp.wrap.position = Vector2(730, 184)
 	box.add_child(enemy_hp.wrap)
+	enemy_buff_badge = PanelContainer.new()
+	enemy_buff_badge.position = Vector2(1168, 150)
+	enemy_buff_badge.custom_minimum_size = Vector2(72, 30)
+	enemy_buff_badge.add_theme_stylebox_override("panel", _panel_stylebox(Color("#142a1e"), Color("#4fae62"), 1, 8, Vector4(6, 2, 6, 2)))
+	var enemy_buff_row := HBoxContainer.new()
+	enemy_buff_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	enemy_buff_row.add_theme_constant_override("separation", 4)
+	var enemy_buff_icon := TextureRect.new()
+	enemy_buff_icon.texture = CARD_KIND_ICONS["attack"]
+	enemy_buff_icon.custom_minimum_size = Vector2(16, 16)
+	enemy_buff_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	enemy_buff_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	enemy_buff_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	enemy_buff_row.add_child(enemy_buff_icon)
+	enemy_buff_label = _make_label("0", 15, Color("#7ee2a0"))
+	enemy_buff_row.add_child(enemy_buff_label)
+	enemy_buff_badge.add_child(enemy_buff_row)
+	enemy_buff_badge.visible = false
+	box.add_child(enemy_buff_badge)
 	hand_container = Control.new()
 	hand_container.position = Vector2(284, 600)
 	hand_container.size = Vector2(711, 235)
@@ -1334,6 +1355,9 @@ func _update_battle_ui() -> void:
 	if player_counter_badge != null:
 		player_counter_badge.visible = not player_buffs.is_empty()
 		player_counter_label.text = str(player_buffs.get("counterattack", 0))
+	if enemy_buff_badge != null:
+		enemy_buff_badge.visible = enemy_kind == "minotaur" and enemy_strength > 0
+		enemy_buff_label.text = str(enemy_strength)
 	_render_hand()
 	_save_run()
 
