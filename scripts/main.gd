@@ -106,6 +106,8 @@ var player_hp_bar: Dictionary = {}
 var enemy_hp_bar: Dictionary = {}
 var player_counter_badge: Control = null
 var player_counter_label: Label = null
+var battle_menu_panel: Control = null
+var enemy_sprite_rect: TextureRect = null
 var battle_box: Control = null
 var hand_container: Control
 var end_turn_button: Button
@@ -1201,6 +1203,7 @@ func _build_battle_ui() -> void:
 	enemy_art_wrap = enemy_art[0]
 	enemy_art_wrap.position = Vector2(720, 230)
 	enemy_mover = enemy_art[1]
+	enemy_sprite_rect = enemy_mover.get_child(0) as TextureRect
 	box.add_child(enemy_art_wrap)
 	var next_action := _enemy_next_action()
 	var intent_text := ""
@@ -1227,8 +1230,11 @@ func _build_battle_ui() -> void:
 	hand_container.position = Vector2(284, 600)
 	hand_container.size = Vector2(711, 235)
 	box.add_child(hand_container)
+	var menu_button := _make_button("Menu", _toggle_battle_menu, Vector2(120, 40))
+	menu_button.position = Vector2(1140, 10)
+	box.add_child(menu_button)
 	var side_panel := PanelContainer.new()
-	side_panel.position = Vector2(1024, 10)
+	side_panel.position = Vector2(1024, 58)
 	side_panel.custom_minimum_size = Vector2(240, 0)
 	side_panel.add_theme_stylebox_override("panel", _panel_stylebox(Color("#1c1a26"), Color("#4a4458"), 1, 10, Vector4(8, 8, 8, 8)))
 	var side_box := VBoxContainer.new()
@@ -1236,7 +1242,9 @@ func _build_battle_ui() -> void:
 	side_panel.add_child(side_box)
 	side_box.add_child(_make_button("Abbandona", _abandon_run, Vector2(224, 36)))
 	side_box.add_child(_make_button("Vinci", func(): _finish_battle(true), Vector2(224, 36)))
+	side_panel.visible = false
 	box.add_child(side_panel)
+	battle_menu_panel = side_panel
 	end_turn_button = _make_button("Termina turno", _end_turn, Vector2(250, 52))
 	end_turn_button.position = Vector2(1000, 636)
 	box.add_child(end_turn_button)
@@ -1616,6 +1624,31 @@ func _enemy_texture() -> Texture2D:
 				return load(candidate)
 	return TEX_ENEMY
 
+func _toggle_battle_menu() -> void:
+	if battle_menu_panel != null:
+		battle_menu_panel.visible = not battle_menu_panel.visible
+
+func _enemy_attack_texture() -> Texture2D:
+	if enemy_kind == "minotaur":
+		for ext in ["png", "jpg", "jpeg", "webp"]:
+			var candidate: String = "res://assets/enemies/minotauro_attacco." + ext
+			if ResourceLoader.exists(candidate):
+				return load(candidate)
+	return null
+
+func _play_enemy_attack_anim() -> void:
+	if enemy_mover == null:
+		return
+	var attack_tex := _enemy_attack_texture()
+	var base_tex := _enemy_texture()
+	if attack_tex != null and enemy_sprite_rect != null:
+		enemy_sprite_rect.texture = attack_tex
+	var tw := enemy_mover.create_tween()
+	tw.tween_property(enemy_mover, "position:x", -70.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(enemy_mover, "position:x", 0.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if attack_tex != null and enemy_sprite_rect != null:
+		tw.tween_callback(func(): enemy_sprite_rect.texture = base_tex)
+
 func _enemy_next_action() -> Dictionary:
 	if enemy_kind == "minotaur":
 		if enemy_action_count % 3 == 2:
@@ -1644,6 +1677,7 @@ func _end_turn() -> void:
 			total_incoming += actual_hit
 			_float_damage(Vector2(160, 330), actual_hit)
 		_add_log("%s attacca: %d danni subiti." % [enemy_title, total_incoming])
+		_play_enemy_attack_anim()
 	enemy_action_count += 1
 	if action.type == "attack" and enemy_kind == "minotaur":
 		enemy_move_idx = (enemy_move_idx + 1) % 3
