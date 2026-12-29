@@ -177,7 +177,11 @@ const REWARD_POOL := [
 	{"id": "malocchio", "name": "Difesa Pesante", "cost": 1, "kind": "power", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "fatigue_on_hit", "description": "Unicità: quando il nemico attacca, ottiene 1 Stanchezza.", "gods": ["Atena"]},
 	{"id": "fendente", "name": "Fendente", "cost": 1, "kind": "attack", "value": 8, "rarity": "common", "description": "Infligge 8 danni.", "gods": []},
 	{"id": "riparo_cuoio", "name": "Riparo di Cuoio", "cost": 1, "kind": "block", "value": 6, "rarity": "common", "description": "Ottieni 6 scudi.", "gods": []},
-	{"id": "pugno_di_ferro", "name": "Pugno di Ferro", "cost": 2, "kind": "attack", "value": 12, "rarity": "rare", "description": "Infligge 12 danni.", "gods": []}
+	{"id": "pugno_di_ferro", "name": "Pugno di Ferro", "cost": 2, "kind": "attack", "value": 12, "rarity": "rare", "description": "Infligge 12 danni.", "gods": []},
+	{"id": "munificenza", "name": "Munificenza", "cost": 1, "kind": "power", "value": 2, "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "energy_gain", "description": "Unicità: ottieni 2 energia.", "gods": ["Atena"]},
+	{"id": "oculatezza", "name": "Oculatezza", "cost": 2, "kind": "power", "value": 9, "rarity": "rare", "effect": "block_per_energy", "description": "Potere: alla fine di ogni turno, ogni energia inutilizzata ti dà 9 scudi.", "gods": ["Atena"]},
+	{"id": "lungimiranza", "name": "Lungimiranza", "cost": 2, "kind": "power", "value": 1, "rarity": "rare", "effect": "draw_bonus", "description": "Potere: peschi 1 carta extra a inizio turno.", "gods": ["Atena"]},
+	{"id": "inesaustibile", "name": "Inesaustibile", "cost": 2, "kind": "power", "value": 1, "rarity": "legendary", "effect": "energy_bonus", "description": "Potere: ottieni 1 energia extra a ogni turno.", "gods": ["Atena"]}
 ]
 
 const RELICS := {
@@ -186,7 +190,10 @@ const RELICS := {
 	"fulmine": {"name": "Folgore di Zeus", "icon": "res://assets/icons/sword.svg", "desc": "Le carte d'attacco infliggono +2 danni."},
 	"egida_ciclo": {"name": "Egida del Ciclo", "icon": "res://assets/icons/shield.svg", "desc": "Ogni 3 turni ottieni 15 scudi."},
 	"borsa_car": {"name": "Borsa di Caronte", "icon": "res://assets/icons/gold.svg", "desc": "+25 oro dopo ogni vittoria."},
-	"cuore_pietra": {"name": "Cuore di Pietra", "icon": "res://assets/icons/hp.svg", "desc": "+10 vita massima.", "max_hp": 10}
+	"cuore_pietra": {"name": "Cuore di Pietra", "icon": "res://assets/icons/hp.svg", "desc": "+10 vita massima.", "max_hp": 10},
+	"nettara_iris": {"name": "Nettare di Iris", "icon": "res://assets/icons/heal.svg", "desc": "Al terzo turno ottieni 2 energia.", "energy_turn": 3},
+	"corno_amaltea": {"name": "Corno di Amaltea", "icon": "res://assets/icons/gold.svg", "desc": "Al quinto turno ottieni 2 energia.", "energy_turn": 5},
+	"fiasca_dioniso": {"name": "Fiasca di Dioniso", "icon": "res://assets/icons/energy.svg", "desc": "Al settimo turno ottieni 2 energia.", "energy_turn": 7}
 }
 
 const EVENTS := [
@@ -243,8 +250,8 @@ func _make_scroll_theme() -> Theme:
 		track.border_color = Color("#c4b07f")
 		track.set_border_width_all(1)
 		track.set_corner_radius_all(4)
-		track.content_margin_left = 2
-		track.content_margin_right = 2
+		track.content_margin_left = 5
+		track.content_margin_right = 5
 		track.content_margin_top = 2
 		track.content_margin_bottom = 2
 		t.set_stylebox("scroll", sb_type, track)
@@ -1690,7 +1697,7 @@ func _update_battle_ui() -> void:
 	else:
 		intent_text = "Attacco %d%s" % [int(next_action.dmg), " + Maledizione" if next_action.get("curse", false) else ""]
 	intent_label.text = intent_text
-	status_label.text = "Turno %d     Energia: %d / 3" % [turn_number, energy]
+	status_label.text = "Turno %d     Energia: %d / %d" % [turn_number, energy, 3 + int(player_buffs.get("energy_bonus", 0))]
 	if pile_draw_button != null:
 		pile_draw_button.text = "Mazzo (%d)" % draw_pile.size()
 		pile_discard_button.text = "Cimitero (%d)" % discard_pile.size()
@@ -1721,6 +1728,15 @@ func _update_battle_ui() -> void:
 			_make_buff_chip(player_counter_badge, CARD_KIND_ICONS["attack"], pstr, "Forza: le tue carte d'attacco infliggono +%d danni." % pstr)
 		if player_buffs.get("fatigue_on_hit", false):
 			_make_buff_chip(player_counter_badge, TEX_FATIGUE, -1, "Difesa Pesante: quando il nemico attacca, ottiene 1 Stanchezza.")
+		var bpe := int(player_buffs.get("block_per_energy", 0))
+		if bpe > 0:
+			_make_buff_chip(player_counter_badge, TEX_SHIELD, bpe, "Oculatezza: alla fine del turno, ogni energia inutilizzata dà %d scudi." % bpe)
+		var db := int(player_buffs.get("draw_bonus", 0))
+		if db > 0:
+			_make_buff_chip(player_counter_badge, CARD_KIND_ICONS["block"], db, "Lungimiranza: peschi %d carte extra a inizio turno." % db)
+		var eb := int(player_buffs.get("energy_bonus", 0))
+		if eb > 0:
+			_make_buff_chip(player_counter_badge, TEX_ENERGY_ICON, eb, "Inesaustibile: ottieni %d energia extra a ogni turno." % eb)
 	if enemy_buff_badge != null:
 		for ch in enemy_buff_badge.get_children():
 			ch.queue_free()
@@ -2168,6 +2184,18 @@ func _play_card(index: int) -> void:
 				"fatigue_on_hit":
 					player_buffs["fatigue_on_hit"] = true
 					_add_log("%s: il nemico sarà affaticato ad ogni attacco." % card.name)
+				"energy_gain":
+					energy += int(card.get("value", 0))
+					_add_log("%s: ottieni %d energia." % [card.name, int(card.get("value", 0))])
+				"block_per_energy":
+					player_buffs["block_per_energy"] = int(card.get("value", 9))
+					_add_log("%s: l'energia inutilizzata diventerà scudo." % card.name)
+				"draw_bonus":
+					player_buffs["draw_bonus"] = int(player_buffs.get("draw_bonus", 0)) + int(card.get("value", 1))
+					_add_log("%s: peschi carte extra a inizio turno." % card.name)
+				"energy_bonus":
+					player_buffs["energy_bonus"] = int(player_buffs.get("energy_bonus", 0)) + int(card.get("value", 1))
+					_add_log("%s: avrai energia extra a ogni turno." % card.name)
 				_:
 					player_buffs["block_bonus"] = int(player_buffs.get("block_bonus", 0)) + value
 					_add_log("%s: i tuoi scudi aumentano di %d." % [card.name, value])
@@ -2498,7 +2526,16 @@ func _end_turn() -> void:
 	if player_relics.has("egida_ciclo") and turn_number % 3 == 0:
 		player_block += 15 + int(player_buffs.get("block_bonus", 0))
 		_add_log("L'Egida del Ciclo si attiva: +15 scudi.")
-	energy = 3
+	var bpe := int(player_buffs.get("block_per_energy", 0))
+	if bpe > 0 and energy > 0:
+		player_block += energy * bpe
+		_add_log("Oculatezza: %d energia inutilizzata diventano %d scudi." % [energy, energy * bpe])
+	energy = 3 + int(player_buffs.get("energy_bonus", 0))
+	for rid in player_relics:
+		var rr: Dictionary = RELICS.get(rid, {})
+		if int(rr.get("energy_turn", 0)) == turn_number:
+			energy += 2
+			_add_log("%s si attiva: +2 energia." % rr.name)
 	god_passive_used = false
 	enemy_fatigue = maxi(0, enemy_fatigue - 1)
 	player_fatigue = maxi(0, player_fatigue - 1)
@@ -2506,7 +2543,7 @@ func _end_turn() -> void:
 		leftover.erase("free_cost")
 		discard_pile.append(leftover)
 	hand.clear()
-	_draw_cards(5)
+	_draw_cards(5 + int(player_buffs.get("draw_bonus", 0)))
 	await get_tree().create_timer(0.5).timeout
 	battle_busy = false
 	_update_battle_ui()
