@@ -21,7 +21,8 @@ const GOD_ART_FULL := {
 const CARD_KIND_ICONS := {
 	"attack": preload("res://assets/icons/sword.svg"),
 	"block": preload("res://assets/icons/shield.svg"),
-	"heal": preload("res://assets/icons/heal.svg")
+	"heal": preload("res://assets/icons/heal.svg"),
+	"curse": preload("res://assets/icons/sword.svg")
 }
 const CARD_ART_DIR := "res://assets/cards/"
 const CARD_SIZE := Vector2(155, 235)
@@ -32,11 +33,12 @@ const TEX_MEANDER := preload("res://assets/icons/meander.svg")
 const HAND_OVERLAP := 16
 const HAND_RAISE := 125.0
 
-const CARD_KIND_MAP := {"attack": "attack", "block": "skill", "heal": "power"}
+const CARD_KIND_MAP := {"attack": "attack", "block": "skill", "heal": "power", "curse": "curse"}
 const CARD_THEMES := {
 	"attack": {"outer": Color("#7a271a"), "border": Color("#c2a878"), "banner": Color("#5e1d14"), "text_bg": Color("#f3ebd8"), "text": Color("#291e1a"), "badge_bg": Color("#7a271a"), "badge_text": Color("#fde68a"), "energy": Color("#b91c1c"), "ring": Color("#fcd34d"), "label": "ATTACCO"},
 	"skill": {"outer": Color("#1d4e6e"), "border": Color("#b8c0c8"), "banner": Color("#153952"), "text_bg": Color("#eef3f7"), "text": Color("#132635"), "badge_bg": Color("#1d4e6e"), "badge_text": Color("#e0f2fe"), "energy": Color("#0369a1"), "ring": Color("#fcd34d"), "label": "ABILITÀ"},
-	"power": {"outer": Color("#78500a"), "border": Color("#d4af37"), "banner": Color("#573905"), "text_bg": Color("#faf3e0"), "text": Color("#2e1f05"), "badge_bg": Color("#78500a"), "badge_text": Color("#fef08a"), "energy": Color("#b45309"), "ring": Color("#fef08a"), "label": "POTERE"}
+	"power": {"outer": Color("#78500a"), "border": Color("#d4af37"), "banner": Color("#573905"), "text_bg": Color("#faf3e0"), "text": Color("#2e1f05"), "badge_bg": Color("#78500a"), "badge_text": Color("#fef08a"), "energy": Color("#b45309"), "ring": Color("#fef08a"), "label": "POTERE"},
+	"curse": {"outer": Color("#3b1d5e"), "border": Color("#8b7bb8"), "banner": Color("#2a1345"), "text_bg": Color("#efe9f7"), "text": Color("#241536"), "badge_bg": Color("#3b1d5e"), "badge_text": Color("#d8c8f5"), "energy": Color("#6d28d9"), "ring": Color("#a78bfa"), "label": "MALEDIZIONE"}
 }
 
 const GODS := {
@@ -132,6 +134,8 @@ const CARD_POOL := [
 	{"id": "egida_atena", "name": "Egida di Atena", "cost": 1, "kind": "block", "value": 9, "counter": 3, "description": "Ottieni 9 scudi e 3 contro-attacco solo per questo turno.", "gods": ["Atena"]},
 	{"id": "ambrosia", "name": "Ambrosia", "cost": 1, "kind": "heal", "value": 6, "description": "Recuperi 6 vita."}
 ]
+
+const FAUNO_CURSE := {"id": "maledizione_fauno", "name": "Ombra del Fauno", "cost": 1, "kind": "curse", "value": 7, "description": "Se resta in mano a fine turno, subisci 7 danni. Puoi scartarla spendendo 1 energia.", "curse": true}
 
 var discovered_cards := {}
 var has_run_save := false
@@ -1218,11 +1222,13 @@ func _build_battle_ui() -> void:
 	if next_action.type == "charge":
 		intent_text = "Intenzione: Caricamento (+1 forza)"
 	elif next_action.type == "heal":
-		intent_text = "Intenzione: Baldoria (cura 8)"
+		intent_text = "Intenzione: Baldoria (cura 10)"
+	elif next_action.type == "block":
+		intent_text = "Intenzione: Difesa (10 scudi)"
 	elif int(next_action.hits) > 1:
-		intent_text = "Intenzione: Attacco %d x%d" % [int(next_action.dmg), int(next_action.hits)]
+		intent_text = "Intenzione: Attacco %d x%d%s" % [int(next_action.dmg), int(next_action.hits), " + Maledizione" if next_action.get("curse", false) else ""]
 	else:
-		intent_text = "Intenzione: Attacco %d" % int(next_action.dmg)
+		intent_text = "Intenzione: Attacco %d%s" % [int(next_action.dmg), " + Maledizione" if next_action.get("curse", false) else ""]
 	intent_label = _make_label(intent_text, 13, Color("#e5a18b"))
 	intent_label.position = Vector2(730, 118)
 	intent_label.size = Vector2(520, 22)
@@ -1232,9 +1238,9 @@ func _build_battle_ui() -> void:
 	enemy_label.position = Vector2(730, 150)
 	enemy_label.size = Vector2(520, 30)
 	box.add_child(enemy_label)
-	var enemy_hp := _make_hp_bar(520)
+	var enemy_hp := _make_hp_bar(int(enemy_size.x) - 20)
 	enemy_hp_bar = enemy_hp
-	enemy_hp.wrap.position = Vector2(730, 184)
+	enemy_hp.wrap.position = Vector2(enemy_art_wrap.position.x + 10, 184)
 	box.add_child(enemy_hp.wrap)
 	enemy_buff_badge = PanelContainer.new()
 	enemy_buff_badge.position = Vector2(1168, 150)
@@ -1352,11 +1358,13 @@ func _update_battle_ui() -> void:
 	if next_action.type == "charge":
 		intent_text = "Intenzione: Caricamento (+1 forza)"
 	elif next_action.type == "heal":
-		intent_text = "Intenzione: Baldoria (cura 8)"
+		intent_text = "Intenzione: Baldoria (cura 10)"
+	elif next_action.type == "block":
+		intent_text = "Intenzione: Difesa (10 scudi)"
 	elif int(next_action.hits) > 1:
-		intent_text = "Intenzione: Attacco %d x%d" % [int(next_action.dmg), int(next_action.hits)]
+		intent_text = "Intenzione: Attacco %d x%d%s" % [int(next_action.dmg), int(next_action.hits), " + Maledizione" if next_action.get("curse", false) else ""]
 	else:
-		intent_text = "Intenzione: Attacco %d" % int(next_action.dmg)
+		intent_text = "Intenzione: Attacco %d%s" % [int(next_action.dmg), " + Maledizione" if next_action.get("curse", false) else ""]
 	intent_label.text = intent_text
 	status_label.text = "Turno %d     Energia: %d / 3" % [turn_number, energy]
 	if pile_draw_button != null:
@@ -1696,11 +1704,12 @@ func _enemy_next_action() -> Dictionary:
 		var move: Dictionary = moves[enemy_move_idx]
 		return {"type": "attack", "dmg": int(move.dmg) + enemy_strength, "hits": int(move.hits)}
 	if enemy_kind == "fauno":
-		if enemy_action_count % 4 == 3:
-			return {"type": "heal"}
-		var fauno_moves := [{"dmg": 6, "hits": 1}, {"dmg": 3, "hits": 3}, {"dmg": 10, "hits": 1}]
-		var fauno_move: Dictionary = fauno_moves[enemy_move_idx]
-		return {"type": "attack", "dmg": int(fauno_move.dmg), "hits": int(fauno_move.hits)}
+		if enemy_action_count % 2 == 1:
+			var curse_moves := [{"dmg": 6, "hits": 1}, {"dmg": 3, "hits": 3}, {"dmg": 10, "hits": 1}]
+			var curse_move: Dictionary = curse_moves[enemy_move_idx]
+			return {"type": "attack", "dmg": int(curse_move.dmg), "hits": int(curse_move.hits), "curse": true}
+		var util := [{"type": "attack", "dmg": 7, "hits": 1}, {"type": "block"}, {"type": "heal"}]
+		return util[(enemy_action_count / 2) % 3]
 	return {"type": "attack", "dmg": 8 if turn_number % 2 == 1 else 12, "hits": 1}
 
 func _end_turn() -> void:
@@ -1713,8 +1722,12 @@ func _end_turn() -> void:
 		enemy_strength += 1
 		_add_log("Il Minotauro prende slancio: +1 forza.")
 	elif action.type == "heal":
-		enemy_hp = mini(enemy_max_hp, enemy_hp + 8)
-		_add_log("Il Fauno esegue una baldoria sfrenata: +8 vita.")
+		enemy_hp = mini(enemy_max_hp, enemy_hp + 10)
+		_add_log("Il Fauno esegue una baldoria sfrenata: +10 vita.")
+		_play_enemy_attack_anim()
+	elif action.type == "block":
+		enemy_block += 10
+		_add_log("Il Fauno alza 10 scudi.")
 		_play_enemy_attack_anim()
 	else:
 		for i in range(int(action.hits)):
@@ -1730,8 +1743,11 @@ func _end_turn() -> void:
 	enemy_action_count += 1
 	if action.type == "attack" and enemy_kind == "minotaur":
 		enemy_move_idx = (enemy_move_idx + 1) % 3
-	if action.type == "attack" and enemy_kind == "fauno":
+	if action.get("curse", false):
 		enemy_move_idx = (enemy_move_idx + 1) % 3
+		draw_pile.append(FAUNO_CURSE.duplicate(true))
+		draw_pile.shuffle()
+		_add_log("Il Fauno infonde un'Ombra del Fauno nel tuo mazzo!")
 	if player_hp <= 0:
 		battle_busy = false
 		_finish_battle(false)
@@ -1747,6 +1763,21 @@ func _end_turn() -> void:
 		if enemy_hp <= 0:
 			battle_busy = false
 			_finish_battle(true)
+			return
+	var curse_damage := 0
+	for c in hand:
+		if c.get("curse", false):
+			curse_damage += int(c.value)
+	if curse_damage > 0:
+		var absorbed_curse := mini(player_block, curse_damage)
+		player_block -= absorbed_curse
+		var curse_hp := curse_damage - absorbed_curse
+		player_hp -= curse_hp
+		_add_log("L'Ombra del Fauno ti avvolge: %d danni." % curse_hp)
+		_float_damage(Vector2(160, 330), curse_hp)
+		if player_hp <= 0:
+			battle_busy = false
+			_finish_battle(false)
 			return
 	player_block = 0
 	turn_number += 1
