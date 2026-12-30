@@ -2066,6 +2066,7 @@ func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary)
 	desc_margin.add_theme_constant_override("margin_bottom", 2)
 	var desc_panel := PanelContainer.new()
 	desc_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	desc_panel.clip_contents = true
 	desc_panel.add_theme_stylebox_override("panel", _panel_stylebox(theme.text_bg, theme.border, 1, 4, Vector4(6, 7, 6, 7)))
 	var desc_text := String(card.get("description", ""))
 	if String(card.get("id", "")) == "pioggia_di_lance" and battle_ui_ready:
@@ -2082,6 +2083,8 @@ func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary)
 	desc_label.add_theme_font_override("font", _get_desc_font())
 	desc_label.add_theme_constant_override("outline_size", 0)
 	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc_label.max_lines_visible = 6
+	desc_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	desc_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	desc_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	desc_panel.add_child(desc_label)
