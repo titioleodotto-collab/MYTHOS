@@ -165,7 +165,7 @@ const CARD_POOL := [
 
 const REWARD_POOL := [
 	{"id": "luce_di_giustizia", "name": "Luce di Giustizia", "cost": 2, "kind": "power", "value": 3, "rarity": "common", "keyword": "Unicità", "exhaust": true, "description": "Unicità. \nTutte le carte che applicano scudi danno +3.", "gods": ["Atena"]},
-	{"id": "legge_di_pallade", "name": "Legge di Pallade", "cost": 2, "kind": "skill", "rarity": "rare", "exhaust": true, "effect": "keep_block", "description": "I tuoi scudi non si azzerano alla fine del turno, per il resto della battaglia.", "gods": ["Atena"]},
+	{"id": "legge_di_pallade", "name": "Egida Perenne", "cost": 2, "kind": "skill", "rarity": "rare", "exhaust": true, "effect": "keep_block", "description": "I tuoi scudi non si azzerano alla fine del turno, per il resto della battaglia.", "gods": ["Atena"]},
 	{"id": "previsione", "name": "Previsione", "cost": 2, "kind": "power", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "free_draw", "description": "Unicità. \nLa prima carta pescata ogni turno costa 0.", "gods": ["Atena"]},
 	{"id": "scudo_di_bronzo", "name": "Scudo di bronzo", "cost": 1, "kind": "block", "value": 8, "counter": 2, "rarity": "common", "description": "Ottieni 8 scudi e 2 Spike.", "gods": ["Atena"]},
 	{"id": "riflesso", "name": "Riflesso", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "reflect", "description": "La prossima volta che il nemico ti attacca, subisce il danno al posto tuo.", "gods": ["Atena"]},
@@ -1727,7 +1727,7 @@ func _update_battle_ui() -> void:
 		if ca > 0:
 			_make_buff_chip(player_counter_badge, TEX_SPIKE_SHIELD, ca, "Spike: quando il nemico attacca, subisce %d danni (solo questo turno)." % ca)
 		if player_buffs.get("keep_block", false):
-			_make_buff_chip(player_counter_badge, CARD_KIND_ICONS["block"], -1, "Legge di Pallade: i tuoi scudi non si azzerano a fine turno.")
+			_make_buff_chip(player_counter_badge, CARD_KIND_ICONS["block"], -1, "Egida Perenne: i tuoi scudi non si azzerano a fine turno.")
 		if player_buffs.get("reflect", false):
 			_make_buff_chip(player_counter_badge, TEX_RAYS, -1, "Riflesso: il nemico subisce il danno che ti infligge (fino a fine turno).")
 		var db := int(player_buffs.get("double_block", 0))
