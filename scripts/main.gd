@@ -193,7 +193,8 @@ const REWARD_POOL := [
 	{"id": "provocazione", "name": "Provocazione", "cost": 0, "kind": "skill", "rarity": "rare", "effect": "provocazione", "description": "Se non subisci danni in questo turno, il nemico ottiene 3 Stanchezza.", "gods": ["Atena"]},
 	{"id": "punizione_divina", "name": "Punizione Divina", "cost": 2, "kind": "attack", "value": 14, "fatigue_dmg": 3, "fatigue_per": 3, "rarity": "rare", "description": "Infligge 14 danni. Infligge 3 danni aggiuntivi per ogni 3 Stanchezza del nemico.", "gods": ["Atena"]},
 	{"id": "oltraggio", "name": "Oltraggio", "cost": 1, "kind": "attack", "value": 6, "self_block": 6, "self_fatigue": 6, "rarity": "rare", "description": "Infligge 6 danni, ottieni 6 scudi ma subisci 6 Stanchezza.", "gods": ["Atena"]},
-	{"id": "moderazione", "name": "Moderazione", "cost": 2, "kind": "power", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "half_damage_block", "description": "Unicità. \nLe tue carte attacco infliggono la metà dei danni, ma la parte tagliata diventa scudo. Non puoi giocare carte che danno scudi.", "gods": ["Atena"]}
+	{"id": "moderazione", "name": "Moderazione", "cost": 1, "kind": "power", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "half_damage_block", "description": "Unicità. I danni si dimezzano e diventano scudo.\nNon puoi giocare carte scudo.", "gods": ["Atena"]},
+	{"id": "giudizio", "name": "Giudizio", "cost": 2, "kind": "attack", "value": 32, "req_no_block": true, "rarity": "legendary", "description": "Infligge 32 danni se non hai scudo applicato.", "gods": ["Atena"]}
 ]
 
 const RELICS := {
@@ -2700,6 +2701,8 @@ func _end_turn() -> void:
 	_update_battle_ui()
 
 func _attack_effective_value(card: Dictionary, halve := true) -> int:
+	if card.has("req_no_block") and player_block > 0:
+		return 0
 	var value := int(card.get("value", 0))
 	if player_buffs.get("counterattack", 0) > 0 and card.has("spike_value"):
 		value = int(card.spike_value)
