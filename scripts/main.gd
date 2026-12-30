@@ -1993,6 +1993,16 @@ func _ignore_mouse_deep(node: Node) -> void:
 	for child in node.get_children():
 		_ignore_mouse_deep(child)
 
+var _card_desc_font: Font = null
+
+func _card_desc_font() -> Font:
+	if _card_desc_font == null:
+		var f := SystemFont.new()
+		f.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"])
+		f.font_weight = 400
+		_card_desc_font = f
+	return _card_desc_font
+
 func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary) -> void:
 	var vbox := VBoxContainer.new()
 	vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -2059,6 +2069,7 @@ func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary)
 	if String(card.get("id", "")) == "pioggia_di_lance" and battle_ui_ready:
 		desc_text += "\nScudi giocati: %d — danni: %d" % [shield_cards_played, shield_cards_played * 3]
 	var desc_label := _make_label(desc_text, 11, theme.text)
+	desc_label.add_theme_font_override("font", _card_desc_font())
 	desc_label.add_theme_constant_override("outline_size", 0)
 	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
