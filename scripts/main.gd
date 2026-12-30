@@ -2074,14 +2074,14 @@ func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary)
 	var desc_text := String(card.get("description", ""))
 	if String(card.get("id", "")) == "pioggia_di_lance" and battle_ui_ready:
 		desc_text += "\nScudi giocati: %d — danni: %d" % [shield_cards_played, shield_cards_played * 3]
-	var fsize := 11
+	var fsize := 12
 	var tlen := desc_text.length()
 	if tlen > 120:
-		fsize = 8
-	elif tlen > 90:
 		fsize = 9
-	elif tlen > 60:
+	elif tlen > 90:
 		fsize = 10
+	elif tlen > 60:
+		fsize = 11
 	var desc_center := CenterContainer.new()
 	desc_center.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	desc_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
