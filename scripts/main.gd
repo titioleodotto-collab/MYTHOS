@@ -2494,10 +2494,10 @@ func _play_player_attack_anim() -> void:
 	var wide := attack_tex != null and player_sprite_rect != null
 	if wide:
 		player_sprite_rect.texture = attack_tex
-		player_mover.size = Vector2(640, 360)
-		player_mover.position.x = -165.0
-	var home_x := -165.0 if wide else 0.0
-	var lunge_x := -55.0 if wide else 110.0
+		player_mover.size = Vector2(580, 320)
+		player_mover.position = Vector2(-135.0, 20.0)
+	var home_x := -135.0 if wide else 0.0
+	var lunge_x := -25.0 if wide else 110.0
 	var tw := player_mover.create_tween()
 	tw.tween_property(player_mover, "position:x", lunge_x, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(player_mover, "position:x", home_x, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -2505,7 +2505,7 @@ func _play_player_attack_anim() -> void:
 		tw.tween_callback(func():
 			player_sprite_rect.texture = base_tex
 			player_mover.size = Vector2(310, 360)
-			player_mover.position.x = 0.0
+			player_mover.position = Vector2.ZERO
 		)
 
 func _enemy_next_action() -> Dictionary:
