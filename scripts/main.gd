@@ -90,6 +90,7 @@ var player_max_hp := 70
 var player_block := 0
 var player_buffs := {}
 var player_relics: Array = []
+var relic_turns := {}
 var run_bonus_card_ids: Array = []
 var relic_tip: Control = null
 var energy := 3
@@ -198,15 +199,11 @@ const REWARD_POOL := [
 ]
 
 const RELICS := {
-	"amuleto": {"name": "Amuleto di Vitalità", "icon": "res://assets/icons/hp.svg", "desc": "+5 vita massima e recuperi 5 vita.", "max_hp": 5, "heal": 5},
-	"turno2": {"name": "Egida della Vigilia", "icon": "res://assets/icons/shield.svg", "desc": "All'inizio del secondo turno ottieni 15 scudi."},
-	"fulmine": {"name": "Folgore di Zeus", "icon": "res://assets/icons/sword.svg", "desc": "Le carte d'attacco infliggono +2 danni."},
-	"egida_ciclo": {"name": "Egida del Ciclo", "icon": "res://assets/icons/shield.svg", "desc": "Ogni 3 turni ottieni 15 scudi."},
-	"borsa_car": {"name": "Borsa di Caronte", "icon": "res://assets/icons/gold.svg", "desc": "+25 oro dopo ogni vittoria."},
-	"cuore_pietra": {"name": "Cuore di Pietra", "icon": "res://assets/icons/hp.svg", "desc": "+10 vita massima.", "max_hp": 10},
-	"nettara_iris": {"name": "Nettare di Iris", "icon": "res://assets/icons/heal.svg", "desc": "Al terzo turno ottieni 2 energia.", "energy_turn": 3},
-	"corno_amaltea": {"name": "Corno di Amaltea", "icon": "res://assets/icons/gold.svg", "desc": "Al quinto turno ottieni 2 energia.", "energy_turn": 5},
-	"fiasca_dioniso": {"name": "Fiasca di Dioniso", "icon": "res://assets/icons/energy.svg", "desc": "Al settimo turno ottieni 2 energia.", "energy_turn": 7}
+	"egida_fato": {"name": "Egida del Fato", "icon": "res://assets/icons/shield.svg", "desc": "A un turno casuale ottieni 15 scudi."},
+	"acqua_lete": {"name": "Acqua di Lethe", "icon": "res://assets/icons/fatigue.svg", "desc": "Il nemico inizia ogni scontro con 3 Stanchezza."},
+	"posizione_medea": {"name": "Posizione di Medea", "icon": "res://assets/icons/rays.svg", "desc": "A un turno casuale il nemico non agisce."},
+	"cote": {"name": "Cote", "icon": "res://assets/icons/sword.svg", "desc": "Inizi ogni scontro con 3 Forza."},
+	"ambrosia": {"name": "Ambrosia", "icon": "res://assets/icons/heal.svg", "desc": "Al termine di ogni scontro recuperi 3 vita."}
 }
 
 const EVENTS := [
@@ -486,6 +483,7 @@ func _save_run() -> void:
 	cfg.set_value("run", "node_type", current_node_type)
 	cfg.set_value("run", "node_idx", current_node_idx)
 	cfg.set_value("run", "relics", player_relics)
+	cfg.set_value("run", "relic_turns", relic_turns)
 	cfg.set_value("run", "bonus_cards", run_bonus_card_ids)
 	cfg.save(SAVE_PATH)
 	_refresh_has_run_save()
@@ -558,6 +556,7 @@ func _continue_run() -> void:
 		current_node_type = cfg.get_value("run", "node_type", "")
 		current_node_idx = cfg.get_value("run", "node_idx", -1)
 		player_relics = cfg.get_value("run", "relics", [])
+	relic_turns = cfg.get_value("run", "relic_turns", {})
 		run_bonus_card_ids = cfg.get_value("run", "bonus_cards", [])
 		enemy_kind = cfg.get_value("run", "enemy_kind", "minotaur" if current_node_type == "elite" else "guardian")
 		enemy_title = "MINOTAURO" if enemy_kind == "minotaur" else ("GUARDIANO DEL TEMPIO · ÉLITE" if current_node_type == "elite" else ("GUARDIANO DEL TEMPIO · SIGNORE" if current_node_type == "boss" else "GUARDIANO DEL TEMPIO"))
@@ -1244,6 +1243,17 @@ func _enter_node_battle(node: Dictionary) -> void:
 	hand.clear()
 	_build_draw_pile()
 	_draw_cards(5)
+	relic_turns.clear()
+	if player_relics.has("egida_fato"):
+		relic_turns["egida_fato"] = randi_range(2, 5)
+	if player_relics.has("posizione_medea"):
+		relic_turns["posizione_medea"] = randi_range(2, 5)
+	if player_relics.has("acqua_lete"):
+		enemy_fatigue += 3
+		_add_log("Acqua di Lethe: il nemico inizia con 3 Stanchezza.")
+	if player_relics.has("cote"):
+		player_buffs["strength"] = int(player_buffs.get("strength", 0)) + 3
+		_add_log("Cote: inizi lo scontro con 3 Forza.")
 	_add_log("Il %s si erge davanti a te." % enemy_title.to_lower())
 	_show_battle()
 
@@ -1795,16 +1805,23 @@ func _build_relic_bar(box: Control) -> void:
 		var r: Dictionary = RELICS.get(rid, {})
 		if r.is_empty():
 			continue
-		var p := PanelContainer.new()
+		var p := Panel.new()
 		p.custom_minimum_size = Vector2(36, 36)
 		p.add_theme_stylebox_override("panel", _panel_stylebox(Color("#241d38"), Color("#c4b07f"), 1, 8))
 		var tr := TextureRect.new()
 		tr.texture = load(r.icon)
-		tr.custom_minimum_size = Vector2(22, 22)
+		tr.position = Vector2(7, 7)
+		tr.size = Vector2(22, 22)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		p.add_child(tr)
+		if relic_turns.has(rid):
+			var num := _make_label(str(relic_turns[rid]), 10, Color("#f4d58d"))
+			num.position = Vector2(21, 23)
+			num.size = Vector2(15, 13)
+			num.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			p.add_child(num)
 		p.mouse_entered.connect(_show_relic_tip.bind(rid, p))
 		p.mouse_exited.connect(func():
 			if relic_tip != null and is_instance_valid(relic_tip):
@@ -2578,6 +2595,9 @@ func _end_turn() -> void:
 	if battle_finished:
 		return
 	var action := _enemy_next_action()
+	if player_relics.has("posizione_medea") and turn_number == int(relic_turns.get("posizione_medea", 0)):
+		_add_log("Posizione di Medea: il nemico resta immobile.")
+		action = {"type": "stun"}
 	var total_incoming := 0
 	if action.type == "charge":
 		enemy_strength += 1
@@ -2590,6 +2610,8 @@ func _end_turn() -> void:
 		enemy_block += 10 + enemy_block_bonus
 		_add_log("Il Fauno alza 10 scudi.")
 		_play_enemy_attack_anim()
+	elif action.type == "stun":
+		pass
 	else:
 		for i in range(int(action.hits)):
 			var hit_value := int(action.dmg)
@@ -2669,13 +2691,9 @@ func _end_turn() -> void:
 			_enemy_fatigued()
 		player_buffs.erase("provocazione")
 	turn_number += 1
-	if turn_number == 2 and player_relics.has("turno2"):
+	if turn_number == int(relic_turns.get("egida_fato", 0)):
 		player_block += 15 + int(player_buffs.get("block_bonus", 0))
-		_add_log("L'Egida del Secondo Turno si attiva: +15 scudi.")
-		_on_block_gained()
-	if player_relics.has("egida_ciclo") and turn_number % 3 == 0:
-		player_block += 15 + int(player_buffs.get("block_bonus", 0))
-		_add_log("L'Egida del Ciclo si attiva: +15 scudi.")
+		_add_log("Egida del Fato si attiva: +15 scudi.")
 		_on_block_gained()
 	var bpe := int(player_buffs.get("block_per_energy", 0))
 	if bpe > 0 and energy > 0:
@@ -2683,11 +2701,6 @@ func _end_turn() -> void:
 		_add_log("Oculatezza: %d energia inutilizzata diventano %d scudi." % [energy, energy * bpe])
 		_on_block_gained()
 	energy = 3 + int(player_buffs.get("energy_bonus", 0))
-	for rid in player_relics:
-		var rr: Dictionary = RELICS.get(rid, {})
-		if int(rr.get("energy_turn", 0)) == turn_number:
-			energy += 2
-			_add_log("%s si attiva: +2 energia." % rr.name)
 	god_passive_used = false
 	enemy_fatigue = maxi(0, enemy_fatigue - 1)
 	player_fatigue = maxi(0, player_fatigue - 1)
@@ -2706,8 +2719,6 @@ func _attack_effective_value(card: Dictionary, halve := true) -> int:
 	var value := int(card.get("value", 0))
 	if player_buffs.get("counterattack", 0) > 0 and card.has("spike_value"):
 		value = int(card.spike_value)
-	if player_relics.has("fulmine"):
-		value += 2
 	value += int(player_buffs.get("strength", 0))
 	if card.has("fatigue_dmg"):
 		value += int(card.fatigue_dmg) * (enemy_fatigue / int(card.get("fatigue_per", 3)))
@@ -3056,6 +3067,9 @@ func _show_debug_cards() -> void:
 
 func _finish_battle(victory: bool) -> void:
 	battle_finished = true
+	if player_relics.has("ambrosia"):
+		player_hp = mini(player_max_hp, player_hp + 3)
+		_add_log("Ambrosia: recuperi 3 vita.")
 	_clear_run()
 	if not victory:
 		_clear_map()
@@ -3070,8 +3084,6 @@ func _finish_battle(victory: bool) -> void:
 		return
 	if in_run and current_node_type != "boss":
 		var reward_gold := 50 if current_node_type == "elite" else 30
-		if player_relics.has("borsa_car"):
-			reward_gold += 25
 		if current_node_idx >= 0 and current_node_idx < map_nodes.size():
 			map_nodes[current_node_idx].done = true
 		current_node_idx = -1
