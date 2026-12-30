@@ -2082,17 +2082,21 @@ func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary)
 		fsize = 9
 	elif tlen > 60:
 		fsize = 10
+	var desc_center := CenterContainer.new()
+	desc_center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	desc_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var desc_label := RichTextLabel.new()
 	desc_label.bbcode_enabled = true
 	desc_label.scroll_active = false
+	desc_label.fit_content = true
 	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc_label.custom_minimum_size = Vector2(128, 0)
 	desc_label.add_theme_font_override("normal_font", _get_desc_font())
 	desc_label.add_theme_font_size_override("normal_font_size", int(round(fsize * 1.18)))
 	desc_label.add_theme_color_override("default_color", theme.text)
-	desc_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	desc_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	desc_label.text = _tinted_desc(card, desc_text)
-	desc_panel.add_child(desc_label)
+	desc_center.add_child(desc_label)
+	desc_panel.add_child(desc_center)
 	desc_margin.add_child(desc_panel)
 	vbox.add_child(desc_margin)
 	var meander_margin := MarginContainer.new()
