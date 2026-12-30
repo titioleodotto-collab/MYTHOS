@@ -191,7 +191,8 @@ const REWARD_POOL := [
 	{"id": "analisi", "name": "Analisi", "cost": 0, "kind": "skill", "rarity": "common", "effect": "analisi", "description": "Guarda le prime 3 carte del mazzo. Scegline una da mettere in cima al mazzo.", "gods": ["Atena"]},
 	{"id": "pioggia_di_lance", "name": "Pioggia di Lance", "cost": 2, "kind": "attack", "value": 0, "shield_dmg": 3, "rarity": "legendary", "description": "Infligge 3 danni per ogni carta Scudo giocata durante questo combattimento.", "gods": ["Atena"]},
 	{"id": "provocazione", "name": "Provocazione", "cost": 0, "kind": "skill", "rarity": "rare", "effect": "provocazione", "description": "Se non subisci danni in questo turno, il nemico ottiene 3 Stanchezza.", "gods": ["Atena"]},
-	{"id": "punizione_divina", "name": "Punizione Divina", "cost": 2, "kind": "attack", "value": 14, "fatigue_dmg": 3, "fatigue_per": 3, "rarity": "rare", "description": "Infligge 14 danni. Infligge 3 danni aggiuntivi per ogni 3 Stanchezza del nemico.", "gods": ["Atena"]}
+	{"id": "punizione_divina", "name": "Punizione Divina", "cost": 2, "kind": "attack", "value": 14, "fatigue_dmg": 3, "fatigue_per": 3, "rarity": "rare", "description": "Infligge 14 danni. Infligge 3 danni aggiuntivi per ogni 3 Stanchezza del nemico.", "gods": ["Atena"]},
+	{"id": "oltraggio", "name": "Oltraggio", "cost": 1, "kind": "attack", "value": 6, "self_block": 6, "self_fatigue": 6, "rarity": "rare", "description": "Infligge 6 danni, ottieni 6 scudi ma subisci 6 Stanchezza.", "gods": ["Atena"]}
 ]
 
 const RELICS := {
@@ -2208,6 +2209,13 @@ func _play_card(index: int) -> void:
 				enemy_fatigue += int(card.fatigue)
 				_add_log("%s: applica %d Stanchezza." % [card.name, int(card.fatigue)])
 				_enemy_fatigued()
+			if card.has("self_block"):
+				player_block += int(card.self_block)
+				_on_block_gained()
+				_add_log("%s: ottieni %d scudi." % [card.name, int(card.self_block)])
+			if card.has("self_fatigue"):
+				player_fatigue += int(card.self_fatigue)
+				_add_log("%s: la fatica ti opprime (%d Stanchezza)." % [card.name, int(card.self_fatigue)])
 			if enemy_counter > 0:
 				var cdmg := maxi(0, enemy_counter - player_block)
 				player_block = maxi(0, player_block - enemy_counter)
