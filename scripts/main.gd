@@ -137,6 +137,7 @@ var keyword_tooltip: Control = null
 var buff_tip: Control = null
 var battle_menu_panel: Control = null
 var enemy_sprite_rect: TextureRect = null
+var player_sprite_rect: TextureRect = null
 var battle_box: Control = null
 var hand_container: Control
 var end_turn_button: Button
@@ -187,7 +188,7 @@ const REWARD_POOL := [
 	{"id": "astuzia", "name": "Astuzia", "cost": 1, "kind": "power", "value": 1, "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "spike_on_block", "description": "Unicità. \nOgni volta che ottieni scudi, ottieni anche 1 Spike.", "gods": ["Atena"]},
 	{"id": "fortezza_divina", "name": "Fortezza Divina", "cost": 1, "kind": "block", "value": 12, "bonus_block": 5, "bonus_block_req": 10, "rarity": "common", "description": "Ottieni 12 scudi. Se hai già almeno 10 scudi, ottieni altri 5 scudi.", "gods": ["Atena"]},
 	{"id": "falsa_ritirata", "name": "Falsa Ritirata", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "fatigue_cond", "value": 4, "bonus_fatigue": 2, "fatigue_req": 6, "description": "Applica 4 Stanchezza. Se il nemico ha almeno 6 Stanchezza, applicane altre 2.", "gods": ["Atena"]},
-	{"id": "analisi", "name": "Analisi", "cost": 0, "kind": "skill", "rarity": "common", "effect": "analisi", "description": "Guarda le prime 3 carte del mazzo. Scegline una da mettere in cima al mazzo. Le altre tornano in ordine casuale.", "gods": ["Atena"]},
+	{"id": "analisi", "name": "Analisi", "cost": 0, "kind": "skill", "rarity": "common", "effect": "analisi", "description": "Guarda le prime 3 carte del mazzo. Scegline una da mettere in cima al mazzo.", "gods": ["Atena"]},
 	{"id": "pioggia_di_lance", "name": "Pioggia di Lance", "cost": 2, "kind": "attack", "value": 0, "shield_dmg": 3, "rarity": "legendary", "description": "Infligge 3 danni per ogni carta Scudo giocata durante questo combattimento.", "gods": ["Atena"]},
 	{"id": "provocazione", "name": "Provocazione", "cost": 0, "kind": "skill", "rarity": "rare", "effect": "provocazione", "description": "Se non subisci danni in questo turno, il nemico ottiene 3 Stanchezza.", "gods": ["Atena"]},
 	{"id": "punizione_divina", "name": "Punizione Divina", "cost": 2, "kind": "attack", "value": 14, "fatigue_dmg": 3, "fatigue_per": 3, "rarity": "rare", "description": "Infligge 14 danni. Infligge 3 danni aggiuntivi per ogni 3 Stanchezza del nemico.", "gods": ["Atena"]}
@@ -1556,6 +1557,7 @@ func _build_battle_ui() -> void:
 	player_art_wrap = player_art[0]
 	player_art_wrap.position = Vector2(30, 215)
 	player_mover = player_art[1]
+	player_sprite_rect = player_mover.get_child(0) as TextureRect
 	box.add_child(player_art_wrap)
 	var enemy_texture := _enemy_texture()
 	var enemy_size := Vector2(430, 300) if enemy_kind == "fauno" else Vector2(540, 360)
@@ -2170,6 +2172,7 @@ func _play_card(index: int) -> void:
 	var value := int(card.get("value", 0))
 	match card.kind:
 		"attack":
+			_play_player_attack_anim()
 			if player_buffs.get("counterattack", 0) > 0 and card.has("spike_value"):
 				value = int(card.spike_value)
 			if player_relics.has("fulmine"):
@@ -2473,6 +2476,28 @@ func _play_enemy_attack_anim() -> void:
 	tw.tween_property(enemy_mover, "position:x", 0.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if attack_tex != null and enemy_sprite_rect != null:
 		tw.tween_callback(func(): enemy_sprite_rect.texture = base_tex)
+
+func _player_attack_texture() -> Texture2D:
+	var slug := selected_god.to_snake_case()
+	var god_dir := "res://assets/characters/%s/" % slug
+	for ext in ["png", "jpg", "jpeg", "webp"]:
+		var p: String = "%s%s_attacco.%s" % [god_dir, slug, ext]
+		if ResourceLoader.exists(p):
+			return load(p)
+	return null
+
+func _play_player_attack_anim() -> void:
+	if player_mover == null:
+		return
+	var attack_tex := _player_attack_texture()
+	var base_tex: Texture2D = GOD_ART_FULL.get(selected_god)
+	if attack_tex != null and player_sprite_rect != null:
+		player_sprite_rect.texture = attack_tex
+	var tw := player_mover.create_tween()
+	tw.tween_property(player_mover, "position:x", 110.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(player_mover, "position:x", 0.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if attack_tex != null and player_sprite_rect != null:
+		tw.tween_callback(func(): player_sprite_rect.texture = base_tex)
 
 func _enemy_next_action() -> Dictionary:
 	var action := _enemy_next_action_raw()
