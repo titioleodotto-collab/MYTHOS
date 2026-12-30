@@ -165,7 +165,7 @@ const CARD_POOL := [
 
 const REWARD_POOL := [
 	{"id": "luce_di_giustizia", "name": "Luce di Giustizia", "cost": 2, "kind": "power", "value": 3, "rarity": "common", "keyword": "Unicità", "exhaust": true, "description": "Unicità. \nTutte le carte che applicano scudi danno +3.", "gods": ["Atena"]},
-	{"id": "legge_di_pallade", "name": "Egida Perenne", "cost": 2, "kind": "skill", "rarity": "rare", "exhaust": true, "effect": "keep_block", "description": "I tuoi scudi non si azzerano alla fine del turno, per il resto della battaglia.", "gods": ["Atena"]},
+	{"id": "legge_di_pallade", "name": "Egida Perenne", "cost": 2, "kind": "power", "rarity": "rare", "exhaust": true, "effect": "keep_block", "description": "I tuoi scudi non si azzerano alla fine del turno, per il resto della battaglia.", "gods": ["Atena"]},
 	{"id": "previsione", "name": "Previsione", "cost": 2, "kind": "power", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "free_draw", "description": "Unicità. \nLa prima carta pescata ogni turno costa 0.", "gods": ["Atena"]},
 	{"id": "scudo_di_bronzo", "name": "Scudo di bronzo", "cost": 1, "kind": "block", "value": 8, "counter": 2, "rarity": "common", "description": "Ottieni 8 scudi e 2 Spike.", "gods": ["Atena"]},
 	{"id": "riflesso", "name": "Riflesso", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "reflect", "description": "La prossima volta che il nemico ti attacca, subisce il danno al posto tuo.", "gods": ["Atena"]},
@@ -186,7 +186,7 @@ const REWARD_POOL := [
 	{"id": "inesaustibile", "name": "Inesaustibile", "cost": 2, "kind": "power", "value": 1, "rarity": "legendary", "keyword": "Unicità", "exhaust": true, "effect": "energy_bonus", "description": "Unicità. \nOttieni 1 energia extra a ogni turno.", "gods": ["Atena"]},
 	{"id": "prevenzione", "name": "Prevenzione", "cost": 2, "kind": "power", "value": 2, "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "fatigue_block", "description": "Unicità. \nOgni volta che applichi Stanchezza a un nemico, ottieni 2 scudi.", "gods": ["Atena"]},
 	{"id": "astuzia", "name": "Astuzia", "cost": 1, "kind": "power", "value": 1, "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "spike_on_block", "description": "Unicità. \nOgni volta che ottieni scudi, ottieni anche 1 Spike.", "gods": ["Atena"]},
-	{"id": "fortezza_divina", "name": "Fortezza Divina", "cost": 1, "kind": "block", "value": 12, "bonus_block": 5, "bonus_block_req": 10, "rarity": "common", "description": "Ottieni 12 scudi. Se hai già almeno 10 scudi, ottieni altri 5 scudi.", "gods": ["Atena"]},
+	{"id": "fortezza_divina", "name": "Fortezza Divina", "cost": 2, "kind": "block", "value": 12, "bonus_block": 5, "bonus_block_req": 10, "rarity": "common", "description": "Ottieni 12 scudi. Se hai già almeno 10 scudi, ottieni altri 5 scudi.", "gods": ["Atena"]},
 	{"id": "falsa_ritirata", "name": "Falsa Ritirata", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "fatigue_cond", "value": 4, "bonus_fatigue": 2, "fatigue_req": 6, "description": "Applica 4 Stanchezza. Se il nemico ha almeno 6 Stanchezza, applicane altre 2.", "gods": ["Atena"]},
 	{"id": "analisi", "name": "Analisi", "cost": 0, "kind": "skill", "rarity": "common", "effect": "analisi", "description": "Guarda le prime 3 carte del mazzo. Scegline una da mettere in cima al mazzo.", "gods": ["Atena"]},
 	{"id": "pioggia_di_lance", "name": "Pioggia di Lance", "cost": 2, "kind": "attack", "value": 0, "shield_dmg": 3, "rarity": "legendary", "description": "Infligge 3 danni per ogni carta Scudo giocata durante questo combattimento.", "gods": ["Atena"]},
@@ -2263,6 +2263,9 @@ func _play_card(index: int) -> void:
 				"spike_on_block":
 					player_buffs["spike_on_block"] = int(card.get("value", 1))
 					_add_log("%s: i tuoi scudi nutriranno il tuo Spike." % card.name)
+				"keep_block":
+					player_buffs["keep_block"] = true
+					_add_log("%s: i tuoi scudi non si azzerano più." % card.name)
 				_:
 					player_buffs["block_bonus"] = int(player_buffs.get("block_bonus", 0)) + value
 					_add_log("%s: i tuoi scudi aumentano di %d." % [card.name, value])
