@@ -168,7 +168,7 @@ const REWARD_POOL := [
 	{"id": "legge_di_pallade", "name": "Egida Perenne", "cost": 2, "kind": "power", "rarity": "rare", "exhaust": true, "effect": "keep_block", "description": "I tuoi scudi non si azzerano alla fine del turno, per il resto della battaglia.", "gods": ["Atena"]},
 	{"id": "previsione", "name": "Previsione", "cost": 2, "kind": "power", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "free_draw", "description": "Unicità. \nLa prima carta pescata ogni turno costa 0.", "gods": ["Atena"]},
 	{"id": "scudo_di_bronzo", "name": "Scudo di bronzo", "cost": 1, "kind": "block", "value": 8, "counter": 2, "rarity": "common", "description": "Ottieni 8 scudi e 2 Spike.", "gods": ["Atena"]},
-	{"id": "riflesso", "name": "Riflesso", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "reflect", "description": "Riflesso: la prossima volta che il nemico ti attacca, subisci il danno e il nemico lo subisce altrettanto.", "gods": ["Atena"]},
+	{"id": "riflesso", "name": "Riflesso", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "reflect", "description": "Riflesso: il nemico subisce tanto danno quanto ne infligge in questo turno.", "gods": ["Atena"]},
 	{"id": "equilibrio", "name": "Equilibrio", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "equilibrio", "description": "Scarti una carta a caso: la prossima carta che ti dà scudi li raddoppia.", "gods": ["Atena"]},
 	{"id": "lancia_perforante", "name": "Lancia Perforante", "cost": 1, "kind": "attack", "value": 5, "spike_value": 9, "rarity": "rare", "description": "Infligge 9 danni se hai Spike attivo, altrimenti 5.", "gods": ["Atena"]},
 	{"id": "scudo_spinato", "name": "Scudo Spinato", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "spike_last", "description": "Il tuo Spike dura un turno in più.", "gods": ["Atena"]},
@@ -1739,7 +1739,7 @@ func _update_battle_ui() -> void:
 		if player_buffs.get("keep_block", false):
 			_make_buff_chip(player_counter_badge, CARD_KIND_ICONS["block"], -1, "Egida Perenne: i tuoi scudi non si azzerano a fine turno.")
 		if player_buffs.get("reflect", false):
-			_make_buff_chip(player_counter_badge, TEX_RAYS, -1, "Riflesso: alla prossima volta che il nemico attacca, subisci il danno e lui altrettanto.")
+			_make_buff_chip(player_counter_badge, TEX_RAYS, -1, "Riflesso: il nemico subisce tanto danno quanto ne infligge in questo turno.")
 		var db := int(player_buffs.get("double_block", 0))
 		if db > 0:
 			_make_buff_chip(player_counter_badge, TEX_RAYS, db, "Equilibrio: le prossime carte che danno scudi li raddoppiano.")
