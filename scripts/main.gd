@@ -2713,7 +2713,7 @@ func _tinted_desc(card: Dictionary, desc_text: String) -> String:
 	var m := re.search(desc_text)
 	if m == null:
 		return _escape_bbcode(desc_text)
-	var color := "#4ade80" if eff > base else "#f87171"
+	var color := "#22c55e" if eff > base else "#f87171"
 	return _escape_bbcode(desc_text.substr(0, m.get_start())) + "[color=%s]%d[/color]" % [color, eff] + _escape_bbcode(desc_text.substr(m.get_end()))
 
 func _enemy_fatigued() -> void:
