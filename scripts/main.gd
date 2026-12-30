@@ -2493,11 +2493,15 @@ func _play_player_attack_anim() -> void:
 	var base_tex: Texture2D = GOD_ART_FULL.get(selected_god)
 	if attack_tex != null and player_sprite_rect != null:
 		player_sprite_rect.texture = attack_tex
+		player_sprite_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	var tw := player_mover.create_tween()
 	tw.tween_property(player_mover, "position:x", 110.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(player_mover, "position:x", 0.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if attack_tex != null and player_sprite_rect != null:
-		tw.tween_callback(func(): player_sprite_rect.texture = base_tex)
+		tw.tween_callback(func():
+			player_sprite_rect.texture = base_tex
+			player_sprite_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		)
 
 func _enemy_next_action() -> Dictionary:
 	var action := _enemy_next_action_raw()
