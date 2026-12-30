@@ -199,8 +199,8 @@ const REWARD_POOL := [
 ]
 
 const RELICS := {
-	"egida_fato": {"name": "Egida del Fato", "icon": "res://assets/icons/shield.svg", "desc": "A un turno casuale ottieni 15 scudi."},
-	"acqua_lete": {"name": "Acqua di Lethe", "icon": "res://assets/icons/fatigue.svg", "desc": "Il nemico inizia ogni scontro con 3 Stanchezza."},
+	"egida_fato": {"name": "Egida", "icon": "res://assets/icons/shield.svg", "desc": "A un turno casuale ottieni 15 scudi."},
+	"acqua_lete": {"name": "Lethe", "icon": "res://assets/icons/fatigue.svg", "desc": "Il nemico inizia ogni scontro con 3 Stanchezza."},
 	"posizione_medea": {"name": "Posizione di Medea", "icon": "res://assets/icons/rays.svg", "desc": "A un turno casuale il nemico non agisce."},
 	"cote": {"name": "Cote", "icon": "res://assets/icons/sword.svg", "desc": "Inizi ogni scontro con 3 Forza."},
 	"ambrosia": {"name": "Ambrosia", "icon": "res://assets/icons/heal.svg", "desc": "Al termine di ogni scontro recuperi 3 vita."}
@@ -1250,7 +1250,7 @@ func _enter_node_battle(node: Dictionary) -> void:
 		relic_turns["posizione_medea"] = randi_range(2, 5)
 	if player_relics.has("acqua_lete"):
 		enemy_fatigue += 3
-		_add_log("Acqua di Lethe: il nemico inizia con 3 Stanchezza.")
+		_add_log("Lethe: il nemico inizia con 3 Stanchezza.")
 	if player_relics.has("cote"):
 		player_buffs["strength"] = int(player_buffs.get("strength", 0)) + 3
 		_add_log("Cote: inizi lo scontro con 3 Forza.")
@@ -2693,7 +2693,7 @@ func _end_turn() -> void:
 	turn_number += 1
 	if turn_number == int(relic_turns.get("egida_fato", 0)):
 		player_block += 15 + int(player_buffs.get("block_bonus", 0))
-		_add_log("Egida del Fato si attiva: +15 scudi.")
+		_add_log("Egida si attiva: +15 scudi.")
 		_on_block_gained()
 	var bpe := int(player_buffs.get("block_per_energy", 0))
 	if bpe > 0 and energy > 0:
