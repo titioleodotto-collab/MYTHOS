@@ -556,7 +556,7 @@ func _continue_run() -> void:
 		current_node_type = cfg.get_value("run", "node_type", "")
 		current_node_idx = cfg.get_value("run", "node_idx", -1)
 		player_relics = cfg.get_value("run", "relics", [])
-	relic_turns = cfg.get_value("run", "relic_turns", {})
+		relic_turns = cfg.get_value("run", "relic_turns", {})
 		run_bonus_card_ids = cfg.get_value("run", "bonus_cards", [])
 		enemy_kind = cfg.get_value("run", "enemy_kind", "minotaur" if current_node_type == "elite" else "guardian")
 		enemy_title = "MINOTAURO" if enemy_kind == "minotaur" else ("GUARDIANO DEL TEMPIO · ÉLITE" if current_node_type == "elite" else ("GUARDIANO DEL TEMPIO · SIGNORE" if current_node_type == "boss" else "GUARDIANO DEL TEMPIO"))
