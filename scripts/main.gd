@@ -2006,7 +2006,6 @@ func _get_desc_font() -> Font:
 func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary) -> void:
 	card_button.custom_minimum_size = CARD_SIZE
 	card_button.size = CARD_SIZE
-	card_button.clip_contents = true
 	var vbox := VBoxContainer.new()
 	vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vbox.add_theme_constant_override("separation", 0)
