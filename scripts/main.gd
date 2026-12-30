@@ -2074,6 +2074,11 @@ func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary)
 	var desc_text := String(card.get("description", ""))
 	if String(card.get("id", "")) == "pioggia_di_lance" and battle_ui_ready:
 		desc_text += "\nScudi giocati: %d — danni: %d" % [shield_cards_played, shield_cards_played * 3]
+	if String(card.get("kind", "")) == "attack" and battle_ui_ready:
+		var eff := _attack_effective_value(card)
+		var base := int(card.get("value", 0))
+		if base > 0 and eff != base:
+			desc_text = _replace_first_number(desc_text, base, eff)
 	var fsize := 11
 	var tlen := desc_text.length()
 	if tlen > 120:
@@ -2174,16 +2179,7 @@ func _play_card(index: int) -> void:
 	match card.kind:
 		"attack":
 			_play_player_attack_anim()
-			if player_buffs.get("counterattack", 0) > 0 and card.has("spike_value"):
-				value = int(card.spike_value)
-			if player_relics.has("fulmine"):
-				value += 2
-			value += int(player_buffs.get("strength", 0))
-			if card.has("fatigue_dmg"):
-				value += int(card.fatigue_dmg) * (enemy_fatigue / int(card.get("fatigue_per", 3)))
-			if card.has("shield_dmg"):
-				value += int(card.shield_dmg) * shield_cards_played
-			value = maxi(0, value - player_fatigue)
+			value = _attack_effective_value(card)
 			var hits := int(card.get("hits", 1))
 			var dealt := 0
 			for i in range(hits):
@@ -2678,6 +2674,27 @@ func _end_turn() -> void:
 	await get_tree().create_timer(0.5).timeout
 	battle_busy = false
 	_update_battle_ui()
+
+func _attack_effective_value(card: Dictionary) -> int:
+	var value := int(card.get("value", 0))
+	if player_buffs.get("counterattack", 0) > 0 and card.has("spike_value"):
+		value = int(card.spike_value)
+	if player_relics.has("fulmine"):
+		value += 2
+	value += int(player_buffs.get("strength", 0))
+	if card.has("fatigue_dmg"):
+		value += int(card.fatigue_dmg) * (enemy_fatigue / int(card.get("fatigue_per", 3)))
+	if card.has("shield_dmg"):
+		value += int(card.shield_dmg) * shield_cards_played
+	return maxi(0, value - player_fatigue)
+
+func _replace_first_number(text: String, from: int, to: int) -> String:
+	var re := RegEx.new()
+	re.compile("\\b" + str(from) + "\\b")
+	var m := re.search(text)
+	if m == null:
+		return text
+	return text.substr(0, m.get_start()) + str(to) + text.substr(m.get_end())
 
 func _enemy_fatigued() -> void:
 	var fb := int(player_buffs.get("fatigue_block", 0))
