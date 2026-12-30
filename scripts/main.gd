@@ -168,7 +168,7 @@ const REWARD_POOL := [
 	{"id": "legge_di_pallade", "name": "Egida Perenne", "cost": 2, "kind": "power", "rarity": "rare", "exhaust": true, "effect": "keep_block", "description": "I tuoi scudi non si azzerano alla fine del turno, per il resto della battaglia.", "gods": ["Atena"]},
 	{"id": "previsione", "name": "Previsione", "cost": 2, "kind": "power", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "free_draw", "description": "Unicità. \nLa prima carta pescata ogni turno costa 0.", "gods": ["Atena"]},
 	{"id": "scudo_di_bronzo", "name": "Scudo di bronzo", "cost": 1, "kind": "block", "value": 8, "counter": 2, "rarity": "common", "description": "Ottieni 8 scudi e 2 Spike.", "gods": ["Atena"]},
-	{"id": "riflesso", "name": "Riflesso", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "reflect", "description": "La prossima volta che il nemico ti attacca, subisce il danno al posto tuo.", "gods": ["Atena"]},
+	{"id": "riflesso", "name": "Riflesso", "cost": 2, "kind": "skill", "rarity": "legendary", "effect": "reflect", "description": "Riflesso: la prossima volta che il nemico ti attacca, subisci il danno e il nemico lo subisce altrettanto.", "gods": ["Atena"]},
 	{"id": "equilibrio", "name": "Equilibrio", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "equilibrio", "description": "Scarti una carta a caso: la prossima carta che ti dà scudi li raddoppia.", "gods": ["Atena"]},
 	{"id": "lancia_perforante", "name": "Lancia Perforante", "cost": 1, "kind": "attack", "value": 5, "spike_value": 9, "rarity": "rare", "description": "Infligge 9 danni se hai Spike attivo, altrimenti 5.", "gods": ["Atena"]},
 	{"id": "scudo_spinato", "name": "Scudo Spinato", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "spike_last", "description": "Il tuo Spike dura un turno in più.", "gods": ["Atena"]},
@@ -284,25 +284,33 @@ func _clear_screen() -> void:
 	for child in get_children():
 		child.queue_free()
 
+var album_scroll: ScrollContainer = null
+
 func _input(event: InputEvent) -> void:
-	if map_scroll == null or not is_instance_valid(map_scroll):
+	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		var dv := 0
-		var dh := 0
-		match event.keycode:
-			KEY_UP: dv = -70
-			KEY_DOWN: dv = 70
-			KEY_LEFT: dh = -70
-			KEY_RIGHT: dh = 70
-			KEY_PAGEUP: dv = -320
-			KEY_PAGEDOWN: dv = 320
-			KEY_HOME: dv = -100000
-			KEY_END: dv = 100000
-			_: return
-		map_scroll.scroll_vertical = clampi(map_scroll.scroll_vertical + dv, 0, 100000)
-		map_scroll.scroll_horizontal = clampi(map_scroll.scroll_horizontal + dh, 0, 100000)
-		get_viewport().set_input_as_handled()
+	var scroll: ScrollContainer = null
+	if album_scroll != null and is_instance_valid(album_scroll):
+		scroll = album_scroll
+	elif map_scroll != null and is_instance_valid(map_scroll):
+		scroll = map_scroll
+	if scroll == null:
+		return
+	var dv := 0
+	var dh := 0
+	match event.keycode:
+		KEY_UP: dv = -70
+		KEY_DOWN: dv = 70
+		KEY_LEFT: dh = -70
+		KEY_RIGHT: dh = 70
+		KEY_PAGEUP: dv = -320
+		KEY_PAGEDOWN: dv = 320
+		KEY_HOME: dv = -100000
+		KEY_END: dv = 100000
+		_: return
+	scroll.scroll_vertical = clampi(scroll.scroll_vertical + dv, 0, 100000)
+	scroll.scroll_horizontal = clampi(scroll.scroll_horizontal + dh, 0, 100000)
+	get_viewport().set_input_as_handled()
 
 func _make_label(text_value: String, size: int = 20, color: Color = Color("#f4e9d2")) -> Label:
 	var label := Label.new()
@@ -624,6 +632,7 @@ func _show_card_list(god_filter := "") -> void:
 		var scroll := ScrollContainer.new()
 		scroll.position = Vector2(10, 108)
 		scroll.size = Vector2(1260, 588)
+		album_scroll = scroll
 		box.add_child(scroll)
 		var pad := MarginContainer.new()
 		pad.add_theme_constant_override("margin_left", 12)
@@ -1730,7 +1739,7 @@ func _update_battle_ui() -> void:
 		if player_buffs.get("keep_block", false):
 			_make_buff_chip(player_counter_badge, CARD_KIND_ICONS["block"], -1, "Egida Perenne: i tuoi scudi non si azzerano a fine turno.")
 		if player_buffs.get("reflect", false):
-			_make_buff_chip(player_counter_badge, TEX_RAYS, -1, "Riflesso: il nemico subisce il danno che ti infligge (fino a fine turno).")
+			_make_buff_chip(player_counter_badge, TEX_RAYS, -1, "Riflesso: alla prossima volta che il nemico attacca, subisci il danno e lui altrettanto.")
 		var db := int(player_buffs.get("double_block", 0))
 		if db > 0:
 			_make_buff_chip(player_counter_badge, TEX_RAYS, db, "Equilibrio: le prossime carte che danno scudi li raddoppiano.")
@@ -2568,18 +2577,17 @@ func _end_turn() -> void:
 	else:
 		for i in range(int(action.hits)):
 			var hit_value := int(action.dmg)
+			var absorbed_hit := mini(player_block, hit_value)
+			player_block -= absorbed_hit
+			var actual_hit := hit_value - absorbed_hit
+			player_hp -= actual_hit
+			total_incoming += actual_hit
+			_float_damage(Vector2(160, 330), actual_hit)
 			if player_buffs.get("reflect", false):
 				var rdmg := maxi(0, hit_value - enemy_block)
 				enemy_block = maxi(0, enemy_block - hit_value)
 				enemy_hp -= rdmg
 				_float_damage(Vector2(1010, 360), rdmg)
-			else:
-				var absorbed_hit := mini(player_block, hit_value)
-				player_block -= absorbed_hit
-				var actual_hit := hit_value - absorbed_hit
-				player_hp -= actual_hit
-				total_incoming += actual_hit
-				_float_damage(Vector2(160, 330), actual_hit)
 		_add_log("%s attacca: %d danni subiti." % [enemy_title, total_incoming])
 		if total_incoming > 0:
 			_screen_shake(9.0)
