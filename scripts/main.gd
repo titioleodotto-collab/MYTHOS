@@ -192,7 +192,8 @@ const REWARD_POOL := [
 	{"id": "pioggia_di_lance", "name": "Pioggia di Lance", "cost": 2, "kind": "attack", "value": 0, "shield_dmg": 3, "rarity": "legendary", "description": "Infligge 3 danni per ogni carta Scudo giocata durante questo combattimento.", "gods": ["Atena"]},
 	{"id": "provocazione", "name": "Provocazione", "cost": 0, "kind": "skill", "rarity": "rare", "effect": "provocazione", "description": "Se non subisci danni in questo turno, il nemico ottiene 3 Stanchezza.", "gods": ["Atena"]},
 	{"id": "punizione_divina", "name": "Punizione Divina", "cost": 2, "kind": "attack", "value": 14, "fatigue_dmg": 3, "fatigue_per": 3, "rarity": "rare", "description": "Infligge 14 danni. Infligge 3 danni aggiuntivi per ogni 3 Stanchezza del nemico.", "gods": ["Atena"]},
-	{"id": "oltraggio", "name": "Oltraggio", "cost": 1, "kind": "attack", "value": 6, "self_block": 6, "self_fatigue": 6, "rarity": "rare", "description": "Infligge 6 danni, ottieni 6 scudi ma subisci 6 Stanchezza.", "gods": ["Atena"]}
+	{"id": "oltraggio", "name": "Oltraggio", "cost": 1, "kind": "attack", "value": 6, "self_block": 6, "self_fatigue": 6, "rarity": "rare", "description": "Infligge 6 danni, ottieni 6 scudi ma subisci 6 Stanchezza.", "gods": ["Atena"]},
+	{"id": "moderazione", "name": "Moderazione", "cost": 2, "kind": "power", "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "half_damage_block", "description": "Unicità. \nLe tue carte attacco infliggono la metà dei danni, ma la parte tagliata diventa scudo. Non puoi giocare carte che danno scudi.", "gods": ["Atena"]}
 ]
 
 const RELICS := {
@@ -1767,6 +1768,8 @@ func _update_battle_ui() -> void:
 		var sob := int(player_buffs.get("spike_on_block", 0))
 		if sob > 0:
 			_make_buff_chip(player_counter_badge, TEX_SPIKE_SHIELD, sob, "Astuzia: ogni volta che ottieni scudi, ottieni anche %d Spike." % sob)
+		if player_buffs.get("half_damage_block", false):
+			_make_buff_chip(player_counter_badge, TEX_SHIELD, -1, "Moderazione: i tuoi attacchi infliggono la metà dei danni, la parte tagliata diventa scudo. Non puoi giocare carte scudo.")
 	if enemy_buff_badge != null:
 		for ch in enemy_buff_badge.get_children():
 			ch.queue_free()
@@ -2179,6 +2182,9 @@ func _play_card(index: int) -> void:
 	if battle_finished or battle_busy or index < 0 or index >= hand.size():
 		return
 	var card: Dictionary = hand[index]
+	if player_buffs.get("half_damage_block", false) and card.kind == "block":
+		_add_log("%s: non puoi giocare carte che danno scudi." % card.name)
+		return
 	var cost := int(card.cost)
 	if card.get("free_cost", false):
 		cost = 0
@@ -2190,6 +2196,12 @@ func _play_card(index: int) -> void:
 		"attack":
 			_play_player_attack_anim()
 			value = _attack_effective_value(card)
+			if player_buffs.get("half_damage_block", false):
+				var gained := _attack_effective_value(card, false) - value
+				if gained > 0:
+					player_block += gained
+					_on_block_gained()
+					_add_log("%s: la metà del danno diventa %d scudi." % [card.name, gained])
 			var hits := int(card.get("hits", 1))
 			var dealt := 0
 			for i in range(hits):
@@ -2275,6 +2287,9 @@ func _play_card(index: int) -> void:
 				"keep_block":
 					player_buffs["keep_block"] = true
 					_add_log("%s: i tuoi scudi non si azzerano più." % card.name)
+				"half_damage_block":
+					player_buffs["half_damage_block"] = true
+					_add_log("%s: i danni si dimezzano e diventano scudo, ma niente carte scudo." % card.name)
 				_:
 					player_buffs["block_bonus"] = int(player_buffs.get("block_bonus", 0)) + value
 					_add_log("%s: i tuoi scudi aumentano di %d." % [card.name, value])
@@ -2684,7 +2699,7 @@ func _end_turn() -> void:
 	battle_busy = false
 	_update_battle_ui()
 
-func _attack_effective_value(card: Dictionary) -> int:
+func _attack_effective_value(card: Dictionary, halve := true) -> int:
 	var value := int(card.get("value", 0))
 	if player_buffs.get("counterattack", 0) > 0 and card.has("spike_value"):
 		value = int(card.spike_value)
@@ -2695,7 +2710,10 @@ func _attack_effective_value(card: Dictionary) -> int:
 		value += int(card.fatigue_dmg) * (enemy_fatigue / int(card.get("fatigue_per", 3)))
 	if card.has("shield_dmg"):
 		value += int(card.shield_dmg) * shield_cards_played
-	return maxi(0, value - player_fatigue)
+	value = maxi(0, value - player_fatigue)
+	if halve and player_buffs.get("half_damage_block", false):
+		value = int(value / 2)
+	return value
 
 func _block_effective_value(card: Dictionary) -> int:
 	var value := int(card.get("value", 0))
