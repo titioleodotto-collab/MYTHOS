@@ -180,11 +180,11 @@ const REWARD_POOL := [
 	{"id": "riparo_cuoio", "name": "Riparo di Cuoio", "cost": 1, "kind": "block", "value": 6, "rarity": "common", "description": "Ottieni 6 scudi.", "gods": []},
 	{"id": "pugno_di_ferro", "name": "Pugno di Ferro", "cost": 2, "kind": "attack", "value": 12, "rarity": "rare", "description": "Infligge 12 danni.", "gods": []},
 	{"id": "munificenza", "name": "Munificenza", "cost": 1, "kind": "power", "value": 2, "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "energy_gain", "description": "Unicità. \nOttieni 2 energia.", "gods": ["Atena"]},
-	{"id": "oculatezza", "name": "Oculatezza", "cost": 2, "kind": "power", "value": 9, "rarity": "rare", "effect": "block_per_energy", "description": "Alla fine di ogni turno, ogni energia inutilizzata ti dà 9 scudi.", "gods": ["Atena"]},
-	{"id": "lungimiranza", "name": "Lungimiranza", "cost": 2, "kind": "power", "value": 1, "rarity": "rare", "effect": "draw_bonus", "description": "Peschi 1 carta extra a inizio turno.", "gods": ["Atena"]},
-	{"id": "inesaustibile", "name": "Inesaustibile", "cost": 2, "kind": "power", "value": 1, "rarity": "legendary", "effect": "energy_bonus", "description": "Ottieni 1 energia extra a ogni turno.", "gods": ["Atena"]},
-	{"id": "prevenzione", "name": "Prevenzione", "cost": 2, "kind": "power", "value": 2, "rarity": "rare", "effect": "fatigue_block", "description": "Ogni volta che applichi Stanchezza a un nemico, ottieni 2 scudi.", "gods": ["Atena"]},
-	{"id": "astuzia", "name": "Astuzia", "cost": 1, "kind": "power", "value": 1, "rarity": "rare", "effect": "spike_on_block", "description": "Ogni volta che ottieni scudi, ottieni anche 1 Spike.", "gods": ["Atena"]},
+	{"id": "oculatezza", "name": "Oculatezza", "cost": 2, "kind": "power", "value": 9, "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "block_per_energy", "description": "Unicità. \nAlla fine di ogni turno, ogni energia inutilizzata ti dà 9 scudi.", "gods": ["Atena"]},
+	{"id": "lungimiranza", "name": "Lungimiranza", "cost": 2, "kind": "power", "value": 1, "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "draw_bonus", "description": "Unicità. \nPeschi 1 carta extra a inizio turno.", "gods": ["Atena"]},
+	{"id": "inesaustibile", "name": "Inesaustibile", "cost": 2, "kind": "power", "value": 1, "rarity": "legendary", "keyword": "Unicità", "exhaust": true, "effect": "energy_bonus", "description": "Unicità. \nOttieni 1 energia extra a ogni turno.", "gods": ["Atena"]},
+	{"id": "prevenzione", "name": "Prevenzione", "cost": 2, "kind": "power", "value": 2, "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "fatigue_block", "description": "Unicità. \nOgni volta che applichi Stanchezza a un nemico, ottieni 2 scudi.", "gods": ["Atena"]},
+	{"id": "astuzia", "name": "Astuzia", "cost": 1, "kind": "power", "value": 1, "rarity": "rare", "keyword": "Unicità", "exhaust": true, "effect": "spike_on_block", "description": "Unicità. \nOgni volta che ottieni scudi, ottieni anche 1 Spike.", "gods": ["Atena"]},
 	{"id": "fortezza_divina", "name": "Fortezza Divina", "cost": 1, "kind": "block", "value": 12, "bonus_block": 5, "bonus_block_req": 10, "rarity": "common", "description": "Ottieni 12 scudi. Se hai già almeno 10 scudi, ottieni altri 5 scudi.", "gods": ["Atena"]},
 	{"id": "falsa_ritirata", "name": "Falsa Ritirata", "cost": 1, "kind": "skill", "rarity": "rare", "effect": "fatigue_cond", "value": 4, "bonus_fatigue": 2, "fatigue_req": 6, "description": "Applica 4 Stanchezza. Se il nemico ha almeno 6 Stanchezza, applicane altre 2.", "gods": ["Atena"]},
 	{"id": "analisi", "name": "Analisi", "cost": 0, "kind": "skill", "rarity": "common", "effect": "analisi", "description": "Guarda le prime 3 carte del mazzo. Scegline una da mettere in cima al mazzo. Le altre tornano in ordine casuale.", "gods": ["Atena"]},
@@ -2055,7 +2055,10 @@ func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary)
 	var desc_panel := PanelContainer.new()
 	desc_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	desc_panel.add_theme_stylebox_override("panel", _panel_stylebox(theme.text_bg, theme.border, 1, 4, Vector4(6, 7, 6, 7)))
-	var desc_label := _make_label(card.description, 11, theme.text)
+	var desc_text := String(card.get("description", ""))
+	if String(card.get("id", "")) == "pioggia_di_lance" and battle_ui_ready:
+		desc_text += "\nScudi giocati: %d — danni: %d" % [shield_cards_played, shield_cards_played * 3]
+	var desc_label := _make_label(desc_text, 11, theme.text)
 	desc_label.add_theme_constant_override("outline_size", 0)
 	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
