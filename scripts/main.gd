@@ -1213,10 +1213,15 @@ func _enter_node_battle(node: Dictionary) -> void:
 		enemy_title = "GUARDIANO DEL TEMPIO · SIGNORE"
 		enemy_hp = 90
 	else:
-		if randf() < 0.5:
+		var roll := randf()
+		if roll < 0.34:
 			enemy_kind = "fauno"
 			enemy_title = "FAUNO"
 			enemy_hp = 45
+		elif roll < 0.67:
+			enemy_kind = "arpia"
+			enemy_title = "ARPIA"
+			enemy_hp = 50
 		else:
 			enemy_kind = "guardian"
 			enemy_title = "GUARDIANO DEL TEMPIO"
@@ -2575,6 +2580,20 @@ func _enemy_next_action_raw() -> Dictionary:
 			return {"type": "attack", "dmg": int(curse_move.dmg), "hits": int(curse_move.hits), "curse": true}
 		var util := [{"type": "attack", "dmg": 7, "hits": 1}, {"type": "block"}, {"type": "heal"}]
 		return util[(enemy_action_count / 2) % 3]
+	if enemy_kind == "arpia":
+		var moves := [
+			{"dmg": 2, "hits": 3},
+			{"dmg": 4, "hits": 2, "fatigue": 1},
+			{"dmg": 3, "hits": 2, "counter": 2},
+			{"dmg": 6, "hits": 1, "fatigue": 2}
+		]
+		var move: Dictionary = moves[enemy_move_idx]
+		var a := {"type": "attack", "dmg": int(move.dmg) + enemy_strength, "hits": int(move.hits)}
+		if move.has("fatigue"):
+			a["p_fatigue"] = int(move.fatigue)
+		if move.has("counter"):
+			a["p_counter"] = int(move.counter)
+		return a
 	return {"type": "attack", "dmg": 8 if turn_number % 2 == 1 else 12, "hits": 1}
 
 func _screen_shake(amount := 7.0, duration := 0.28) -> void:
@@ -2626,6 +2645,12 @@ func _end_turn() -> void:
 				enemy_block = maxi(0, enemy_block - hit_value)
 				enemy_hp -= rdmg
 				_float_damage(Vector2(1010, 360), rdmg)
+		if action.has("p_fatigue"):
+			player_fatigue += int(action.p_fatigue)
+			_add_log("L'Arpia fiacca il tuo spirito: +%d Stanchezza." % int(action.p_fatigue))
+		if action.has("p_counter"):
+			enemy_counter += int(action.p_counter)
+			_add_log("L'Arpia conficca i suoi artigli: +%d Spike." % int(action.p_counter))
 		_add_log("%s attacca: %d danni subiti." % [enemy_title, total_incoming])
 		if total_incoming > 0:
 			_screen_shake(9.0)
@@ -2640,8 +2665,8 @@ func _end_turn() -> void:
 		battle_busy = false
 		_finish_battle(true)
 		return
-	if action.type == "attack" and enemy_kind == "minotaur":
-		enemy_move_idx = (enemy_move_idx + 1) % 3
+	if action.type == "attack" and (enemy_kind == "minotaur" or enemy_kind == "arpia"):
+		enemy_move_idx = (enemy_move_idx + 1) % (3 if enemy_kind == "minotaur" else 4)
 	if action.get("curse", false):
 		enemy_move_idx = (enemy_move_idx + 1) % 3
 		draw_pile.append(FAUNO_CURSE.duplicate(true))
