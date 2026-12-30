@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 768">
+  <defs>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0cba4"/>
+      <stop offset="100%" stop-color="#d19a6c"/>
+    </linearGradient>
+  </defs>
+  <!-- braccio sinistro -->
+  <path d="M170 260 C 144 310 134 380 142 448 L 162 458 C 156 396 164 334 182 296 L 190 268 Z" fill="url(#skin)"/>
+  <path d="M142 448 q-8 14 4 24 q14 8 26 -2 q-14 -16 -30 -22 z" fill="url(#skin)"/>
+</svg>
