@@ -2079,6 +2079,11 @@ func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary)
 		var base := int(card.get("value", 0))
 		if base > 0 and eff != base:
 			desc_text = _replace_first_number(desc_text, base, eff)
+	if String(card.get("kind", "")) == "block" and battle_ui_ready:
+		var beff := _block_effective_value(card)
+		var bbase := int(card.get("value", 0))
+		if bbase > 0 and beff != bbase:
+			desc_text = _replace_first_number(desc_text, bbase, beff)
 	var fsize := 11
 	var tlen := desc_text.length()
 	if tlen > 120:
@@ -2220,17 +2225,14 @@ func _play_card(index: int) -> void:
 				_add_log("Il nemico contrattacca: %d danni." % cdmg)
 				enemy_counter -= 1
 		"block":
-			if selected_god == "Poseidone" and not god_passive_used:
-				value += 3
-				god_passive_used = true
-			value += int(player_buffs.get("block_bonus", 0))
+			value = _block_effective_value(card)
 			var dbl := int(player_buffs.get("double_block", 0))
 			if dbl > 0:
-				value *= 2
 				player_buffs["double_block"] = dbl - 1
 			if card.has("bonus_block") and player_block >= int(card.get("bonus_block_req", 10)):
-				value += int(card.bonus_block)
 				_add_log("%s: i tuoi scudi precedenti alimentano la difesa!" % card.name)
+			if selected_god == "Poseidone" and not god_passive_used:
+				god_passive_used = true
 			player_block += value
 			shield_cards_played += 1
 			_on_block_gained()
@@ -2687,6 +2689,17 @@ func _attack_effective_value(card: Dictionary) -> int:
 	if card.has("shield_dmg"):
 		value += int(card.shield_dmg) * shield_cards_played
 	return maxi(0, value - player_fatigue)
+
+func _block_effective_value(card: Dictionary) -> int:
+	var value := int(card.get("value", 0))
+	if selected_god == "Poseidone" and not god_passive_used:
+		value += 3
+	value += int(player_buffs.get("block_bonus", 0))
+	if int(player_buffs.get("double_block", 0)) > 0:
+		value *= 2
+	if card.has("bonus_block") and player_block >= int(card.get("bonus_block_req", 10)):
+		value += int(card.bonus_block)
+	return value
 
 func _replace_first_number(text: String, from: int, to: int) -> String:
 	var re := RegEx.new()
