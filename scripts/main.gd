@@ -2074,16 +2074,6 @@ func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary)
 	var desc_text := String(card.get("description", ""))
 	if String(card.get("id", "")) == "pioggia_di_lance" and battle_ui_ready:
 		desc_text += "\nScudi giocati: %d — danni: %d" % [shield_cards_played, shield_cards_played * 3]
-	if String(card.get("kind", "")) == "attack" and battle_ui_ready:
-		var eff := _attack_effective_value(card)
-		var base := int(card.get("value", 0))
-		if base > 0 and eff != base:
-			desc_text = _replace_first_number(desc_text, base, eff)
-	if String(card.get("kind", "")) == "block" and battle_ui_ready:
-		var beff := _block_effective_value(card)
-		var bbase := int(card.get("value", 0))
-		if bbase > 0 and beff != bbase:
-			desc_text = _replace_first_number(desc_text, bbase, beff)
 	var fsize := 11
 	var tlen := desc_text.length()
 	if tlen > 120:
@@ -2092,14 +2082,16 @@ func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary)
 		fsize = 9
 	elif tlen > 60:
 		fsize = 10
-	var desc_label := _make_label(desc_text, fsize, theme.text)
-	desc_label.add_theme_font_override("font", _get_desc_font())
-	desc_label.add_theme_constant_override("outline_size", 0)
+	var desc_label := RichTextLabel.new()
+	desc_label.bbcode_enabled = true
+	desc_label.scroll_active = false
 	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_label.max_lines_visible = 6
-	desc_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	desc_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	desc_label.add_theme_font_override("normal_font", _get_desc_font())
+	desc_label.add_theme_font_size_override("normal_font_size", int(round(fsize * 1.18)))
+	desc_label.add_theme_color_override("default_color", theme.text)
 	desc_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	desc_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	desc_label.text = _tinted_desc(card, desc_text)
 	desc_panel.add_child(desc_label)
 	desc_margin.add_child(desc_panel)
 	vbox.add_child(desc_margin)
@@ -2701,13 +2693,24 @@ func _block_effective_value(card: Dictionary) -> int:
 		value += int(card.bonus_block)
 	return value
 
-func _replace_first_number(text: String, from: int, to: int) -> String:
+func _escape_bbcode(s: String) -> String:
+	return s.replace("[", "[lb]")
+
+func _tinted_desc(card: Dictionary, desc_text: String) -> String:
+	var kind := String(card.get("kind", ""))
+	var base := int(card.get("value", 0))
+	if not battle_ui_ready or base <= 0 or (kind != "attack" and kind != "block"):
+		return _escape_bbcode(desc_text)
+	var eff := _attack_effective_value(card) if kind == "attack" else _block_effective_value(card)
+	if eff == base:
+		return _escape_bbcode(desc_text)
 	var re := RegEx.new()
-	re.compile("\\b" + str(from) + "\\b")
-	var m := re.search(text)
+	re.compile("\\b" + str(base) + "\\b")
+	var m := re.search(desc_text)
 	if m == null:
-		return text
-	return text.substr(0, m.get_start()) + str(to) + text.substr(m.get_end())
+		return _escape_bbcode(desc_text)
+	var color := "#4ade80" if eff > base else "#f87171"
+	return _escape_bbcode(desc_text.substr(0, m.get_start())) + "[color=%s]%d[/color]" % [color, eff] + _escape_bbcode(desc_text.substr(m.get_end()))
 
 func _enemy_fatigued() -> void:
 	var fb := int(player_buffs.get("fatigue_block", 0))
