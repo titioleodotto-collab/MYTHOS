@@ -2004,6 +2004,9 @@ func _get_desc_font() -> Font:
 	return _desc_font_cache
 
 func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary) -> void:
+	card_button.custom_minimum_size = CARD_SIZE
+	card_button.size = CARD_SIZE
+	card_button.clip_contents = true
 	var vbox := VBoxContainer.new()
 	vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vbox.add_theme_constant_override("separation", 0)
@@ -2068,7 +2071,15 @@ func _build_card_frame(card_button: Button, card: Dictionary, theme: Dictionary)
 	var desc_text := String(card.get("description", ""))
 	if String(card.get("id", "")) == "pioggia_di_lance" and battle_ui_ready:
 		desc_text += "\nScudi giocati: %d — danni: %d" % [shield_cards_played, shield_cards_played * 3]
-	var desc_label := _make_label(desc_text, 11, theme.text)
+	var fsize := 11
+	var tlen := desc_text.length()
+	if tlen > 120:
+		fsize = 8
+	elif tlen > 90:
+		fsize = 9
+	elif tlen > 60:
+		fsize = 10
+	var desc_label := _make_label(desc_text, fsize, theme.text)
 	desc_label.add_theme_font_override("font", _get_desc_font())
 	desc_label.add_theme_constant_override("outline_size", 0)
 	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
