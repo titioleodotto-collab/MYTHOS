@@ -199,11 +199,11 @@ const REWARD_POOL := [
 ]
 
 const RELICS := {
-	"egida_fato": {"name": "Egida", "icon": "res://assets/icons/shield.svg", "desc": "A un turno casuale ottieni 15 scudi."},
-	"acqua_lete": {"name": "Lethe", "icon": "res://assets/icons/fatigue.svg", "desc": "Il nemico inizia ogni scontro con 3 Stanchezza."},
-	"posizione_medea": {"name": "Posizione di Medea", "icon": "res://assets/icons/rays.svg", "desc": "A un turno casuale il nemico non agisce."},
-	"cote": {"name": "Cote", "icon": "res://assets/icons/sword.svg", "desc": "Inizi ogni scontro con 3 Forza."},
-	"ambrosia": {"name": "Ambrosia", "icon": "res://assets/icons/heal.svg", "desc": "Al termine di ogni scontro recuperi 3 vita."}
+	"egida_fato": {"name": "Egida", "icon": "res://assets/relics/egida_del_fato.png", "desc": "A un turno casuale ottieni 15 scudi."},
+	"acqua_lete": {"name": "Lethe", "icon": "res://assets/relics/acqua_di_lethe.png", "desc": "Il nemico inizia ogni scontro con 3 Stanchezza."},
+	"posizione_medea": {"name": "Posizione di Medea", "icon": "res://assets/relics/posizione_di_medea.png", "desc": "A un turno casuale il nemico non agisce."},
+	"cote": {"name": "Cote", "icon": "res://assets/relics/cote.png", "desc": "Inizi ogni scontro con 3 Forza."},
+	"ambrosia": {"name": "Ambrosia", "icon": "res://assets/relics/ambrosia.png", "desc": "Al termine di ogni scontro recuperi 3 vita."}
 }
 
 const EVENTS := [
@@ -1213,19 +1213,14 @@ func _enter_node_battle(node: Dictionary) -> void:
 		enemy_title = "GUARDIANO DEL TEMPIO · SIGNORE"
 		enemy_hp = 90
 	else:
-		var roll := randf()
-		if roll < 0.34:
+		if randf() < 0.5:
 			enemy_kind = "fauno"
 			enemy_title = "FAUNO"
 			enemy_hp = 45
-		elif roll < 0.67:
+		else:
 			enemy_kind = "arpia"
 			enemy_title = "ARPIA"
 			enemy_hp = 50
-		else:
-			enemy_kind = "guardian"
-			enemy_title = "GUARDIANO DEL TEMPIO"
-			enemy_hp = 55
 	enemy_max_hp = enemy_hp
 	enemy_block = 0
 	enemy_strength = 0
